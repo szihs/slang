@@ -187,9 +187,49 @@
     "number": 205,
     "title": "[F140] `asinh`, `acosh` and `atanh` of a `double` do not compile on the host C++ target"
   },
+  "F141": {
+    "number": 217,
+    "title": "[F141] `dst()` has no implementation outside HLSL: E29000 on SPIR-V, an undeclared `dst` in GLSL, Metal, C++"
+  },
+  "F142": {
+    "number": 218,
+    "title": "[F142] `sin` of a `double` gives SPIR-V that `spirv-val` rejects: GLSL.std.450 `Sin` with a 64-bit result"
+  },
+  "F143": {
+    "number": 219,
+    "title": "[F143] Arithmetic on a `half` vector does not compile on the host C++ target"
+  },
+  "F144": {
+    "number": 220,
+    "title": "[F144] A function with only `[BackwardDerivative]` gets the forward derivative 0, with no diagnostic"
+  },
+  "F145": {
+    "number": 221,
+    "title": "[F145] `bwd_diff(fwd_diff(f))` applied directly stops the compiler: an assert, or a segmentation fault"
+  },
+  "F146": {
+    "number": 222,
+    "title": "[F146] An `IDifferentiablePtrType` `out` parameter gives no diagnostic, and `bwd_diff` then stops at an assert"
+  },
+  "F147": {
+    "number": 223,
+    "title": "[F147] The derivative through a lambda capture is lost: `fwd_diff` gives 0, not 2, with only a warning"
+  },
+  "F148": {
+    "number": 224,
+    "title": "[F148] A `no_diff` result type on a `[Differentiable]` function makes each `return` an error E30019"
+  },
+  "F149": {
+    "number": 225,
+    "title": "[F149] `extension MyType : IDifferentiable {}` gives `MyType` a `Differential` without fields, then E41031"
+  },
   "F15": {
     "number": 77,
     "title": "[F15] The capability ser on HLSL asks for NVAPI and native DXR together, and native DXR code gets E41012"
+  },
+  "F150": {
+    "number": 226,
+    "title": "[F150] With `[PrimalSubstitute]`, the value part of `fwd_diff` comes from the substitute, against the guide"
   },
   "F151": {
     "number": 206,
@@ -239,9 +279,29 @@
     "number": 216,
     "title": "[F161] An array with a `no_diff` parameter element and an assignment under a branch stops code generation"
   },
+  "F167": {
+    "number": 227,
+    "title": "[F167] A `do` loop that runs one time and has a conditional `break` gives SPIR-V that the validator rejects"
+  },
+  "F168": {
+    "number": 228,
+    "title": "[F168] With `-g`, `bwd_diff` of a `[ForceUnroll]` loop over two nested loops stops with an internal error"
+  },
+  "F169": {
+    "number": 229,
+    "title": "[F169] `discard` in a differentiated function gives \"Slang internal compiler error\" with no explanation"
+  },
   "F17": {
     "number": 79,
     "title": "[F17] raytracing_lss asks for the LSS capability in an any-hit shader but not in a closest-hit shader"
+  },
+  "F170": {
+    "number": 230,
+    "title": "[F170] A `[Differentiable]` function that `throws` gives three errors about a hidden interface, then an assert"
+  },
+  "F171": {
+    "number": 231,
+    "title": "[F171] The compiler accepts `[MaxIters(-1)]` with no diagnostic, and the backward derivative then fails"
   },
   "F18": {
     "number": 80,
