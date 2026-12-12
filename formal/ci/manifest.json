@@ -1,0 +1,4806 @@
+{
+  "description": "Checks of the saved reproductions under formal/repro. See formal/ci/README.md.",
+  "defaults": {
+    "timeout": 30
+  },
+  "checks": [
+    {
+      "id": "F1.small-cpp",
+      "finding": 1,
+      "file": "F01-natural-layout-small.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-o",
+        "{out}.cpp",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 9, \"size\": 1"],
+      "note": "The C++ target also puts b at offset 9."
+    },
+    {
+      "id": "F1.small-spirv",
+      "finding": 1,
+      "file": "F01-natural-layout-small.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-o",
+        "{out}.spvasm",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 9, \"size\": 1"],
+      "note": "Natural layout puts b of T1 at offset 9 (the prose rule); the numbered algorithm of the spec gives 16."
+    },
+    {
+      "id": "F1.spec",
+      "finding": 1,
+      "file": "F01-spec-natural-layout.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-o",
+        "{out}.spv",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 9, \"size\": 1"],
+      "note": "Reflection of the larger example puts T1.b at offset 9."
+    },
+    {
+      "id": "F2.cbuffer-hlsl",
+      "finding": 2,
+      "file": "F02-d3d-cbuffer-array.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-profile",
+        "cs_6_0",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 28, \"size\": 4"],
+      "note": "The larger example (HLSL instead of DXIL) also puts b at 28."
+    },
+    {
+      "id": "F2.small-hlsl",
+      "finding": 2,
+      "file": "F02-d3d-cbuffer-array-small.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 28, \"size\": 4"],
+      "note": "Reflection puts b after float3 a[2] at offset 28 like DXC; the spec rule gives 24."
+    },
+    {
+      "id": "F3.cpp",
+      "finding": 3,
+      "file": "F03-zero-length-array-alignment.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-o",
+        "{out}.cpp",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 1, \"size\": 1", "\"offset\": 0, \"size\": 2"],
+      "fixed_markers": ["\"offset\": 4, \"size\": 1"],
+      "note": "The C++ target gives the same layout as SPIR-V for the zero-length array."
+    },
+    {
+      "id": "F3.spirv",
+      "finding": 3,
+      "file": "F03-zero-length-array-alignment.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-o",
+        "{out}.spvasm",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 1, \"size\": 1", "\"offset\": 0, \"size\": 2"],
+      "fixed_markers": ["\"offset\": 4, \"size\": 1"],
+      "note": "A zero-length float array gets alignment 1: y at offset 1 and S of size 2."
+    },
+    {
+      "id": "F4.half3-miss",
+      "finding": 4,
+      "file": "F04-cuda-half3-payload.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cuda",
+        "-entry",
+        "missMain",
+        "-stage",
+        "miss",
+        "-line-directive-mode",
+        "none",
+        "-o",
+        "{out}.cu"
+      ],
+      "markers": [".b_0))) & 65535U) << 16U", "optixSetPayload_1("],
+      "note": "The miss shader packs b into the high 16 bits of payload register 1 (byte 6), not byte 8 of the C++ struct."
+    },
+    {
+      "id": "F4.half4-aligned",
+      "finding": 4,
+      "file": "F04-cuda-half4-aligned-wrapper.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cuda",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-line-directive-mode",
+        "none",
+        "-o",
+        "{out}.cu"
+      ],
+      "markers": ["struct __align__(16) H_aligned16_0", "= 12.0f;"],
+      "note": "loadAligned<16> of a 12-byte struct reads through a 16-byte aligned wrapper struct."
+    },
+    {
+      "id": "F5.llvm-pointer",
+      "finding": 5,
+      "file": "F05-llvm-pointer-layout.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "llvm-shader-ir",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.ll",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["i64 48", "\"offset\": 12, \"size\": 4"],
+      "note": "LLVM code reads p[1].b at byte 48 (b at 16, stride 32) while reflection puts b at 12."
+    },
+    {
+      "id": "F6.empty-field",
+      "finding": 6,
+      "file": "F06-empty-struct-field.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["\"offset\": 4, \"size\": 4"],
+      "fixed_markers": ["\"offset\": 16, \"size\": 4"],
+      "note": "In a D3D constant buffer b after an empty struct field is at offset 4; DXC puts it at 16."
+    },
+    {
+      "id": "F7.precise-exe",
+      "finding": 7,
+      "file": "F07-fp-precise-runtime.slang",
+      "kind": "exe",
+      "args": ["-fp-mode", "precise"],
+      "markers": ["x + 0.0f    = -0.000000", "inf - inf   = 0.000000"],
+      "fixed_markers": ["x + 0.0f    = 0.000000", "x - (-0.0f) = 0.000000"],
+      "note": "The precise-mode rewrites give -0 for -0 + 0 and 0 for inf - inf at run time."
+    },
+    {
+      "id": "F7.precise-hlsl",
+      "finding": 7,
+      "file": "F07-fp-precise-rewrites.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-fp-mode",
+        "precise",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["outF_0[int(0)] = inF_0[int(0)];", "outF_0[2L] = 0.0f;"],
+      "note": "Under -fp-mode precise x + 0.0f is emitted as x and x - x as 0.0f."
+    },
+    {
+      "id": "F8.int16-spirv",
+      "finding": 8,
+      "file": "F08-countbits-int16-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["= OpSConvert %uint", "OpBitCount %uint"],
+      "note": "countbits on int16_t sign-extends to 32 bits before OpBitCount."
+    },
+    {
+      "id": "F8.int8-exe",
+      "finding": 8,
+      "file": "F08-countbits-int8-cpu.slang",
+      "kind": "exe",
+      "markers": ["x=-1  countbits: int8 32", "x=-128  countbits: int8 25"],
+      "fixed_markers": ["x=-1  countbits: int8 8", "x=-128  countbits: int8 1"],
+      "note": "countbits of a negative int8_t counts the sign-extension bits on the CPU target.",
+      "args": []
+    },
+    {
+      "id": "F9.firstbit64-exe",
+      "finding": 9,
+      "file": "F09-firstbit64-host-compiler.slang",
+      "kind": "exe",
+      "markers": ["x=0000000000000001  firstbithigh64 32"],
+      "fixed_markers": ["x=0000000000000001  firstbithigh64 0"],
+      "note": "firstbithigh of a 64-bit value on the host uses a 32-bit builtin and gives 32 for 1.",
+      "args": []
+    },
+    {
+      "id": "F10.firstbit8-exe",
+      "finding": 10,
+      "file": "F10-firstbit8-cpu-missing.slang",
+      "kind": "exe",
+      "markers": ["I8_firstbithigh"],
+      "note": "8-bit firstbithigh has no CPU prelude function, so the host compile fails.",
+      "args": []
+    },
+    {
+      "id": "F11.firstbitlow16-spirv",
+      "finding": 11,
+      "file": "F11-firstbitlow16-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": [
+        "FindILsb: expected all operands to have the same bit width as Result Type",
+        "E99999"
+      ],
+      "note": "firstbitlow on a 16-bit value gives SPIR-V that fails validation."
+    },
+    {
+      "id": "F12.bitfield16-store",
+      "finding": 12,
+      "file": "F12-bitfield16-store-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["OpStore Pointer", "E99999"],
+      "note": "bitfieldExtract on int16_t stored directly gives SPIR-V that fails validation."
+    },
+    {
+      "id": "F12.bitfield8-signbit",
+      "finding": 12,
+      "file": "F12-bitfield8-signbit-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["OpBitFieldInsert %int"],
+      "note": "bitfieldInsert on int8_t is a 32-bit OpBitFieldInsert with no narrowing, so the sign bit is lost."
+    },
+    {
+      "id": "F13.full-width-cpp",
+      "finding": 13,
+      "file": "F13-bitfield-full-width.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.cpp"
+      ],
+      "markers": ["(uint32_t(1)<<32U)-uint32_t(1)"],
+      "note": "The C++ target also emits (1<<32)-1 for a full-width bit field."
+    },
+    {
+      "id": "F13.full-width-exe",
+      "finding": 13,
+      "file": "F13-bitfield-full-width-exe.slang",
+      "kind": "exe",
+      "absent": ["constant 32: extract deadbeef  insert 12345678"],
+      "fixed_markers": [
+        "constant 32: extract deadbeef  insert 12345678",
+        "run time 32: extract deadbeef  insert 12345678"
+      ],
+      "note": "Full-width bitfieldExtract/Insert shift by 32 on the CPU target (undefined behaviour), so the results are wrong.",
+      "args": []
+    },
+    {
+      "id": "F13.full-width-hlsl",
+      "finding": 13,
+      "file": "F13-bitfield-full-width.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["(uint(1)<<32U)-uint(1)"],
+      "note": "The C-like emitter writes a 32-bit mask as (1<<32)-1 for a full-width bit field."
+    },
+    {
+      "id": "F14.firstbithigh64-glsl",
+      "finding": 14,
+      "file": "F14-firstbithigh64-glsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["= findMSB(gIn_0._data[uint(0)]);"],
+      "note": "firstbithigh(uint64_t) emits findMSB on a 64-bit value assigned to uint, which glslang rejects."
+    },
+    {
+      "id": "F14.reversebits64-glsl",
+      "finding": 14,
+      "file": "F14-reversebits64-vector-glsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["bitfieldReverse(u64vec2("],
+      "note": "Vector reversebits on uint64_t emits bitfieldReverse(u64vec2), which has no GLSL overload."
+    },
+    {
+      "id": "F15.ser-dxr",
+      "finding": 15,
+      "file": "F15-ser-hlsl-two-paths.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "rayGenerationMain",
+        "-stage",
+        "raygeneration",
+        "-profile",
+        "sm_6_9",
+        "-capability",
+        "ser_dxr",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["these capabilities: 'hlsl_nvapi'", "E41012"],
+      "note": "With ser_dxr the warning E41012 still asks for hlsl_nvapi."
+    },
+    {
+      "id": "F15.ser-nvapi",
+      "finding": 15,
+      "file": "F15-ser-hlsl-two-paths.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "rayGenerationMain",
+        "-stage",
+        "raygeneration",
+        "-profile",
+        "sm_6_5",
+        "-capability",
+        "hlsl_nvapi",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["these capabilities: 'ser_hlsl_native'", "E41012"],
+      "note": "With hlsl_nvapi the warning E41012 asks for ser_hlsl_native."
+    },
+    {
+      "id": "F16.nvapi-only",
+      "finding": 16,
+      "file": "F16-two-requires-same-target.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-capability",
+        "hlsl_nvapi",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["these capabilities: 'ser_hlsl_native'", "E41012"],
+      "note": "Two [require] attributes on one target act as and: hlsl_nvapi alone warns for the other capability."
+    },
+    {
+      "id": "F17.anyhit",
+      "finding": 17,
+      "file": "F17-lss-stage-asymmetry.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-profile",
+        "spirv_1_6",
+        "-entry",
+        "anyHitMain",
+        "-stage",
+        "anyhit",
+        "-o",
+        "{out}.spv"
+      ],
+      "markers": ["spvRayTracingLinearSweptSpheresGeometryNV", "E41012"],
+      "note": "With -profile spirv_1_6 the any-hit entry warns that it needs the LSS capability."
+    },
+    {
+      "id": "F17.closesthit",
+      "finding": 17,
+      "file": "F17-lss-stage-asymmetry.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-profile",
+        "spirv_1_6",
+        "-entry",
+        "closestHitMain",
+        "-stage",
+        "closesthit",
+        "-o",
+        "{out}.spv"
+      ],
+      "absent": ["E41012"],
+      "note": "With -profile spirv_1_6 the closest-hit entry with the same call gives no diagnostic."
+    },
+    {
+      "id": "F18.sm65",
+      "finding": 18,
+      "file": "F18-sm66-or-reading.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-profile",
+        "sm_6_5",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["these capabilities: 'sm_6_6'", "E41012"],
+      "note": "With sm_6_5 the alternative sm_6_5 of the sm_6_6 alias is not taken; E41012 names sm_6_6."
+    },
+    {
+      "id": "F20.fold-exe",
+      "finding": 20,
+      "file": "F20-int64-to-float-fold-exe.slang",
+      "kind": "exe",
+      "markers": [
+        "folded:   1152921504606846976.000000",
+        "run time: 1152921642045800448.000000"
+      ],
+      "fixed_markers": ["folded:   1152921642045800448.000000"],
+      "note": "The folded and the run-time int64_t to float results differ on the CPU target.",
+      "args": []
+    },
+    {
+      "id": "F20.fold-hlsl",
+      "finding": 20,
+      "file": "F20-int64-to-float-fold.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["outF_0[int(0)] = 1.15292150460684698e+18f;"],
+      "note": "int64_t to float constant fold rounds twice and gives 2^60."
+    },
+    {
+      "id": "F20.fold-spirv",
+      "finding": 20,
+      "file": "F19-F20-int64-to-float-fold.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["%float_1_1529215e_18 = OpConstant %float 1.1529215e+18"],
+      "note": "int64_t 2^60+2^36+1 to float folds through double to 2^60 in SPIR-V."
+    },
+    {
+      "id": "F21.double-half-hlsl",
+      "finding": 21,
+      "file": "F21-double-to-half-fold.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["outF_0[int(0)] = 1.0f;"],
+      "fixed_markers": ["1.00097"],
+      "note": "double 1+2^-11+2^-40 to half folds through float and gives 1.0."
+    },
+    {
+      "id": "F22.bool-conv-exe",
+      "finding": 22,
+      "file": "F22-slangi-bool-conversion-exe.slang",
+      "kind": "exe",
+      "markers": [
+        "bool(2): as int 1, (b == true) 1",
+        "big[0] (nonzero): if(bool(w)) taken 1"
+      ],
+      "note": "The same program built with -target exe gives the correct bool conversions.",
+      "args": []
+    },
+    {
+      "id": "F22.bool-conv-slangi",
+      "finding": 22,
+      "file": "F22-slangi-bool-conversion.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": [
+        "bool(2): as int 2, (b == true) 0",
+        "big[0] (nonzero): if(bool(w)) taken 0"
+      ],
+      "fixed_markers": ["bool(2): as int 1, (b == true) 1"],
+      "note": "slangi bool conversion keeps the low 32 bits of the value."
+    },
+    {
+      "id": "F22.bool-small-exe",
+      "finding": 22,
+      "file": "F22-bool-of-small-integer-slangi-exe.slang",
+      "kind": "exe",
+      "markers": ["1 1\n2\n1\n11"],
+      "note": "The same program built with -target exe prints the correct values.",
+      "args": []
+    },
+    {
+      "id": "F22.bool-small-slangi",
+      "finding": 22,
+      "file": "F22-bool-of-small-integer-slangi.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["-6 8\n2\n0\n1"],
+      "fixed_markers": ["1 1\n2\n1\n11"],
+      "note": "slangi conversion of 8- and 16-bit integers to bool keeps the value instead of comparing with zero."
+    },
+    {
+      "id": "F23.shift-count-exe",
+      "finding": 23,
+      "file": "F23-slangi-shift-count-type-exe.slang",
+      "kind": "exe",
+      "markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 4)"],
+      "note": "The same program built with -target exe shifts correctly.",
+      "args": []
+    },
+    {
+      "id": "F23.shift-count-slangi",
+      "finding": 23,
+      "file": "F23-slangi-shift-count-type.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 1)"],
+      "fixed_markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 4)"],
+      "note": "slangi reads a vector shift count with the type of the left operand."
+    },
+    {
+      "id": "F23.shift-oob-exe",
+      "finding": 23,
+      "file": "F23-slangi-shift-oob-exe.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n8"],
+      "note": "The same program built with -target exe prints 8.",
+      "args": []
+    },
+    {
+      "id": "F23.shift-oob-slangi",
+      "finding": 23,
+      "file": "F23-slangi-shift-oob.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["VM operand access out of bounds in constants section"],
+      "note": "slangi reads a narrow shift count as 8 bytes and runs past the constants section."
+    },
+    {
+      "id": "F24.determinant-slangi",
+      "finding": 24,
+      "file": "F24-slangi-determinant-unimplemented.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E99997", "unimplemented: VM bytecode gen for inst"],
+      "note": "slangi cannot generate bytecode for determinant()."
+    },
+    {
+      "id": "F24.matrix-scalar-slangi",
+      "finding": 24,
+      "file": "F24-slangi-matrix-with-scalar.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["1\n1\n1\n2\n0\n1\n0"],
+      "fixed_markers": ["1\n6\n12\n2\n8\n1\n-2"],
+      "note": "slangi arithmetic between a matrix and a scalar gives wrong values."
+    },
+    {
+      "id": "F24.static-assert-slangi",
+      "finding": 24,
+      "file": "F24-slangi-static-assert.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E99997", "unimplemented: VM bytecode gen for inst"],
+      "note": "slangi cannot generate bytecode for a static_assert that holds."
+    },
+    {
+      "id": "F24.vector-scalar-exe",
+      "finding": 24,
+      "file": "F24-slangi-vector-scalar-exe.slang",
+      "kind": "exe",
+      "markers": ["const scalar rhs: 4 8 12", "add const:        11 12 13"],
+      "note": "The same program built with -target exe gives the correct vectors.",
+      "args": []
+    },
+    {
+      "id": "F24.vector-scalar-slangi",
+      "finding": 24,
+      "file": "F24-slangi-vector-scalar.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["var scalar rhs:   4 8 24"],
+      "absent": ["const scalar rhs: 4 8 12"],
+      "fixed_markers": ["const scalar rhs: 4 8 12", "var scalar rhs:   4 8 12"],
+      "note": "slangi arithmetic between a vector and a scalar reads wrong operands."
+    },
+    {
+      "id": "F25.printf-modifiers-exe",
+      "finding": 25,
+      "file": "F25-slangi-printf-modifiers-exe.slang",
+      "kind": "exe",
+      "markers": ["ld: -7|", "flags: +5 00042"],
+      "note": "The same program built with -target exe prints the C printf result.",
+      "args": []
+    },
+    {
+      "id": "F25.printf-modifiers-slangi",
+      "finding": 25,
+      "file": "F25-slangi-printf-modifiers.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["ld: 4294967289|", "flags: d 00005 42"],
+      "fixed_markers": ["ld: -7|"],
+      "note": "slangi printf reads %ld as 32 bits and does not parse flags or h lengths."
+    },
+    {
+      "id": "F25.printf-trailing-exe",
+      "finding": 25,
+      "file": "F25-slangi-printf-trailing-exe.slang",
+      "kind": "exe",
+      "markers": ["a=42|\nb=1.500000|\n100%|"],
+      "note": "The same program built with -target exe prints the trailing conversions.",
+      "args": []
+    },
+    {
+      "id": "F25.printf-trailing-slangi",
+      "finding": 25,
+      "file": "F25-slangi-printf-trailing.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["a=|\nb=|\n100|"],
+      "fixed_markers": ["a=42|\nb=1.500000|\n100%|"],
+      "note": "slangi printf drops a conversion or %% at the end of the format string."
+    },
+    {
+      "id": "F27.interpret-options",
+      "finding": 27,
+      "file": "F27-interpret-test-options.slang",
+      "kind": "slangi",
+      "args": ["{file}", "-warnings-as-errors", "all"],
+      "markers": ["ran"],
+      "absent": ["E31200"],
+      "note": "slangi accepts -warnings-as-errors but still runs a program with a deprecated call."
+    },
+    {
+      "id": "F27.slangc-options",
+      "finding": 27,
+      "file": "F27-interpret-test-options.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-warnings-as-errors",
+        "all",
+        "-o",
+        "{out}.cpp"
+      ],
+      "markers": ["E31200"],
+      "note": "Control: slangc with -warnings-as-errors all stops with E31200."
+    },
+    {
+      "id": "F33.control",
+      "finding": 33,
+      "file": "F33-bool-operands-control.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["OpEntryPoint GLCompute %main"],
+      "absent": ["error["],
+      "note": "Control: && with bool operands in a static const initializer compiles."
+    },
+    {
+      "id": "F33.static-const",
+      "finding": 33,
+      "file": "F33-logical-and-static-const-not-constant.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["E31226", "initializer of static const global 's1'"],
+      "note": "static const bool s = 2 && 4 is rejected with E31226 while the local form only warns."
+    },
+    {
+      "id": "F33.type-context",
+      "finding": 33,
+      "file": "F33-logical-and-type-depends-on-context.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "static const Z_ s = a && b;\n   |                       ^^ expected an expression of type 'Z_', got 'int'",
+        "got 'bool'"
+      ],
+      "note": "int && int has type int in a static const initializer and bool in a function."
+    },
+    {
+      "id": "F33.type-context-no-short-circuit",
+      "finding": 33,
+      "file": "F33-logical-and-type-depends-on-context.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm",
+        "-disable-short-circuit"
+      ],
+      "markers": ["got 'int'"],
+      "absent": ["got 'bool'"],
+      "note": "With -disable-short-circuit both uses of int && int have type int."
+    },
+    {
+      "id": "F34.scalar-to-matrix",
+      "finding": 34,
+      "file": "F34-scalar-to-matrix-conversion.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "expected an expression of type 'matrix<float,2,2>', got 'half'",
+        "implicit conversion from 'float' to 'vector<half,2>'"
+      ],
+      "absent": ["to 'matrix<half,2,2>'"],
+      "note": "half to float2x2 is an error E30019, while float to half2x2 narrows with no warning."
+    },
+    {
+      "id": "F35.float-to-double",
+      "finding": 35,
+      "file": "F35-float-to-double-warning-on-operators.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "double q = f + 1.0lf;\n   |            ^ implicit float-to-double conversion"
+      ],
+      "note": "E30082 fires on an operator operand, which the spec limits to call arguments."
+    },
+    {
+      "id": "F36.int8-to-uint",
+      "finding": 36,
+      "file": "F36-int8-to-uint-value.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["4294967295 -1"],
+      "absent": ["warning["],
+      "note": "int8_t -1 converts implicitly to uint 4294967295 with no diagnostic."
+    },
+    {
+      "id": "F36.missing-from-spec",
+      "finding": 36,
+      "file": "F36-conversions-missing-from-spec.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["OpEntryPoint GLCompute %main"],
+      "absent": ["warning[", "error["],
+      "note": "13 implicit scalar conversions not in the spec compile with no diagnostic."
+    },
+    {
+      "id": "F37.matrix-operators",
+      "finding": 37,
+      "file": "F37-matrix-operators-spec-contradiction.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "Z_ b = m * m;\n   |          ^ expected an expression of type 'Z_', got 'matrix<float,2,2>'",
+        "no overload for '*' applicable to arguments of type (matrix<float,2,2>, vector<float,2>)"
+      ],
+      "note": "m * m is element-wise and m * v has no overload, which disagrees with expressions-operators.md."
+    },
+    {
+      "id": "F38.shift-bitwise",
+      "finding": 38,
+      "file": "F38-shift-and-bitwise-operand-types.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "bitwise/shift operator '<<' requires integer operands, but the operand type is float",
+        "bitwise/shift operator '~' requires integer operands"
+      ],
+      "note": "Shift and bitwise operators reject float operands and b << 1 has type int; the spec signatures say otherwise."
+    },
+    {
+      "id": "F39.narrow-backing-exe",
+      "finding": 39,
+      "file": "F39-bit-field-narrow-backing-exe.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n21 2 7 30"],
+      "fixed_markers": ["-3 -2 7 -2"],
+      "note": "Bit fields with an 8 or 16 bit backing word read back wrong in the C++ target (C integer promotion).",
+      "args": []
+    },
+    {
+      "id": "F40.host-exe",
+      "finding": 40,
+      "file": "F40-signed-overflow-host-exe.slang",
+      "kind": "exe",
+      "markers": [
+        "1-255==2 in uint8: 0 (want 1)",
+        "uint8(255<<1)>>1: 255 (want 127)"
+      ],
+      "fixed_markers": ["1-255==2 in uint8: 1", "uint8(255<<1)>>1: 127"],
+      "note": "8-bit arithmetic does not wrap in the C++ target; the signed overflow lines are undefined behaviour in C++ and depend on the host compiler, so they are not markers.",
+      "args": []
+    },
+    {
+      "id": "F41.spirv-srem",
+      "finding": 41,
+      "file": "F41-signed-remainder-vulkan.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["OpSRem %int"],
+      "note": "Signed % is emitted as OpSRem, whose result Vulkan leaves undefined for negative operands; the wrong values need an NVIDIA Vulkan driver."
+    },
+    {
+      "id": "F42.metal-int8-literal",
+      "finding": 42,
+      "file": "F42-metal-int8-literal.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": ["reverse_bits(int8_t(1))"],
+      "note": "Metal output writes the int8_t literal as int8_t(1), which Metal resolves to the int overload."
+    },
+    {
+      "id": "F43.sign-sharedlib",
+      "finding": 43,
+      "file": "F43-integer-sign-does-not-compile.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "shader-sharedlib",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.so"
+      ],
+      "markers": ["'I32_sign'"],
+      "note": "sign() on int emits I32_sign, which the C++ prelude does not define, so the host compile fails."
+    },
+    {
+      "id": "F43.small-abs-sharedlib",
+      "finding": 43,
+      "file": "F43-small-abs-does-not-compile.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "shader-sharedlib",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.so"
+      ],
+      "markers": ["'I8_abs'", "'I16_abs'"],
+      "note": "abs() on int8_t and int16_t emits I8_abs and I16_abs, which the C++ prelude does not define."
+    },
+    {
+      "id": "F44.nan-host-exe",
+      "finding": 44,
+      "file": "F44-cpp-float-nan-constant-host-exe.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n0\n"],
+      "fixed_markers": ["2143289344"],
+      "note": "x + NaN of a float reads back as 0 bits, because the NaN constant is the double (0.0 / 0.0).",
+      "args": []
+    },
+    {
+      "id": "F44.nan-is-double-cpp",
+      "finding": 44,
+      "file": "F44-cpp-float-nan-constant-is-double.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.cpp"
+      ],
+      "markers": ["+ (0.0 / 0.0)"],
+      "note": "The C++ target writes a float NaN constant as the double expression (0.0 / 0.0)."
+    },
+    {
+      "id": "F45.infinity",
+      "finding": 45,
+      "file": "F45-host-targets-infinity-constant.slang",
+      "kind": "exe",
+      "markers": ["'SLANG_INFINITY'"],
+      "note": "-target exe fails: the host prelude does not define SLANG_INFINITY.",
+      "args": []
+    },
+    {
+      "id": "F45.unroll",
+      "finding": 45,
+      "file": "F45-host-targets-unroll-loop.slang",
+      "kind": "exe",
+      "markers": ["'SLANG_UNROLL'"],
+      "note": "-target exe fails on an [unroll] loop: the host prelude does not define SLANG_UNROLL.",
+      "args": []
+    },
+    {
+      "id": "F46.wgsl-mat-div",
+      "finding": 46,
+      "file": "F46-wgsl-matrix-divided-by-scalar.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-fp-mode",
+        "precise",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": ["* (1.0f / inF_0[i32(0)])"],
+      "note": "WGSL output rewrites matrix / scalar as matrix * (1.0 / scalar) even under -fp-mode precise."
+    },
+    {
+      "id": "F47.wgsl-half-nan",
+      "finding": 47,
+      "file": "F47-wgsl-half-nan-inf-literal.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": ["outH_0[i32(0)] = nanh;", "outH_0[i32(1)] = infh;"],
+      "note": "WGSL output writes half NaN and infinity as the undeclared names nanh and infh."
+    },
+    {
+      "id": "F48.half-nan-signaling",
+      "finding": 48,
+      "file": "F48-half-nan-constant-is-signaling.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["OpConstant %half 0x1.004p+16", "OpFConvert %half"],
+      "note": "The half NaN constant is folded to the signaling NaN 0x7C01 (0x1.004p+16)."
+    },
+    {
+      "id": "F51.select-narrows",
+      "finding": 51,
+      "file": "F51-select-matrix-scalar-narrows.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "got 'matrix<int16_t,2,2>'",
+        "got 'matrix<half,2,2>'",
+        "no overload for '?:' applicable to arguments of type (bool, matrix<float,2,2>, half)"
+      ],
+      "note": "c ? matrix : scalar takes the matrix element type and narrows the scalar, unlike the vector form."
+    },
+    {
+      "id": "F52.export-extern-swapped",
+      "finding": 52,
+      "file": "F52-export-extern-overload-order-swapped.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["ambiguous call to 'f' with arguments of type (int)"],
+      "note": "With the export overload first, the call is ambiguous (E39999)."
+    },
+    {
+      "id": "F52.extern-export",
+      "finding": 52,
+      "file": "F52-extern-export-overload-order.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["got 'R1_'"],
+      "absent": ["ambiguous call"],
+      "note": "With the extern overload first, the call picks the extern (R1_); the order decides the result."
+    },
+    {
+      "id": "F52.overloadrank-order",
+      "finding": 52,
+      "file": "F52-extern-overloadrank-order.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["ambiguous call to 'f' with arguments of type (int)"],
+      "note": "extern with [OverloadRank] in this declaration order gives an ambiguous call; other orders pick R1_."
+    },
+    {
+      "id": "F52.plain-control",
+      "finding": 52,
+      "file": "F52-plain-overload-control.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["ambiguous call to 'f' with arguments of type (int)"],
+      "note": "Control: without extern and export the call is ambiguous in either order."
+    },
+    {
+      "id": "F53.after-loop-cpp",
+      "finding": 53,
+      "file": "F53-printf-after-loop-drops-arguments.slang",
+      "kind": "slangc",
+      "args": ["{file}", "-target", "cpp", "-o", "{out}.cpp"],
+      "markers": ["printf(\"a1 %d\\n\");"],
+      "note": "The emitted C++ is printf(\"a1 %d\\n\") with no argument."
+    },
+    {
+      "id": "F53.after-loop-exe",
+      "finding": 53,
+      "file": "F53-printf-after-loop-drops-arguments.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\na1 "],
+      "absent": ["a1 6\n"],
+      "fixed_markers": ["a1 6\n"],
+      "note": "printf after a loop loses its argument in the C++ target, so the exe prints a value from the stack.",
+      "args": []
+    },
+    {
+      "id": "F53.no-loop-control",
+      "finding": 53,
+      "file": "F53-printf-no-loop-control.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\na1 6"],
+      "note": "Control: without the loop the exe prints a1 6.",
+      "args": []
+    },
+    {
+      "id": "F53.shader-glsl",
+      "finding": 53,
+      "file": "F53-printf-after-loop-shader.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["debugPrintfEXT(\"sum %d\\n\", _S1);"],
+      "note": "The GLSL output passes the whole argument tuple _S1 to debugPrintfEXT."
+    },
+    {
+      "id": "F53.shader-hlsl",
+      "finding": 53,
+      "file": "F53-printf-after-loop-shader.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["printf(\"sum %d\\n\");"],
+      "note": "The HLSL output drops the printf argument after a loop."
+    },
+    {
+      "id": "F54.comma-2026",
+      "finding": 54,
+      "file": "F54-comma-in-slang-2026.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["stmt 5 6\nreturn 2\nwhile 4 3\nif taken k=3\nfor 3 7"],
+      "absent": ["warning["],
+      "note": "Under slang 2026 the comma outside parentheses is still the C comma operator, with no diagnostic."
+    },
+    {
+      "id": "F54.comma-operator-2026",
+      "finding": 54,
+      "file": "F54-comma-operator-in-slang-2026.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["stmt 5 6\nreturn 2\nwhile 4 3\nif taken k=3\nfor 3 7"],
+      "absent": ["warning["],
+      "note": "Same program with the comments before #language: the comma operator still works."
+    },
+    {
+      "id": "F54.tuple-control",
+      "finding": 54,
+      "file": "F54-tuple-control.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["got 'Tuple<int, int>'"],
+      "note": "Control: inside parentheses the comma makes a tuple under slang 2026."
+    },
+    {
+      "id": "F55.int-bitnot",
+      "finding": 55,
+      "file": "F55-matrix-int-bitnot-exe.slang",
+      "kind": "exe",
+      "markers": ["no member named 'rows'"],
+      "fixed_markers": ["-2 -3 -4 -5"],
+      "note": "~ on an int matrix does not compile in the C++ target (SLANG_MATRIX_UNARY_OP writes result[i].rows).",
+      "args": []
+    },
+    {
+      "id": "F55.int-neg-control",
+      "finding": 55,
+      "file": "F55-matrix-int-neg-control-exe.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n-1 -2 -3 -4"],
+      "note": "Control: unary minus on an int matrix compiles and prints -1 -2 -3 -4.",
+      "args": []
+    },
+    {
+      "id": "F55.unary-minus-sharedlib",
+      "finding": 55,
+      "file": "F55-matrix-unary-minus-cpu.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "shader-sharedlib",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.so"
+      ],
+      "markers": ["no member named 'rows'"],
+      "note": "Unary minus on a float matrix does not compile in the C++ target."
+    },
+    {
+      "id": "F56.c-style-cast",
+      "finding": 56,
+      "file": "F56-c-style-cast-of-literal-is-zero.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["0\n0\n0\n0.000000\n0\n65\n-1"],
+      "fixed_markers": ["65\n-1\n4294967295\n65.000000\n66"],
+      "note": "A C-style cast of a character literal or of ~0 to a scalar type gives 0."
+    },
+    {
+      "id": "F57.double-paste",
+      "finding": 57,
+      "file": "F57-double-paste-internal-error.slang",
+      "kind": "preprocess",
+      "markers": ["E99997", "token paste op in macro expansion"],
+      "note": "Two paste operators in a row abort the preprocessor with an internal error.",
+      "args": []
+    },
+    {
+      "id": "F58.macro-name-in-if",
+      "finding": 58,
+      "file": "F58-function-like-macro-name-in-if.slang",
+      "kind": "preprocess",
+      "markers": [
+        "E15205",
+        "unexpected tokens following 'if' directive",
+        "after"
+      ],
+      "note": "A function-like macro name in #if reads on into the next line, which is lost (E15103 at z).",
+      "args": []
+    },
+    {
+      "id": "F59.xor-precedence",
+      "finding": 59,
+      "file": "F59-if-xor-binds-looser-than-or.slang",
+      "kind": "preprocess",
+      "markers": ["ELSEBRANCH"],
+      "fixed_markers": ["IFBRANCH"],
+      "note": "In #if, ^ binds looser than |, unlike C.",
+      "args": []
+    },
+    {
+      "id": "F60.errors-c-accepts",
+      "finding": 60,
+      "file": "F60-if-errors-that-c-accepts.slang",
+      "kind": "preprocess",
+      "markers": ["E15201", "E15202", "A T B F C F"],
+      "fixed_markers": ["A T B T C F"],
+      "note": "Three #if lines that C accepts are errors in Slang.",
+      "args": []
+    },
+    {
+      "id": "F60.other-differences",
+      "finding": 60,
+      "file": "F60-if-other-differences-from-c.slang",
+      "kind": "preprocess",
+      "markers": ["A F B F C T D F E F F F G T H F"],
+      "fixed_markers": ["A T B T C F D T E T F T G F H T"],
+      "note": "#if arithmetic is 32-bit and signed, and 0X, 0b and octal prefixes are read differently from C.",
+      "args": []
+    },
+    {
+      "id": "F61.unterminated-comment",
+      "finding": 61,
+      "file": "F61-unterminated-block-comment.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-stage",
+        "compute",
+        "-entry",
+        "main",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["OpEntryPoint GLCompute %main"],
+      "absent": ["error"],
+      "note": "A block comment that is never closed compiles with no diagnostic; the spec says it is an error."
+    },
+    {
+      "id": "F62.half-literal",
+      "finding": 62,
+      "file": "F62-half-literal-rounded-twice.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["15360"],
+      "fixed_markers": ["15361"],
+      "note": "The half literal 1 + 2^-11 + 2^-60 is rounded twice and gives bits 15360, not 15361."
+    },
+    {
+      "id": "F63.literal-spellings",
+      "finding": 63,
+      "file": "F63-literal-spellings-not-in-spec.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["0 0 0", "1.500000 1.000000 0.500000 0.000000", "inf"],
+      "note": "Literal spellings outside the spec grammar (0x, 0b, hex float with no exponent) are accepted."
+    },
+    {
+      "id": "F64.leading-zero-exponent",
+      "finding": 64,
+      "file": "F64-leading-zero-exponent.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["invalid suffix on integer literal", "warning 10002"],
+      "fixed_markers": ["12300000.000000"],
+      "note": "0123e5 is lexed as an octal integer with suffix e5 and rejected; the spec and C read 12300000.0."
+    },
+    {
+      "id": "F64.leading-zero-float",
+      "finding": 64,
+      "file": "F64-leading-zero-float-rejected.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["error 10003", "invalid digit for base-8 literal: '9'"],
+      "note": "09.5 is rejected as an octal literal with an invalid digit."
+    },
+    {
+      "id": "F65.octal-escape",
+      "finding": 65,
+      "file": "F65-char-octal-escape-above-255.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["511 256 65"],
+      "absent": ["error"],
+      "note": "Octal escapes above 255 in a character literal are accepted with no diagnostic."
+    },
+    {
+      "id": "F66.integer-literal",
+      "finding": 66,
+      "file": "F66-integer-literal-spec-conflicts.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["8\nint\nint64_t\n1000 1 1"],
+      "note": "The compiler reads 010 as 8, 1l as int64_t and accepts _ separators; the two spec files disagree on these."
+    },
+    {
+      "id": "F68.control",
+      "finding": 68,
+      "file": "F68-control-one-level-and-upcast.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["=== file out.hlsl ==="],
+      "note": "Control: one level up, an upcast in a variable, and a generic compile."
+    },
+    {
+      "id": "F68.depth2-local-call",
+      "finding": 68,
+      "file": "F68-depth2-local-call-assert.slang",
+      "kind": "exe",
+      "absent": ["=== run ===\n"],
+      "fixed_markers": ["=== run ===\n"],
+      "note": "A call on a local of an interface type two levels deep fails to compile (assert on debug, crash on release).",
+      "args": []
+    },
+    {
+      "id": "F68.two-levels-dynamic",
+      "finding": 68,
+      "file": "F68-existential-two-levels-up-dynamic.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "absent": ["=== file out.hlsl ==="],
+      "fixed_markers": ["=== file out.hlsl ==="],
+      "note": "Passing an IC value (from a function returning one of two types) where IA is expected crashes slangc."
+    },
+    {
+      "id": "F68.two-levels-up",
+      "finding": 68,
+      "file": "F68-existential-two-levels-up-segfault.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "absent": ["=== file out.hlsl ==="],
+      "fixed_markers": ["=== file out.hlsl ==="],
+      "note": "Passing an IC value where IA (two levels up) is expected crashes slangc."
+    },
+    {
+      "id": "F69.conformance-witness",
+      "finding": 69,
+      "file": "F69-generic-extension-conformance-witness.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n2\n3\n3\n3"],
+      "fixed_markers": ["=== run ===\n2\n2\n2\n2"],
+      "note": "The type's own m is used in the direct call but the generic extension's m through generics and interface values.",
+      "args": []
+    },
+    {
+      "id": "F69.shadows-own-member",
+      "finding": 69,
+      "file": "F69-generic-extension-member-shadows-own-member.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n2\n3"],
+      "fixed_markers": ["=== run ===\n2\n2"],
+      "note": "Direct call uses the type's own member (2), the generic call the extension's (3).",
+      "args": []
+    },
+    {
+      "id": "F70.direct-call-ambiguous",
+      "finding": 70,
+      "file": "F70-direct-call-ambiguous.slang",
+      "kind": "exe",
+      "markers": ["E39999", "ambiguous call to 'm'"],
+      "note": "Control: the direct call on the type with two conformances is an ambiguity error.",
+      "args": []
+    },
+    {
+      "id": "F70.duplicate-conformance",
+      "finding": 70,
+      "file": "F70-duplicate-conformance-order.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n1\n1"],
+      "absent": ["error[E"],
+      "note": "Two extensions both make S conform to I with no diagnostic; the first in the file wins (1 / 1).",
+      "args": []
+    },
+    {
+      "id": "F70.duplicate-conformance-swapped",
+      "finding": 70,
+      "file": "F70-duplicate-conformance-order-swapped.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n2\n2"],
+      "note": "Control: the swapped extension order prints 2 / 2.",
+      "args": []
+    },
+    {
+      "id": "F70.two-generic-ext",
+      "finding": 70,
+      "file": "F70-two-generic-extension-conformances.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n1"],
+      "absent": ["error[E"],
+      "note": "Two generic extensions both give S a conformance to IFoo with no diagnostic; the base list order decides (1).",
+      "args": []
+    },
+    {
+      "id": "F70.two-generic-ext-swapped",
+      "finding": 70,
+      "file": "F70-two-generic-extension-conformances-swapped.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n2"],
+      "note": "Control: with the base list of S swapped the program prints 2.",
+      "args": []
+    },
+    {
+      "id": "F71.three-shapes",
+      "finding": 71,
+      "file": "F71-same-name-three-shapes",
+      "kind": "script",
+      "timeout": 60,
+      "markers": [
+        "const_b const_a const_main -> slangc exit 0 -> 4",
+        "fn_b fn_a fn_main -> slangc exit 0 -> 20",
+        "ext_main ext_m1 -> slangc exit 0 -> 2 2"
+      ],
+      "note": "Two modules define one link-time name (constant, function, extern default); the link succeeds and module order selects the definition."
+    },
+    {
+      "id": "F72.control-shift-requirement",
+      "finding": 72,
+      "file": "F72-shift-through-requirement.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n6 4"],
+      "note": "Control: the ILogical requirements shl and shr work when called by name.",
+      "args": []
+    },
+    {
+      "id": "F72.shift-generic",
+      "finding": 72,
+      "file": "F72-shift-on-generic-integer.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": [
+        "no overload for '<<' applicable to arguments of type (T, int)",
+        "no overload for '>>' applicable to arguments of type (T, int)"
+      ],
+      "note": "<< and >> are not available on a type parameter constrained by IInteger or ILogical."
+    },
+    {
+      "id": "F73.control-member-in-struct",
+      "finding": 73,
+      "file": "F73-member-in-struct-needs-override.slang",
+      "kind": "exe",
+      "markers": ["E30853"],
+      "note": "Control: the same member written in the struct needs override (E30853).",
+      "args": []
+    },
+    {
+      "id": "F73.extension-replaces-default",
+      "finding": 73,
+      "file": "F73-extension-replaces-default-without-override.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n2 2"],
+      "absent": ["E30853"],
+      "note": "An extension member replaces an interface default with no override keyword and no diagnostic.",
+      "args": []
+    },
+    {
+      "id": "F73.generic-extension-replaces-default",
+      "finding": 73,
+      "file": "F73-generic-extension-replaces-default.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n9 9 7 7"],
+      "note": "A generic extension member replaces a defaulted requirement for every conforming type.",
+      "args": []
+    },
+    {
+      "id": "F74.control-static-const-float",
+      "finding": 74,
+      "file": "F74-static-const-float-requirement.slang",
+      "kind": "exe",
+      "markers": ["E30306"],
+      "note": "Control: a static const requirement of type float is rejected with E30306.",
+      "args": []
+    },
+    {
+      "id": "F74.half-highest",
+      "finding": 74,
+      "file": "F74-generic-inference-ranks-half-highest.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n11 4096", "E30081"],
+      "note": "Generic inference from half and an integer picks half, so 4097 becomes 4096.",
+      "args": []
+    },
+    {
+      "id": "F74.pack-not-last",
+      "finding": 74,
+      "file": "F74-pack-parameter-not-last.slang",
+      "kind": "slangc",
+      "args": ["{file}"],
+      "absent": ["error"],
+      "note": "A declaration with an expand parameter that is not last is accepted with no diagnostic; the spec forbids it."
+    },
+    {
+      "id": "F74.pack-not-last-call",
+      "finding": 74,
+      "file": "F74-pack-parameter-not-last-call.slang",
+      "kind": "exe",
+      "markers": ["E30438"],
+      "note": "A call to the function whose pack parameter is not last fails with E30438.",
+      "args": []
+    },
+    {
+      "id": "F74.static-const-types",
+      "finding": 74,
+      "file": "F74-static-const-requirement-types.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n8"],
+      "note": "A static const requirement of type int8_t (not int or bool) is accepted, against the spec text.",
+      "args": []
+    },
+    {
+      "id": "F75.guide-assign-interface",
+      "finding": 75,
+      "file": "F75-guide-assign-other-type-to-interface-variable.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n3\n34"],
+      "note": "Assigning another type to a mutable interface variable works, while the guide says it is not supported.",
+      "args": []
+    },
+    {
+      "id": "F75.guide-getcount",
+      "finding": 75,
+      "file": "F75-guide-getCount-returns-iterator.slang",
+      "kind": "slangc",
+      "args": ["{file}"],
+      "markers": ["E38106", "E30019"],
+      "note": "The ArrayFloatContainer example of guide chapter 6 does not compile (getCount returns Iterator)."
+    },
+    {
+      "id": "F75.guide-iterator-not-equal",
+      "finding": 75,
+      "file": "F75-guide-iterator-not-equal.slang",
+      "kind": "slangc",
+      "args": ["{file}"],
+      "markers": [
+        "no overload for '!=' applicable to arguments of type (T.Iterator, T.Iterator)"
+      ],
+      "note": "The generic sum example of guide chapter 6 does not compile: IIterator has no !=."
+    },
+    {
+      "id": "F75.guide-link-time-conformance",
+      "finding": 75,
+      "file": "F75-guide-link-time-extra-conformance",
+      "kind": "script",
+      "markers": ["\n7\n"],
+      "absent": ["error[E"],
+      "note": "An export with one more conformance than its extern links and prints 7; the guide says the clauses must match exactly."
+    },
+    {
+      "id": "F75.guide-value-param-float",
+      "finding": 75,
+      "file": "F75-guide-generic-value-parameter-float.slang",
+      "kind": "slangc",
+      "args": ["{file}"],
+      "markers": ["E30624"],
+      "note": "Control: a generic value parameter of type float is rejected with E30624."
+    },
+    {
+      "id": "F75.guide-value-param-types",
+      "finding": 75,
+      "file": "F75-guide-generic-value-parameter-types.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n3 4 1 2"],
+      "note": "Generic value parameters of type int8_t, uint64_t, bool and an enum are accepted; the guide note says only int, uint and bool.",
+      "args": []
+    },
+    {
+      "id": "F75.guide-variadic-void-sum",
+      "finding": 75,
+      "file": "F75-guide-variadic-void-sum.slang",
+      "kind": "slangc",
+      "args": ["{file}"],
+      "markers": ["E30019", "explicit conversion from 'int' to 'void'"],
+      "note": "The variadic sum example of guide chapter 6 is void but returns a value."
+    },
+    {
+      "id": "F76.control-through-generic",
+      "finding": 76,
+      "file": "F76-static-const-through-generic.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n3\n5"],
+      "note": "Control: the static const requirement read through a type parameter gives 3 and 5.",
+      "args": []
+    },
+    {
+      "id": "F76.through-interface-value",
+      "finding": 76,
+      "file": "F76-static-const-through-interface-value.slang",
+      "kind": "exe",
+      "absent": ["=== run ===\n3\n5"],
+      "fixed_markers": ["=== run ===\n3\n5"],
+      "note": "Reading a static const requirement through an interface value fails on a debug build (assert); a release build prints 3 / 5.",
+      "args": []
+    },
+    {
+      "id": "F77.override-rejected",
+      "finding": 77,
+      "file": "F77-interface-override-rejected.slang",
+      "kind": "exe",
+      "markers": ["E30312"],
+      "note": "override of a default method in an inheriting interface is rejected with E30312; the spec allows it.",
+      "args": []
+    },
+    {
+      "id": "F77.redeclared-default",
+      "finding": 77,
+      "file": "F77-interface-redeclared-default.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n2\n1\n2\n1"],
+      "absent": ["warning["],
+      "fixed_markers": ["=== run ===\n2\n2\n2\n2"],
+      "note": "A member redeclared in a derived interface without override becomes a second requirement; the answer depends on the interface named.",
+      "args": []
+    },
+    {
+      "id": "F78.full-listing",
+      "finding": 78,
+      "file": "F78-createDynamicObject-partial-listing.slang",
+      "kind": "exe",
+      "args": ["-conformance", "T:IP=0", "-conformance", "Z:IP=1"],
+      "markers": ["=== run ===\n4321\n15"],
+      "note": "Control: with both types listed the program prints 4321 / 15."
+    },
+    {
+      "id": "F78.partial-listing",
+      "finding": 78,
+      "file": "F78-createDynamicObject-partial-listing.slang",
+      "kind": "exe",
+      "args": ["-conformance", "T:IP=0"],
+      "markers": ["=== run ===\n4321\n5"],
+      "absent": ["error[E"],
+      "note": "createDynamicObject of a type left out of the -conformance list dispatches to another type (prints 5, not 15)."
+    },
+    {
+      "id": "F79.control-if-else",
+      "finding": 79,
+      "file": "F79-if-else-on-interface-values.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n1\n15"],
+      "note": "Control: the same choice with if and else prints 1 / 15.",
+      "args": []
+    },
+    {
+      "id": "F79.generic-pick",
+      "finding": 79,
+      "file": "F79-generic-pick-on-interface-values.slang",
+      "kind": "exe",
+      "markers": ["E30442"],
+      "note": "A generic pick(b, x, y) on two values of the same interface type cannot deduce T.",
+      "args": []
+    },
+    {
+      "id": "F79.ternary",
+      "finding": 79,
+      "file": "F79-ternary-on-interface-values.slang",
+      "kind": "exe",
+      "markers": ["no overload for '?:'", "main....x.This"],
+      "note": "?: between two values of the same interface type is rejected and the message prints internal names.",
+      "args": []
+    },
+    {
+      "id": "F80.boundary",
+      "finding": 80,
+      "file": "F80-enum-extension-constructor-boundary.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n42\n22\n7"],
+      "fixed_markers": ["=== run ===\n84\n22\n7"],
+      "note": "An enum extension constructor with one enum parameter is not called (42); with a struct or two parameters it is.",
+      "args": []
+    },
+    {
+      "id": "F80.ignored",
+      "finding": 80,
+      "file": "F80-enum-extension-constructor-ignored.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n42\n84"],
+      "fixed_markers": ["=== run ===\n84\n84"],
+      "note": "A constructor added to an enum by an extension is not called; the plain conversion gives 42, not 84.",
+      "args": []
+    },
+    {
+      "id": "F81.half-array-uniform",
+      "finding": 81,
+      "file": "F81-wgsl-half-array-uniform.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["array<vec8<f16>, i32(3)>"],
+      "note": "An array of half in a uniform buffer is emitted with element type vec8<f16>, which WGSL does not have."
+    },
+    {
+      "id": "F82.bool-in-buffer",
+      "finding": 82,
+      "file": "F82-wgsl-bool-in-buffer.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl",
+        "-reflection-json",
+        "{out}.json"
+      ],
+      "markers": ["@align(4) b_0 : bool"],
+      "note": "A bool field of a uniform and a storage buffer struct is emitted as WGSL bool, which is not host-shareable."
+    },
+    {
+      "id": "F83.storage-matrix",
+      "finding": 83,
+      "file": "F83-wgsl-dx-layout-storage-matrix.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl",
+        "-reflection-json",
+        "{out}.json",
+        "-fvk-use-dx-layout"
+      ],
+      "markers": ["m_0 : mat2x3<f32>", "\"offset\": 24, \"size\": 4"],
+      "note": "With -fvk-use-dx-layout a matrix in a structured buffer is a plain mat2x3<f32> while reflection puts x at 24."
+    },
+    {
+      "id": "F83.uniform",
+      "finding": 83,
+      "file": "F83-wgsl-dx-layout-uniform.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl",
+        "-reflection-json",
+        "{out}.json",
+        "-fvk-use-dx-layout"
+      ],
+      "markers": ["@align(4) b_0 : vec3<f32>", "\"offset\": 16, \"size\": 12"],
+      "note": "With -fvk-use-dx-layout the emitted WGSL struct and the reflection offsets disagree."
+    },
+    {
+      "id": "F84.struct-copy",
+      "finding": 84,
+      "file": "F84-wgsl-struct-copy-internal-error.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": ["E99999", "unexpected IR opcode during code emit"],
+      "note": "Copying a ConstantBuffer struct into a RWStructuredBuffer element is an internal error on WGSL."
+    },
+    {
+      "id": "F85.matrix-naming",
+      "finding": 85,
+      "file": "F85-wgsl-matrix-naming.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": ["mat2x3<f32>(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f)"],
+      "note": "float2x3 is emitted as mat2x3<f32>; the WGSL chapter of the guide says mat3x2."
+    },
+    {
+      "id": "F86.control-glsl",
+      "finding": 86,
+      "file": "F86-control-float-matrix-mul.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["vec2 a_0 = (((vec3(1.0, 0.0, 1.0)) * (m_0)));"],
+      "note": "Control: mul on a float matrix emits a valid GLSL product."
+    },
+    {
+      "id": "F86.control-metal",
+      "finding": 86,
+      "file": "F86-control-float-matrix-mul.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": ["float2 a_0 = (((float3(1.0f, 0.0f, 1.0f)) * (m_0)));"],
+      "note": "Control: mul on a float matrix emits a valid Metal product."
+    },
+    {
+      "id": "F86.control-wgsl",
+      "finding": 86,
+      "file": "F86-control-float-matrix-mul.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": [
+        "var a_0 : vec2<f32> = (((vec3<f32>(1.0f, 0.0f, 1.0f)) * (m_0)));"
+      ],
+      "note": "Control: mul on a float matrix emits a valid WGSL product."
+    },
+    {
+      "id": "F86.int-mul-glsl",
+      "finding": 86,
+      "file": "F86-int-matrix-mul-glsl-metal-wgsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["ivec2 a_0 = (((ivec3(1, 0, 1)) * (_S2)));", "ivec3  _S2[2]"],
+      "note": "mul on an int matrix multiplies a vector by an array of vectors in GLSL, which is invalid."
+    },
+    {
+      "id": "F86.int-mul-metal",
+      "finding": 86,
+      "file": "F86-int-matrix-mul-glsl-metal-wgsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": [
+        "int2 a_0 = (((int3(int(1), int(0), int(1))) * (_S3)));",
+        "array<int3, int(2)> _S3"
+      ],
+      "note": "mul on an int matrix multiplies a vector by an array of vectors in Metal, which is invalid."
+    },
+    {
+      "id": "F86.int-mul-wgsl",
+      "finding": 86,
+      "file": "F86-int-matrix-mul-glsl-metal-wgsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": [
+        "var a_0 : vec2<i32> = (((vec3<i32>(i32(1), i32(0), i32(1))) * (_S2)));",
+        "var _S2 : array<vec3<i32>, i32(2)>"
+      ],
+      "note": "mul on an int matrix multiplies a vector by an array of vectors in WGSL, which is invalid."
+    },
+    {
+      "id": "F87.spirv",
+      "finding": 87,
+      "file": "F87-bool-matrix-transpose-spirv.slang",
+      "kind": "slangc",
+      "args": ["{file}", "-target", "spirv", "-o", "{out}.spv"],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": [
+        "OpTranspose %_arr_v2bool_int_3",
+        "Validation of generated SPIR-V failed"
+      ],
+      "note": "transpose of a bool matrix emits OpTranspose on an array of bool vectors, which spirv-val rejects."
+    },
+    {
+      "id": "F87.spirv-asm",
+      "finding": 87,
+      "file": "F87-bool-matrix-transpose-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-o",
+        "{out}.spvasm",
+        "-skip-spirv-validation"
+      ],
+      "markers": ["OpTranspose %_arr_v2bool_int_3"],
+      "note": "Without validation the module text still has OpTranspose with an array result type."
+    },
+    {
+      "id": "F91.control-metal",
+      "finding": 91,
+      "file": "F91-control-splat-of-sum.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": ["float4((float(_S1) + 1.0f))"],
+      "note": "Control: a splat of a sum is emitted in a form that Metal accepts."
+    },
+    {
+      "id": "F91.metal",
+      "finding": 91,
+      "file": "F91-metal-mul-splat-vexing-parse.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": ["(((float4(float(_S1)) ) * (m_0)))"],
+      "note": "The Metal text has float4(float(x)) in parentheses, which Metal parses as a cast to a function type."
+    },
+    {
+      "id": "F92.control-metal",
+      "finding": 92,
+      "file": "F92-control-matrix-multiply-elementwise.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": ["_slang_matrixCompMult("],
+      "note": "Control: matrix * matrix is element-wise on Metal."
+    },
+    {
+      "id": "F92.metal",
+      "finding": 92,
+      "file": "F92-matrix-division-metal-wgsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": [
+        "E56102",
+        "division by matrix is not supported for Metal and WGSL"
+      ],
+      "note": "Matrix / matrix is rejected for Metal."
+    },
+    {
+      "id": "F92.wgsl",
+      "finding": 92,
+      "file": "F92-matrix-division-metal-wgsl.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "wgsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.wgsl"
+      ],
+      "markers": ["E56102"],
+      "note": "Matrix / matrix is rejected for WGSL."
+    },
+    {
+      "id": "F93.default-vector",
+      "finding": 93,
+      "file": "F93-default-vector-constructor.slang",
+      "kind": "exe",
+      "markers": [
+        "could not specialize generic for arguments of type (int, int, int, int)"
+      ],
+      "note": "vector(1, 2, 3, 4) without type arguments is rejected.",
+      "args": []
+    },
+    {
+      "id": "F93.mixed-swizzle",
+      "finding": 93,
+      "file": "F93-mixed-swizzle-sets-accepted.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n1\n2\n1\n4\n7\n8"],
+      "note": "A swizzle that mixes xyzw and rgba letters compiles and runs.",
+      "args": []
+    },
+    {
+      "id": "F93.one-row-matrix",
+      "finding": 93,
+      "file": "F93-one-row-matrix-rejected.slang",
+      "kind": "exe",
+      "markers": ["matrices with 1 column or row are not supported"],
+      "note": "float1x3 is rejected on the C++ target.",
+      "args": []
+    },
+    {
+      "id": "F94.control-call-in-main",
+      "finding": 94,
+      "file": "F94-control-call-in-main.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["50"],
+      "note": "Control: the call in main() prints 50."
+    },
+    {
+      "id": "F94.control-element-zero",
+      "finding": 94,
+      "file": "F94-control-element-zero.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["50"],
+      "note": "Control: the callee writing element 0 prints 50."
+    },
+    {
+      "id": "F94.control-inout-scalar",
+      "finding": 94,
+      "file": "F94-control-inout-scalar-from-callee.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["50"],
+      "note": "Control: an inout scalar from a helper prints 50."
+    },
+    {
+      "id": "F94.exe-aggregate",
+      "finding": 94,
+      "file": "F94-exe-inout-aggregate-from-callee.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n50"],
+      "note": "Control: -target exe prints 50.",
+      "args": []
+    },
+    {
+      "id": "F94.slangi-aggregate",
+      "finding": 94,
+      "file": "F94-slangi-inout-aggregate-from-callee.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": [
+        "VM pointer access does not belong to a known section or parameter."
+      ],
+      "fixed_markers": ["50"],
+      "note": "slangi fails on an inout array passed from a helper function."
+    },
+    {
+      "id": "F94.slangi-struct",
+      "finding": 94,
+      "file": "F94-slangi-inout-struct-from-callee.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": [
+        "VM pointer access does not belong to a known section or parameter."
+      ],
+      "fixed_markers": ["50"],
+      "note": "slangi fails on an inout struct passed from a helper function."
+    },
+    {
+      "id": "F95.exe",
+      "finding": 95,
+      "file": "F95-global-inout-two-answers-exe.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n18\n9"],
+      "note": "-target exe passes the global by reference: 18 9, not the copy-in copy-out 9 4.",
+      "args": []
+    },
+    {
+      "id": "F95.hlsl",
+      "finding": 95,
+      "file": "F95-global-inout-two-answers.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["void f_0(inout uint p_0)", "f_0(g_0);"],
+      "note": "HLSL keeps inout on the global, so DXC computes copy-in copy-out (9 4)."
+    },
+    {
+      "id": "F96.cpp",
+      "finding": 96,
+      "file": "F96-guide-this-zero-in-default-constructor.slang",
+      "kind": "slangc",
+      "args": ["{file}", "-target", "cpp", "-o", "{out}.cpp"],
+      "markers": ["E99997", "circularity during codegen"],
+      "note": "this = {} in a default constructor stops the C++ target with an internal error."
+    },
+    {
+      "id": "F96.slangi",
+      "finding": 96,
+      "file": "F96-guide-this-zero-in-default-constructor.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "timeout": 5,
+      "note": "slangi does not finish on this = {} in a default constructor (timeout)."
+    },
+    {
+      "id": "F96.spirv",
+      "finding": 96,
+      "file": "F96-guide-this-zero-in-default-constructor.slang",
+      "kind": "slangc",
+      "args": ["{file}", "-target", "spirv", "-o", "{out}.spv"],
+      "markers": ["E55201", "recursion not allowed"],
+      "note": "this = {} in a default constructor is recursion on SPIR-V."
+    },
+    {
+      "id": "F97.control-non-const",
+      "finding": 97,
+      "file": "F97-control-non-const-member.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["4\n3\n3\n7\n3\n4\n3"],
+      "note": "Control: without const the default 3 is applied."
+    },
+    {
+      "id": "F97.exe",
+      "finding": 97,
+      "file": "F97-const-member-default-not-applied-exe.slang",
+      "kind": "exe",
+      "markers": ["E41020", "E41021"],
+      "absent": ["4\n3\n3\n7\n3\n4\n3"],
+      "fixed_markers": ["4\n3\n3\n7\n3\n4\n3"],
+      "note": "The compiler warns that the const member has no value, and the program does not print 3 for it.",
+      "args": []
+    },
+    {
+      "id": "F97.slangi",
+      "finding": 97,
+      "file": "F97-const-member-default-not-applied.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "absent": ["4\n3\n3\n7\n3\n4\n3"],
+      "fixed_markers": ["4\n3\n3\n7\n3\n4\n3"],
+      "note": "The default value of a const member is not applied (slangi prints values from memory)."
+    },
+    {
+      "id": "F98.control-32",
+      "finding": 98,
+      "file": "F98-glsl-switch-32-bit-control.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["switch(uint(outBuf_0._data[uint(0)]))"],
+      "note": "Control: 32-bit switch."
+    },
+    {
+      "id": "F98.switch-64",
+      "finding": 98,
+      "file": "F98-glsl-switch-64-bit.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["switch(uint64_t(", "case 0UL:"],
+      "note": "GLSL switch on a 64-bit value, which glslang rejects."
+    },
+    {
+      "id": "F98.switch-narrow-wide",
+      "finding": 98,
+      "file": "F98-glsl-switch-on-narrow-or-wide-integer.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["switch(uint8_t(", "switch(int16_t("],
+      "note": "GLSL switch on 8-bit and 16-bit values, which glslang rejects."
+    },
+    {
+      "id": "F99.slangi",
+      "finding": 99,
+      "file": "F99-initializer-list-meaning-depends-on-length.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": [
+        "1\n1\n1\n1\n2\n0\n1\n1\n1\n2\n1\n2\n3\n4\n1\n2\n3\n0\n1\n0\n1\n2\n0\n0"
+      ],
+      "note": "The meaning of an initializer list element depends on the number of elements."
+    },
+    {
+      "id": "F100.slangi",
+      "finding": 100,
+      "file": "F100-flags-enum-value-after-zero.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["1\n2\n4\n8\n0\n1\n3\n6"],
+      "note": "[Flags] enum value after a zero value is 1; the spec rule gives 0."
+    },
+    {
+      "id": "F101.let-assign-later",
+      "finding": 101,
+      "file": "F101-let-assign-later-rejected.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30011"],
+      "note": "A let without initial value can never be assigned."
+    },
+    {
+      "id": "F101.let-no-init-cpp",
+      "finding": 101,
+      "file": "F101-let-without-initializer-accepted.slang",
+      "kind": "slangc",
+      "args": ["{file}", "-target", "cpp", "-o", "{out}.cpp"],
+      "markers": ["E41016"],
+      "absent": ["error["],
+      "note": "let x : int; without initial value is accepted (only a warning at the read)."
+    },
+    {
+      "id": "F101.let-no-init-cpp-2026",
+      "finding": 101,
+      "file": "F101-let-without-initializer-accepted.slang",
+      "kind": "slangc",
+      "args": ["{file}", "-target", "cpp", "-std", "2026", "-o", "{out}.cpp"],
+      "markers": ["E41016"],
+      "absent": ["error["],
+      "note": "Also accepted with -std 2026."
+    },
+    {
+      "id": "F102.control-spirv",
+      "finding": 102,
+      "file": "F102-control-fallthrough-into-case-with-statement.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["=== file out.spv (binary) ==="],
+      "absent": ["Validation of generated SPIR-V failed"],
+      "note": "Control: fall-through into a case with a statement validates."
+    },
+    {
+      "id": "F102.spirv",
+      "finding": 102,
+      "file": "F102-switch-fallthrough-into-break-only-case-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": [
+        "has invalid branch to block",
+        "Validation of generated SPIR-V failed"
+      ],
+      "note": "Fall-through into a break-only case gives invalid SPIR-V."
+    },
+    {
+      "id": "F103.control-spirv",
+      "finding": 103,
+      "file": "F103-control-run-time-condition.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["=== file out.spv (binary) ==="],
+      "absent": ["Validation of generated SPIR-V failed"],
+      "note": "Control: a run-time loop condition validates."
+    },
+    {
+      "id": "F103.spirv",
+      "finding": 103,
+      "file": "F103-do-while-false-continue-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": [
+        "branches to the selection construct, but not to the selection header",
+        "Validation of generated SPIR-V failed"
+      ],
+      "note": "continue in do { } while (false) gives invalid SPIR-V."
+    },
+    {
+      "id": "F104.control-hlsl",
+      "finding": 104,
+      "file": "F104-control-run-time-condition.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["v_0 = 3U;", "outBuf_0[int(0)] = v_0;"],
+      "note": "Control: without the constant ?: the deferred assignment is emitted."
+    },
+    {
+      "id": "F104.control-spirv",
+      "finding": 104,
+      "file": "F104-control-run-time-condition.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "markers": ["=== file out.spv (binary) ==="],
+      "note": "Control: SPIR-V compiles."
+    },
+    {
+      "id": "F104.hlsl",
+      "finding": 104,
+      "file": "F104-defer-constant-ternary-drops-value.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["outBuf_0[int(0)] = _S1;"],
+      "absent": ["uint _S1"],
+      "note": "The deferred value is lost: the HLSL reads _S1, which is never declared."
+    },
+    {
+      "id": "F104.spirv",
+      "finding": 104,
+      "file": "F104-defer-constant-ternary-drops-value.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "note": "The same program crashes the SPIR-V target (segmentation fault)."
+    },
+    {
+      "id": "F105.control-hlsl",
+      "finding": 105,
+      "file": "F105-control-run-time-switch.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["switch(inBuf_0[2L])"],
+      "note": "Control: a run-time switch compiles."
+    },
+    {
+      "id": "F105.hlsl",
+      "finding": 105,
+      "file": "F105-labelled-break-from-constant-switch.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E99997", "The key already exists in Dictionary"],
+      "note": "A labelled break out of a constant switch stops the compiler with an internal error."
+    },
+    {
+      "id": "F107.control-hlsl",
+      "finding": 107,
+      "file": "F107-control-call-without-inout.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["((inBuf_0[int(0)] * 3U + 1U) * 3U + 1U) * 3U + 1U"],
+      "note": "Control: without inout the loop unrolls."
+    },
+    {
+      "id": "F107.forceunroll",
+      "finding": 107,
+      "file": "F107-forceunroll-literal-bound-fails-after-earlier-loop.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": [
+        "E40020",
+        "loop does not terminate within the limited number of iterations"
+      ],
+      "note": "ForceUnroll with literal bound 3 fails after an earlier loop."
+    },
+    {
+      "id": "F107.small",
+      "finding": 107,
+      "file": "F107-small-inout-call-before-forceunroll.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E40020"],
+      "note": "Smaller form: an inout call in an earlier do loop makes ForceUnroll fail."
+    },
+    {
+      "id": "F108.local-copy-workaround",
+      "finding": 108,
+      "file": "F108-spirv-compile-time-local-copy-workaround.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": [
+        "%f0 = OpFunction %uint DontInline",
+        "%f2 = OpFunction %uint DontInline"
+      ],
+      "note": "Control: with local copies the helpers stay functions."
+    },
+    {
+      "id": "F108.noinline-glsl",
+      "finding": 108,
+      "file": "F108-noinline-ignored-for-forwarded-inout.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "glsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.glsl"
+      ],
+      "markers": ["uint f_0(uint x_0, uint y_0, inout uint s_0)"],
+      "note": "Control: GLSL keeps f as a function."
+    },
+    {
+      "id": "F108.noinline-spirv",
+      "finding": 108,
+      "file": "F108-noinline-ignored-for-forwarded-inout.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["%run = OpFunction"],
+      "absent": ["%f = OpFunction"],
+      "fixed_markers": ["%f = OpFunction"],
+      "note": "On SPIR-V the [noinline] function f is inlined into run."
+    },
+    {
+      "id": "F109.slangi",
+      "finding": 109,
+      "file": "F109-throw-statement-runs.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["result 42\ncaught"],
+      "note": "A throw statement runs, although user guide chapter 02 says throw is not supported."
+    },
+    {
+      "id": "F110.control-captured-local",
+      "finding": 110,
+      "file": "F110-control-captured-local.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30011"],
+      "note": "Control: assignment to a captured local is rejected."
+    },
+    {
+      "id": "F110.control-non-mutating",
+      "finding": 110,
+      "file": "F110-control-non-mutating-method.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30011"],
+      "note": "Control: the lambda in a non-mutating method is rejected."
+    },
+    {
+      "id": "F110.exe",
+      "finding": 110,
+      "file": "F110-lambda-in-mutating-method-writes-this-member.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\n7\n3"],
+      "absent": ["E30011"],
+      "note": "A lambda in a [mutating] method assigns a member of this without a diagnostic, and the write is lost.",
+      "args": []
+    },
+    {
+      "id": "F110.slangi",
+      "finding": 110,
+      "file": "F110-lambda-in-mutating-method-writes-this-member.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["7\n3"],
+      "absent": ["E30011"],
+      "note": "Same on slangi."
+    },
+    {
+      "id": "F111.collision-exe",
+      "finding": 111,
+      "file": "F111-same-module-name-collision",
+      "kind": "exe",
+      "main": "ux.slang",
+      "markers": ["=== run ===\n1\n1\n"],
+      "fixed_markers": ["=== run ===\n1\n2\n"],
+      "note": "The executable also prints 1 then 1.",
+      "args": []
+    },
+    {
+      "id": "F111.collision-slangi",
+      "finding": 111,
+      "file": "F111-same-module-name-collision",
+      "kind": "slangi",
+      "args": ["u.slang"],
+      "markers": ["1\n1\n"],
+      "fixed_markers": ["1\n2\n"],
+      "note": "Two modules named utils share one internal helper: prints 1 then 1."
+    },
+    {
+      "id": "F111.control-other-name",
+      "finding": 111,
+      "file": "F111-same-module-name-two-files",
+      "kind": "slangi",
+      "args": ["uc.slang"],
+      "markers": ["1\n2\n"],
+      "note": "Control with a different module name prints 1 then 2."
+    },
+    {
+      "id": "F111.two-files-exe",
+      "finding": 111,
+      "file": "F111-same-module-name-two-files",
+      "kind": "exe",
+      "main": "ux.slang",
+      "markers": ["=== run ===\n1\n1\n"],
+      "fixed_markers": ["=== run ===\n1\n2\n"],
+      "note": "The executable also prints 1 then 1.",
+      "args": []
+    },
+    {
+      "id": "F111.two-files-slangi",
+      "finding": 111,
+      "file": "F111-same-module-name-two-files",
+      "kind": "slangi",
+      "args": ["u.slang"],
+      "markers": ["1\n1\n"],
+      "fixed_markers": ["1\n2\n"],
+      "note": "Two files that both declare module utils: prints 1 then 1."
+    },
+    {
+      "id": "F112.control-one-file",
+      "finding": 112,
+      "file": "F112-duplicate-definition-across-include",
+      "kind": "slangi",
+      "args": ["u1.slang"],
+      "markers": ["E30201"],
+      "note": "Control: the two definitions in one file give E30201."
+    },
+    {
+      "id": "F112.include-exe",
+      "finding": 112,
+      "file": "F112-duplicate-definition-across-include",
+      "kind": "exe",
+      "main": "ux.slang",
+      "markers": ["=== run ===\n1\n1\n"],
+      "note": "The executable also prints 1 then 1.",
+      "args": []
+    },
+    {
+      "id": "F112.include-slangi",
+      "finding": 112,
+      "file": "F112-duplicate-definition-across-include",
+      "kind": "slangi",
+      "args": ["u.slang"],
+      "markers": ["1\n1\n"],
+      "absent": ["E30201"],
+      "fixed_markers": ["E30201"],
+      "note": "Two definitions of f across an __include are accepted; prints 1 then 1."
+    },
+    {
+      "id": "F113.control-member-in-body",
+      "finding": 113,
+      "file": "F113-extension-member-loses-to-global",
+      "kind": "slangi",
+      "args": ["b.slang"],
+      "markers": ["107\n"],
+      "note": "Control: a member in the struct body wins: 107."
+    },
+    {
+      "id": "F113.instance-slangi",
+      "finding": 113,
+      "file": "F113-extension-member-loses-to-global",
+      "kind": "slangi",
+      "args": ["d.slang"],
+      "markers": ["106\n"],
+      "fixed_markers": ["107\n"],
+      "note": "Instance method form also calls the global x: 106."
+    },
+    {
+      "id": "F113.static-exe",
+      "finding": 113,
+      "file": "F113-extension-member-loses-to-global",
+      "kind": "exe",
+      "main": "ax.slang",
+      "markers": ["=== run ===\n106\n"],
+      "fixed_markers": ["=== run ===\n107\n"],
+      "note": "The executable also prints 106.",
+      "args": []
+    },
+    {
+      "id": "F113.static-slangi",
+      "finding": 113,
+      "file": "F113-extension-member-loses-to-global",
+      "kind": "slangi",
+      "args": ["a.slang"],
+      "markers": ["106\n"],
+      "fixed_markers": ["107\n"],
+      "note": "Inside a method, x() calls the global x, not the extension member: 106."
+    },
+    {
+      "id": "F114.initializer-exe",
+      "finding": 114,
+      "file": "F114-initializer-calls-global-not-member",
+      "kind": "exe",
+      "main": "a.slang",
+      "markers": ["=== run ===\n2 1\n2\n5\n"],
+      "fixed_markers": ["=== run ===\n1 1\n3\n5\n"],
+      "note": "Field and namespace initializers call the global f: 2 1, 2, 5.",
+      "args": []
+    },
+    {
+      "id": "F114.method-slangi",
+      "finding": 114,
+      "file": "F114-initializer-method-control",
+      "kind": "slangi",
+      "args": ["m.slang"],
+      "markers": ["2 1\n"],
+      "fixed_markers": ["1 1\n"],
+      "note": "The field initializer calls the global f, the method calls S.f: 2 1."
+    },
+    {
+      "id": "F115.control-primary-file",
+      "finding": 115,
+      "file": "F115-exported-import-in-included-file",
+      "kind": "slangi",
+      "args": ["u2.slang"],
+      "markers": ["106\n"],
+      "note": "Control: the __exported import in the primary file works: 106."
+    },
+    {
+      "id": "F115.included-exe",
+      "finding": 115,
+      "file": "F115-exported-import-in-included-file",
+      "kind": "exe",
+      "main": "ux.slang",
+      "markers": ["E30015"],
+      "fixed_markers": ["=== run ===\n106\n"],
+      "note": "The exe route gives the same E30015.",
+      "args": []
+    },
+    {
+      "id": "F115.included-slangi",
+      "finding": 115,
+      "file": "F115-exported-import-in-included-file",
+      "kind": "slangi",
+      "args": ["u.slang"],
+      "markers": ["E30015"],
+      "fixed_markers": ["106\n"],
+      "note": "An __exported import in an included file is not re-exported: E30015."
+    },
+    {
+      "id": "F116.constraint-module",
+      "finding": 116,
+      "file": "F116-generic-constraint-leaks-internal-interface",
+      "kind": "slangc",
+      "args": ["lib.slang", "-o", "{out}.slang-module"],
+      "absent": ["E30604"],
+      "fixed_markers": ["E30604"],
+      "note": "A public generic constrained by an internal interface compiles without E30604."
+    },
+    {
+      "id": "F116.constraint-use",
+      "finding": 116,
+      "file": "F116-generic-constraint-leaks-internal-interface",
+      "kind": "slangi",
+      "args": ["u.slang"],
+      "markers": ["9\n"],
+      "note": "Another module calls it through the internal interface: 9."
+    },
+    {
+      "id": "F116.control-parameter-type",
+      "finding": 116,
+      "file": "F116-internal-parameter-type-control",
+      "kind": "slangc",
+      "args": ["libp.slang", "-o", "{out}.slang-module"],
+      "markers": ["E30604"],
+      "note": "Control: an internal interface as a parameter type gives E30604."
+    },
+    {
+      "id": "F117.guide-rule",
+      "finding": 117,
+      "file": "F117-witness-visibility-not-checked",
+      "kind": "slangc",
+      "args": ["a.slang", "-o", "{out}.slang-module"],
+      "absent": ["error["],
+      "note": "An internal member satisfies a public requirement without an error."
+    },
+    {
+      "id": "F117.spec-rule",
+      "finding": 117,
+      "file": "F117-witness-visibility-not-checked",
+      "kind": "slangc",
+      "args": ["b.slang", "-o", "{out}.slang-module"],
+      "absent": ["error["],
+      "note": "A public member satisfies an internal requirement without an error."
+    },
+    {
+      "id": "F118.control-top-level",
+      "finding": 118,
+      "file": "F118-private-nested-type-default-mode",
+      "kind": "slangc",
+      "args": ["toplevel.slang", "-o", "{out}.slang-module"],
+      "markers": ["E30603"],
+      "note": "Control: a private top-level struct gives E30603."
+    },
+    {
+      "id": "F118.nested-2026",
+      "finding": 118,
+      "file": "F118-private-nested-type",
+      "kind": "slangi",
+      "args": ["c.slang"],
+      "markers": ["E30600"],
+      "fixed_markers": ["3\n"],
+      "note": "In 2026 mode the outer struct cannot use its private nested type: E30600."
+    },
+    {
+      "id": "F118.nested-default-mode",
+      "finding": 118,
+      "file": "F118-private-nested-type-default-mode",
+      "kind": "slangi",
+      "args": ["cdefault.slang"],
+      "markers": ["E30601", "E30600"],
+      "fixed_markers": ["3\n"],
+      "note": "Default mode: E30601 for v and E30600 at N n."
+    },
+    {
+      "id": "F118.nested-private",
+      "finding": 118,
+      "file": "F118-private-nested-type",
+      "kind": "slangc",
+      "args": ["a.slang", "-o", "{out}.slang-module"],
+      "markers": ["'v' cannot have a higher visibility than 'N'."],
+      "absent": ["E30603"],
+      "note": "A private nested struct is accepted and its member gets E30601."
+    },
+    {
+      "id": "F118.nested-public",
+      "finding": 118,
+      "file": "F118-private-nested-type",
+      "kind": "slangc",
+      "args": ["d.slang", "-o", "{out}.slang-module"],
+      "markers": ["'f' cannot have a higher visibility than 'S'."],
+      "absent": ["'Inner' cannot"],
+      "fixed_markers": ["'Inner' cannot"],
+      "note": "E30601 for x and f but not for the public nested struct Inner."
+    },
+    {
+      "id": "F119.module-wide",
+      "finding": 119,
+      "file": "F119-import-applies-module-wide",
+      "kind": "slangi",
+      "args": ["m.slang"],
+      "markers": ["4\n"],
+      "absent": ["E30015"],
+      "fixed_markers": ["E30015"],
+      "note": "An import in the primary file is visible in an included file: prints 4."
+    },
+    {
+      "id": "F119.reverse",
+      "finding": 119,
+      "file": "F119-import-in-included-file-reverse",
+      "kind": "slangi",
+      "args": ["mr.slang"],
+      "markers": ["4\n"],
+      "note": "An import in the included file is visible in the primary file: prints 4."
+    },
+    {
+      "id": "F120.control-legacy",
+      "finding": 120,
+      "file": "F120-legacy-module-control",
+      "kind": "slangi",
+      "args": ["u.slang"],
+      "markers": ["5\n"],
+      "note": "Control: a legacy module makes lg public: 5."
+    },
+    {
+      "id": "F120.language-line",
+      "finding": 120,
+      "file": "F120-legacy-module-detection",
+      "kind": "slangi",
+      "args": ["u5.slang"],
+      "markers": ["E30600"],
+      "fixed_markers": ["7\n"],
+      "note": "A #language line makes the module non-legacy: E30600 for v25."
+    },
+    {
+      "id": "F120.late-module-decl",
+      "finding": 120,
+      "file": "F120-legacy-module-detection",
+      "kind": "slangi",
+      "args": ["u3.slang"],
+      "markers": ["E30600"],
+      "fixed_markers": ["4\n"],
+      "note": "A module declaration after the first declaration still makes lm internal: E30600."
+    },
+    {
+      "id": "F121.function",
+      "finding": 121,
+      "file": "F121-import-inside-namespace",
+      "kind": "slangi",
+      "args": ["u1.slang"],
+      "markers": ["E30102"],
+      "note": "import inside a function gives E30102."
+    },
+    {
+      "id": "F121.namespace",
+      "finding": 121,
+      "file": "F121-import-inside-namespace",
+      "kind": "slangi",
+      "args": ["u3.slang"],
+      "markers": ["1\n1\n"],
+      "absent": ["E30102"],
+      "note": "import inside a namespace is accepted and leaks outside it: 1, 1."
+    },
+    {
+      "id": "F122.control-mutating",
+      "finding": 122,
+      "file": "F122-guide-private-member",
+      "kind": "slangc",
+      "args": [
+        "privmutating.slang",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E30600"],
+      "absent": ["E30011"],
+      "note": "Control with [mutating]: only E30600."
+    },
+    {
+      "id": "F122.control-public-extension",
+      "finding": 122,
+      "file": "F122-public-extension-control",
+      "kind": "slangc",
+      "args": ["pa.slang", "-o", "{out}.slang-module"],
+      "absent": ["error["],
+      "note": "Control: public extension compiles."
+    },
+    {
+      "id": "F122.extension-default",
+      "finding": 122,
+      "file": "F122-extension-default-visibility",
+      "kind": "slangc",
+      "args": ["a.slang", "-o", "{out}.slang-module"],
+      "markers": ["E30601"],
+      "note": "An unmodified extension is internal, so its public member gets E30601."
+    },
+    {
+      "id": "F122.guide-example",
+      "finding": 122,
+      "file": "F122-guide-private-example",
+      "kind": "slangc",
+      "args": [
+        "m.slang",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E30011", "E30600"],
+      "note": "The guide's private-member example gives E30011 besides the E30600 it shows."
+    },
+    {
+      "id": "F122.guide-member",
+      "finding": 122,
+      "file": "F122-guide-private-member",
+      "kind": "slangc",
+      "args": [
+        "privmember.slang",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E30011", "E30600"],
+      "note": "Same example with a unique file name: E30011 and E30600."
+    },
+    {
+      "id": "F122.implementing-extension",
+      "finding": 122,
+      "file": "F122-implementing-with-file-extension",
+      "kind": "slangc",
+      "args": ["m.slang", "-o", "{out}.slang-module"],
+      "markers": ["E30506"],
+      "note": "implementing \"m.slang\" as the guide shows warns E30506."
+    },
+    {
+      "id": "F123.control-one-unmatched",
+      "finding": 123,
+      "file": "F123-catch-search-never-returns",
+      "kind": "slangi",
+      "args": ["control-one-unmatched.slang"],
+      "markers": ["3\n0\n"],
+      "note": "Control with one unmatched clause: 3 0."
+    },
+    {
+      "id": "F123.hang-slangi",
+      "finding": 123,
+      "file": "F123-catch-search-never-returns",
+      "kind": "slangi",
+      "args": ["hang-two-unmatched.slang"],
+      "timeout": 8,
+      "fixed_markers": ["3\n0\n"],
+      "note": "A throw that no inner clause matches makes slangi never finish (timeout)."
+    },
+    {
+      "id": "F123.hang-spec-example",
+      "finding": 123,
+      "file": "F123-catch-search-never-returns",
+      "kind": "slangc",
+      "args": [
+        "hang-spec-example.slang",
+        "-target",
+        "spirv",
+        "-o",
+        "{out}.spv"
+      ],
+      "timeout": 8,
+      "note": "The do-catch example of the spec never finishes compiling to SPIR-V (timeout)."
+    },
+    {
+      "id": "F124.control-nonthrowing",
+      "finding": 124,
+      "file": "F124-throw-in-catch-body-not-checked",
+      "kind": "slangi",
+      "args": ["control-throw-direct-nonthrowing.slang"],
+      "markers": ["E30115"],
+      "note": "Control: a direct throw in main gives E30115."
+    },
+    {
+      "id": "F124.control-wrong-type",
+      "finding": 124,
+      "file": "F124-throw-in-catch-body-not-checked",
+      "kind": "slangi",
+      "args": ["control-throw-direct-wrong-type.slang"],
+      "markers": ["E30116"],
+      "note": "Control: the same throw outside a catch body gives E30116."
+    },
+    {
+      "id": "F124.rethrow-nonthrowing",
+      "finding": 124,
+      "file": "F124-throw-in-catch-body-not-checked",
+      "kind": "slangi",
+      "args": ["rethrow-in-nonthrowing.slang"],
+      "absent": ["E30115"],
+      "fixed_markers": ["E30115"],
+      "note": "A throw in a catch body of a non-throwing function crashes instead of an error."
+    },
+    {
+      "id": "F124.rethrow-struct-as-int",
+      "finding": 124,
+      "file": "F124-throw-in-catch-body-not-checked",
+      "kind": "slangi",
+      "args": ["rethrow-struct-as-int.slang"],
+      "markers": ["11\n9\n"],
+      "note": "A struct thrown out of a function that throws int: accepted, 11 9."
+    },
+    {
+      "id": "F124.rethrow-wrong-type",
+      "finding": 124,
+      "file": "F124-throw-in-catch-body-not-checked",
+      "kind": "slangi",
+      "args": ["rethrow-wrong-type.slang"],
+      "markers": ["5\n9\n"],
+      "absent": ["E30116"],
+      "fixed_markers": ["E30116"],
+      "note": "A catch body throws EA out of a function that throws EB: accepted, 5 9."
+    },
+    {
+      "id": "F125.control-try",
+      "finding": 125,
+      "file": "F125-throw-to-catch-all-crashes",
+      "kind": "slangi",
+      "args": ["control-try-to-catch-all.slang"],
+      "markers": ["2\n3\n"],
+      "note": "Control: try to a catch-all prints 2 3."
+    },
+    {
+      "id": "F125.control-typed-catch",
+      "finding": 125,
+      "file": "F125-throw-to-catch-all-crashes",
+      "kind": "slangi",
+      "args": ["control-throw-to-typed-catch.slang"],
+      "markers": ["2\n3\n"],
+      "note": "Control: throw to a typed catch prints 2 3."
+    },
+    {
+      "id": "F125.throw-to-catch-all",
+      "finding": 125,
+      "file": "F125-throw-to-catch-all-crashes",
+      "kind": "slangi",
+      "args": ["throw-to-catch-all.slang"],
+      "absent": ["2\n3\n"],
+      "fixed_markers": ["2\n3\n"],
+      "note": "throw to a catch-all clause crashes the compiler (assert on debug, segfault on release)."
+    },
+    {
+      "id": "F126.control-body-has-try",
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults",
+      "kind": "slangi",
+      "args": ["control-body-has-try.slang"],
+      "markers": ["1\n5\n"],
+      "note": "Control: a do body with a try inside defer prints 1 5."
+    },
+    {
+      "id": "F126.control-no-defer",
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults",
+      "kind": "slangi",
+      "args": ["control-no-defer.slang"],
+      "markers": ["0\n"],
+      "note": "Control: the same do-catch outside defer prints 0."
+    },
+    {
+      "id": "F126.defer-catch-unreachable-handler-slangi",
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults",
+      "kind": "slangi",
+      "args": ["defer-catch-unreachable-handler.slang"],
+      "note": "The same file crashes slangi."
+    },
+    {
+      "id": "F126.defer-catch-unreachable-handler-spirv",
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults",
+      "kind": "slangc",
+      "args": [
+        "defer-catch-unreachable-handler.slang",
+        "-target",
+        "spirv",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "note": "do-catch inside defer crashes slangc (segmentation fault)."
+    },
+    {
+      "id": "F126.f-defer-used-after-spirv",
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults",
+      "kind": "slangc",
+      "args": [
+        "f-defer-used-after.slang",
+        "-target",
+        "spirv",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "note": "do-catch inside a nested defer crashes slangc."
+    },
+    {
+      "id": "F127.catch-all-then-typed",
+      "finding": 127,
+      "file": "F127-later-clause-catches-earlier-clause-throw",
+      "kind": "slangi",
+      "args": ["catch-all-then-typed.slang"],
+      "markers": ["2\n5\n20\n"],
+      "note": "The clause after a catch-all runs: 2 5 20."
+    },
+    {
+      "id": "F127.clause-after-catch-all",
+      "finding": 127,
+      "file": "F127-later-clause-catches-earlier-clause-throw",
+      "kind": "slangi",
+      "args": ["catch-after-catch-all-accepted.slang"],
+      "absent": ["warning[", "error["],
+      "note": "A clause after a catch-all is accepted without a diagnostic."
+    },
+    {
+      "id": "F127.sibling-exe",
+      "finding": 127,
+      "file": "F127-later-clause-catches-earlier-clause-throw",
+      "kind": "exe",
+      "main": "sibling-exe.slang",
+      "markers": ["=== run ===\n1\n2\n20\n"],
+      "fixed_markers": ["=== run ===\n1\n3\n"],
+      "note": "The executable also prints 1 2 20.",
+      "args": []
+    },
+    {
+      "id": "F127.sibling-slangi",
+      "finding": 127,
+      "file": "F127-later-clause-catches-earlier-clause-throw",
+      "kind": "slangi",
+      "args": ["sibling-clause-catches.slang"],
+      "markers": ["1\n2\n20\n"],
+      "fixed_markers": ["1\n3\n"],
+      "note": "A throw in the first catch body is caught by the second clause: 1 2 20."
+    },
+    {
+      "id": "F128.control-no-earlier-try",
+      "finding": 128,
+      "file": "F128-defer-runs-before-catch-body",
+      "kind": "slangi",
+      "args": ["control-no-earlier-try.slang"],
+      "markers": ["0\n300\n100\n400\n"],
+      "note": "Control without the earlier try: 0 300 100 400."
+    },
+    {
+      "id": "F128.order-exe",
+      "finding": 128,
+      "file": "F128-defer-runs-before-catch-body",
+      "kind": "exe",
+      "main": "defer-order-after-catch.slang",
+      "markers": ["=== run ===\n0\n100\n300\n400\n"],
+      "fixed_markers": ["=== run ===\n0\n300\n100\n400\n"],
+      "note": "The executable gives the same order.",
+      "args": []
+    },
+    {
+      "id": "F128.order-slangi",
+      "finding": 128,
+      "file": "F128-defer-runs-before-catch-body",
+      "kind": "slangi",
+      "args": ["defer-order-slangi.slang"],
+      "markers": ["0\n100\n300\n400\n"],
+      "fixed_markers": ["0\n300\n100\n400\n"],
+      "note": "The deferred statement runs before the catch body: 0 100 300 400."
+    },
+    {
+      "id": "F129.control-get",
+      "finding": 129,
+      "file": "F129-if-let-on-conditional",
+      "kind": "slangi",
+      "args": ["control-conditional-get.slang"],
+      "markers": ["7\n9\n"],
+      "note": "Control: if-let on Conditional.get() prints 7 9."
+    },
+    {
+      "id": "F129.control-optional",
+      "finding": 129,
+      "file": "F129-if-let-on-conditional",
+      "kind": "slangi",
+      "args": ["control-if-let-optional.slang"],
+      "markers": ["7\n9\n"],
+      "note": "Control: if-let on Optional prints 7 9."
+    },
+    {
+      "id": "F129.if-let-conditional",
+      "finding": 129,
+      "file": "F129-if-let-on-conditional",
+      "kind": "slangi",
+      "args": ["if-let-conditional.slang"],
+      "markers": [
+        "E30027",
+        "'hasValue' is not a member of 'Conditional<int, 1>'"
+      ],
+      "fixed_markers": ["7\n9\n"],
+      "note": "if (let x = a) on a Conditional gives E30027."
+    },
+    {
+      "id": "F130.hlsl",
+      "finding": 130,
+      "file": "F130-structured-buffer-of-optional",
+      "kind": "slangc",
+      "args": [
+        "structured-buffer-of-optional.slang",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["StructuredBuffer<_slang_Optional_int_0 >"],
+      "absent": ["error["],
+      "fixed_markers": ["error["],
+      "note": "StructuredBuffer<Optional<int>> is accepted for HLSL; the spec says it is not supported."
+    },
+    {
+      "id": "F130.spirv",
+      "finding": 130,
+      "file": "F130-structured-buffer-of-optional",
+      "kind": "slangc",
+      "args": [
+        "structured-buffer-of-optional.slang",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["_slang_Optional_int_std430"],
+      "absent": ["error["],
+      "fixed_markers": ["error["],
+      "note": "Also accepted for SPIR-V, and the validation passes."
+    },
+    {
+      "id": "F131.control",
+      "finding": 131,
+      "file": "F131-control-base-above-threshold.slang",
+      "kind": "exe",
+      "markers": ["0.0031622", "158.1138", "-0.036407"],
+      "note": "Control: pow with base 1e-5 gives value and derivatives (0.00316, 158.11, -0.0364).",
+      "args": []
+    },
+    {
+      "id": "F131.pow-small-base",
+      "finding": 131,
+      "file": "F131-pow-derivative-small-base.slang",
+      "kind": "exe",
+      "markers": ["0\n1\n0\n0\n0\n0.000", "\n0\n0\n0\n0\n0\n0\n4\n"],
+      "fixed_markers": ["1\n1\n1\n"],
+      "note": "fwd/bwd of pow give primal 0 and derivatives 0 for a base below 1e-6.",
+      "args": []
+    },
+    {
+      "id": "F132.sqrt-rcp-clamp",
+      "finding": 132,
+      "file": "F132-sqrt-rcp-derivative-clamp.slang",
+      "kind": "exe",
+      "markers": [
+        "-10000000\n-100000008",
+        "1581.13892\n1581.13892",
+        "3.16227778e-27"
+      ],
+      "fixed_markers": ["-100000008\n-100000008"],
+      "note": "Derivatives of rcp, sqrt, length and normalize clamp their argument near 0.",
+      "args": []
+    },
+    {
+      "id": "F133.control",
+      "finding": 133,
+      "file": "F133-control-lerp-through-wrapper.slang",
+      "kind": "exe",
+      "markers": ["s.p = 0.25  (x.d 0.75 y.d 0.25 s.d 4)"],
+      "note": "Control: lerp through a user function keeps s.p.",
+      "args": []
+    },
+    {
+      "id": "F133.lerp-bwd",
+      "finding": 133,
+      "file": "F133-lerp-bwd-writes-primal.slang",
+      "kind": "exe",
+      "markers": ["s.p = 5"],
+      "fixed_markers": ["s.p = 0.25"],
+      "note": "bwd_diff(lerp) overwrites the primal of s with y.p.",
+      "args": []
+    },
+    {
+      "id": "F134.fmod-y",
+      "finding": 134,
+      "file": "F134-fmod-derivative-ignores-y.slang",
+      "kind": "exe",
+      "markers": ["2 0 | 1 0 | fd -2"],
+      "fixed_markers": ["2 -2 | 1 -2"],
+      "note": "The derivative of fmod(x, y) in y is 0 in both modes; finite difference gives -2.",
+      "args": []
+    },
+    {
+      "id": "F135.control",
+      "finding": 135,
+      "file": "F135-control-fmod-function.slang",
+      "kind": "exe",
+      "markers": ["1.500000 1.000000"],
+      "note": "Control: fmod in place of % compiles and runs.",
+      "args": []
+    },
+    {
+      "id": "F135.mod-cs-spirv",
+      "finding": 135,
+      "file": "F135-float-mod-operator-internal-error-cs.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv-asm",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spvasm"
+      ],
+      "markers": ["E99999"],
+      "note": "The compute shader form gives the same internal error for SPIR-V."
+    },
+    {
+      "id": "F135.mod-exe",
+      "finding": 135,
+      "file": "F135-float-mod-operator-internal-error.slang",
+      "kind": "exe",
+      "markers": ["E99999"],
+      "absent": ["=== run ==="],
+      "fixed_markers": ["1.500000 1.000000"],
+      "note": "Float % in a [Differentiable] function: internal error E99999.",
+      "args": []
+    },
+    {
+      "id": "F136.control",
+      "finding": 136,
+      "file": "F136-control-primal-substitute-differentiable.slang",
+      "kind": "exe",
+      "markers": ["0.28125"],
+      "note": "Control: a user primal substitute with [Differentiable] is differentiable.",
+      "args": []
+    },
+    {
+      "id": "F136.smoothstep",
+      "finding": 136,
+      "file": "F136-smoothstep-not-differentiable.slang",
+      "kind": "exe",
+      "markers": ["E41022"],
+      "absent": ["=== run ==="],
+      "fixed_markers": ["0.28125"],
+      "note": "smoothstep is rejected with E41022 in a [Differentiable] function.",
+      "args": []
+    },
+    {
+      "id": "F137.control",
+      "finding": 137,
+      "file": "F137-control-clamp-ordered-bounds.slang",
+      "kind": "exe",
+      "markers": ["p 2  fwd(dlo=1)=0 fwd(dhi=1)=1  bwd: x 0 lo 0 hi 1"],
+      "note": "Control: ordered bounds give agreeing derivatives.",
+      "args": []
+    },
+    {
+      "id": "F137.inverted",
+      "finding": 137,
+      "file": "F137-clamp-inverted-bounds.slang",
+      "kind": "exe",
+      "markers": ["p 1  fwd(dlo=1)=1 fwd(dhi=1)=0  bwd: x 0 lo 1 hi 1"],
+      "fixed_markers": ["fwd(dlo=1)=0 fwd(dhi=1)=1  bwd: x 0 lo 0 hi 1"],
+      "note": "clamp with lo > hi: forward and backward derivatives disagree.",
+      "args": []
+    },
+    {
+      "id": "F138.bitcast",
+      "finding": 138,
+      "file": "F138-bitcast-derivative-silent-zero.slang",
+      "kind": "exe",
+      "markers": ["2.5 0 0 | 2.5 0 0"],
+      "fixed_markers": ["2.5 1 1 | 2.5 1 1"],
+      "note": "A bit cast round trip silently has derivative 0.",
+      "args": []
+    },
+    {
+      "id": "F138.control-floor",
+      "finding": 138,
+      "file": "F138-control-floor-is-error.slang",
+      "kind": "exe",
+      "markers": ["E41022"],
+      "note": "Control: floor in a [Differentiable] function is error E41022.",
+      "args": []
+    },
+    {
+      "id": "F138.control-half-cast",
+      "finding": 138,
+      "file": "F138-control-half-cast.slang",
+      "kind": "exe",
+      "markers": ["2.5 1 1"],
+      "note": "Control: float(half(x)) has derivative 1.",
+      "args": []
+    },
+    {
+      "id": "F139.control",
+      "finding": 139,
+      "file": "F139-control-hlsl-vector-asinh-scalar-fma.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-profile",
+        "sm_6_2",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["return mad(a_0, b_1, c_0);"],
+      "absent": ["asinh("],
+      "note": "Control: vector asinh is expanded and scalar fma becomes mad."
+    },
+    {
+      "id": "F139.matrix-asinh",
+      "finding": 139,
+      "file": "F139-hlsl-matrix-asinh-vector-fma.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-profile",
+        "sm_6_2",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["asinh(m_0)", "fma(float3("],
+      "note": "HLSL output calls asinh of a matrix and fma of a float vector, which HLSL does not have."
+    },
+    {
+      "id": "F140.control",
+      "finding": 140,
+      "file": "F140-control-float-asinh-host-cpp.slang",
+      "kind": "exe",
+      "markers": ["0.881374 1.31696 0.549306"],
+      "note": "Control: float asinh, acosh, atanh run on the host target.",
+      "args": []
+    },
+    {
+      "id": "F140.double-asinh",
+      "finding": 140,
+      "file": "F140-double-asinh-host-cpp.slang",
+      "kind": "exe",
+      "markers": ["F64_asinh"],
+      "absent": ["=== run ==="],
+      "fixed_markers": ["0.881374 1.31696 0.549306"],
+      "note": "double asinh does not compile on the host C++ target (F64_asinh is not declared).",
+      "args": []
+    },
+    {
+      "id": "F141.dst-host",
+      "finding": 141,
+      "file": "F141-dst-host-cpp.slang",
+      "kind": "exe",
+      "absent": ["=== run ==="],
+      "fixed_markers": ["1.000000 12.000000 3.000000 7.000000"],
+      "note": "dst() does not compile on the host C++ target.",
+      "args": []
+    },
+    {
+      "id": "F141.dst-metal",
+      "finding": 141,
+      "file": "F141-dst-no-implementation.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "metal",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.metal"
+      ],
+      "markers": ["float4 r_0 = dst(float4("],
+      "note": "The Metal output calls dst(), which Metal does not have."
+    },
+    {
+      "id": "F141.dst-spirv",
+      "finding": 141,
+      "file": "F141-dst-no-implementation.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["E29000"],
+      "note": "dst() for SPIR-V: snippet parsing failed, E29000."
+    },
+    {
+      "id": "F142.double-sin",
+      "finding": 142,
+      "file": "F142-double-sin-spirv.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": [
+        "Sin: expected Result Type to be a 16 or 32-bit",
+        "OpExtInst %double"
+      ],
+      "note": "sin of a double is emitted as GLSL.std.450 Sin with a 64-bit result; validation fails."
+    },
+    {
+      "id": "F143.control",
+      "finding": 143,
+      "file": "F143-control-half-scalar-host-cpp.slang",
+      "kind": "exe",
+      "markers": ["2.000000 4.000000 6.000000"],
+      "note": "Control: half scalar multiply runs on the host target.",
+      "args": []
+    },
+    {
+      "id": "F143.half-vector",
+      "finding": 143,
+      "file": "F143-half-vector-host-cpp.slang",
+      "kind": "exe",
+      "absent": ["=== run ==="],
+      "fixed_markers": ["2.000000 4.000000 6.000000"],
+      "note": "half3 multiply does not compile on the host C++ target.",
+      "args": []
+    },
+    {
+      "id": "F144.bwd-only-exe",
+      "finding": 144,
+      "file": "F144-bwd-only-custom-derivative-fwd-zero.slang",
+      "kind": "exe",
+      "markers": ["1.666667 0.000000", "200.000000"],
+      "note": "The same on the host executable.",
+      "args": []
+    },
+    {
+      "id": "F144.bwd-only-slangi",
+      "finding": 144,
+      "file": "F144-bwd-only-custom-derivative-fwd-zero.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["1.666667 0.000000", "200.000000"],
+      "note": "With only [BackwardDerivative], fwd_diff of the caller gives 0 without a message (slangi)."
+    },
+    {
+      "id": "F144.fwd-only",
+      "finding": 144,
+      "file": "F144-fwd-only-custom-in-differentiable-caller.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E41022"],
+      "fixed_markers": ["200.000000"],
+      "note": "A function with only [ForwardDerivative] is rejected with E41022 in a [Differentiable] caller; the guide says the custom derivative is used."
+    },
+    {
+      "id": "F145.bwd-of-fwd",
+      "finding": 145,
+      "file": "F145-bwd-of-fwd-crash.slang",
+      "kind": "exe",
+      "absent": ["=== run ==="],
+      "fixed_markers": ["12.000000 12.000000"],
+      "note": "bwd_diff(fwd_diff(f)) stops the compiler (assert on debug, crash on release).",
+      "args": []
+    },
+    {
+      "id": "F145.control",
+      "finding": 145,
+      "file": "F145-control-wrapper.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["12.000000"],
+      "note": "Control: the second derivative through a wrapper function."
+    },
+    {
+      "id": "F146.control-no-call",
+      "finding": 146,
+      "file": "F146-ptr-type-out-param-no-call.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["9.000000 1"],
+      "note": "An IDifferentiablePtrType out parameter of a [Differentiable] function gets no diagnostic; the guide says it is an error."
+    },
+    {
+      "id": "F146.out-param",
+      "finding": 146,
+      "file": "F146-ptr-type-out-param.slang",
+      "kind": "exe",
+      "absent": ["=== run ==="],
+      "note": "With a derivative call, the IDifferentiablePtrType out parameter stops the compiler (assert on debug, crash on release).",
+      "args": []
+    },
+    {
+      "id": "F146.return",
+      "finding": 146,
+      "file": "F146-ptr-type-return-accepted.slang",
+      "kind": "exe",
+      "markers": ["10 20"],
+      "note": "An IDifferentiablePtrType result of a [Differentiable] function is accepted; the guide says it is an error.",
+      "args": []
+    },
+    {
+      "id": "F147.bwd-capture",
+      "finding": 147,
+      "file": "F147-bwd-lambda-capture.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["0.000000"],
+      "fixed_markers": ["2.000000"],
+      "note": "bwd_diff through a lambda capture drops the derivative."
+    },
+    {
+      "id": "F147.capture",
+      "finding": 147,
+      "file": "F147-lambda-capture-derivative-dropped.slang",
+      "kind": "exe",
+      "markers": ["E31159", "6.000000 0.000000"],
+      "fixed_markers": ["6.000000 2.000000"],
+      "note": "fwd_diff through a lambda capture drops the derivative with only warning E31159.",
+      "args": []
+    },
+    {
+      "id": "F147.control",
+      "finding": 147,
+      "file": "F147-control-lambda-parameter.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E41022"],
+      "note": "Control: x as a lambda argument is error E41022."
+    },
+    {
+      "id": "F148.control",
+      "finding": 148,
+      "file": "F148-control-without-differentiable.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["3.000000 12.000000"],
+      "note": "Control: a no_diff result type without [Differentiable] compiles."
+    },
+    {
+      "id": "F148.nodiff-return",
+      "finding": 148,
+      "file": "F148-nodiff-return-type.slang",
+      "kind": "exe",
+      "markers": ["E30019"],
+      "absent": ["=== run ==="],
+      "note": "A no_diff result type on a [Differentiable] function makes return a type error E30019.",
+      "args": []
+    },
+    {
+      "id": "F149.control",
+      "finding": 149,
+      "file": "F149-control-struct-conformance.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["12.000000 12.000000\n12.000000"],
+      "note": "Control: IDifferentiable on the struct declaration."
+    },
+    {
+      "id": "F149.extension",
+      "finding": 149,
+      "file": "F149-extension-conformance-empty-differential.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E41031"],
+      "fixed_markers": ["12.000000 12.000000\n12.000000"],
+      "note": "IDifferentiable through an empty extension gives an empty Differential: E41031."
+    },
+    {
+      "id": "F150.fwd-primal",
+      "finding": 150,
+      "file": "F150-primal-substitute-fwd-primal.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["2000.000000\n18.000000 12.000000"],
+      "fixed_markers": ["2000.000000\n2000.000000 12.000000"],
+      "note": "fwd_diff(...).p is computed from the primal substitute, not from the function."
+    },
+    {
+      "id": "F151.script",
+      "finding": 151,
+      "file": "F151-internal-custom-derivative-leaks",
+      "kind": "script",
+      "markers": ["100.000000", "E30600"],
+      "fixed_markers": ["error[E41022]"],
+      "note": "An internal custom derivative of module A is used by a [Differentiable] caller in module B."
+    },
+    {
+      "id": "F152.control",
+      "finding": 152,
+      "file": "F152-scalar-second-order-control.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["4.000000 4.000000 4.000000 2.000000"],
+      "note": "Control: second order of a float function."
+    },
+    {
+      "id": "F152.tuple-differential",
+      "finding": 152,
+      "file": "F152-tuple-second-order-differential.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30019"],
+      "note": "Second-order differential of a Tuple has element type float.Differential: E30019."
+    },
+    {
+      "id": "F152.tuple-fwd-fwd",
+      "finding": 152,
+      "file": "F152-tuple-second-order-fwd-diff.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30019"],
+      "fixed_markers": [
+        "4.000000\n4.000000\n4.000000\n4.000000\n4.000000\n2.000000"
+      ],
+      "note": "fwd_diff(fwd_diff(g)) with a Tuple result: E30019."
+    },
+    {
+      "id": "F153.detached-arg",
+      "finding": 153,
+      "file": "F153-nondiff-call-on-detached-arg.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E41022"],
+      "fixed_markers": ["1.000000 1.000000"],
+      "note": "E41022 for a non-differentiable call whose argument carries no derivative."
+    },
+    {
+      "id": "F153.nodiff-field",
+      "finding": 153,
+      "file": "F153-store-of-nondiff-to-nodiff-field.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E41031"],
+      "fixed_markers": ["11.000000 1.000000"],
+      "note": "E41031 for a store of a value without derivative into a no_diff field."
+    },
+    {
+      "id": "F154.control",
+      "finding": 154,
+      "file": "F154-fwd-signature-with-out-control.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["5.000000 1.000000 12.000000 12.000000"],
+      "note": "Control: the forward derivative keeps the out parameter."
+    },
+    {
+      "id": "F154.guide-696",
+      "finding": 154,
+      "file": "F154-guide-696-fwd-signature.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["not enough arguments to call"],
+      "note": "The guide's forward signature without the out parameter is rejected."
+    },
+    {
+      "id": "F155.dmul",
+      "finding": 155,
+      "file": "F155-dmul-not-found.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30027"],
+      "note": "float.dmul, named by the design note, is not found: E30027."
+    },
+    {
+      "id": "F155.guide-603",
+      "finding": 155,
+      "file": "F155-guide-603-ifoo-snippet.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E30019"],
+      "note": "The guide's IFoo snippet gives E30019 at obj.foo(x)."
+    },
+    {
+      "id": "F155.guide-638",
+      "finding": 155,
+      "file": "F155-guide-638-texture-snippet.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E30019"],
+      "note": "The guide's texture snippet gives E30019."
+    },
+    {
+      "id": "F155.optional-conditional",
+      "finding": 155,
+      "file": "F155-optional-conditional-differentiable.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["ok"],
+      "note": "Optional<float> and Conditional<float, true> conform to IDifferentiable."
+    },
+    {
+      "id": "F155.ptr-conformances",
+      "finding": 155,
+      "file": "F155-builtin-ptr-conformances.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["ok"],
+      "note": "Built-in arrays and Optional conform to IDifferentiablePtrType; the guide says no built-in type does."
+    },
+    {
+      "id": "F156.early-return",
+      "finding": 156,
+      "file": "F156-inout-store-after-early-return.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["fwd 1.000000 bwd 0.000000\nfwd 1.000000 bwd 1.000000"],
+      "fixed_markers": ["fwd 0.000000 bwd 0.000000"],
+      "note": "An inout store of a constant after an early return keeps the forward derivative."
+    },
+    {
+      "id": "F156.nodiff-store",
+      "finding": 156,
+      "file": "F156-inout-store-nodiff-keeps-derivative.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["fwd 5.000000 1.000000", "bwd 1.000000"],
+      "fixed_markers": ["fwd 5.000000 0.000000", "bwd 0.000000"],
+      "note": "An inout parameter overwritten with a constant keeps its derivative."
+    },
+    {
+      "id": "F157.uninit-differential",
+      "finding": 157,
+      "file": "F157-inout-local-const-uninit-differential.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["18.000000\n"],
+      "note": "The forward derivative reads an uninitialized differential; only the deterministic lines are markers."
+    },
+    {
+      "id": "F158.call-slangi",
+      "finding": 158,
+      "file": "F158-bwd-dynamic-and-const-index-call.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["4.000000\n3.000000\n0.000000\n0.000000\n3.000000\n1.000000"],
+      "fixed_markers": ["4.000000\n4.000000\n0.000000\n0.000000"],
+      "note": "bwd_diff with a dynamic and a constant index of the same array loses the p[0] gradient of the call."
+    },
+    {
+      "id": "F158.index-exe",
+      "finding": 158,
+      "file": "F158-bwd-dynamic-and-const-index.slang",
+      "kind": "exe",
+      "markers": ["1.000000 0.000000"],
+      "fixed_markers": ["3.000000 0.000000"],
+      "note": "bwd_diff of p[k] + 2 p[0] at k = 0 gives 1, not 3.",
+      "args": []
+    },
+    {
+      "id": "F159.wrong-gradient",
+      "finding": 159,
+      "file": "F159-bwd-vector-branch-wrong-gradient.slang",
+      "kind": "exe",
+      "markers": ["1.000000\n1.000000\n0.000000\n2.000000\n0.000000\n0.000000"],
+      "fixed_markers": [
+        "1.000000\n1.000000\n0.000000\n1.000000\n0.000000\n1.000000"
+      ],
+      "note": "bwd_diff of a vector result with a branch gives a wrong gradient on the host target.",
+      "args": []
+    },
+    {
+      "id": "F160.recursion",
+      "finding": 160,
+      "file": "F160-recursion-derivative-slangi.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["8.000000 4.000000 4.000000"],
+      "fixed_markers": ["8.000000 12.000000 12.000000"],
+      "note": "The derivative of a recursive call is dropped."
+    },
+    {
+      "id": "F161.hlsl",
+      "finding": 161,
+      "file": "F161-array-initializer-nodiff-element.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E99999", "unexpected IR opcode during code emit"],
+      "note": "An array initializer with a no_diff element stops HLSL emit with E99999."
+    },
+    {
+      "id": "F162.slangi",
+      "finding": 162,
+      "file": "F162-bwd-while-break-drops-last-iteration.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["bwd 2.000000"],
+      "fixed_markers": ["bwd 3.000000"],
+      "note": "bwd_diff of a while loop that ends with break does one backward iteration too few."
+    },
+    {
+      "id": "F162.exe",
+      "finding": 162,
+      "file": "F162-bwd-while-break-drops-last-iteration.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\nbwd 2.000000"],
+      "fixed_markers": ["bwd 3.000000"],
+      "note": "The same program as a host executable."
+    },
+    {
+      "id": "F163.slangi",
+      "finding": 163,
+      "file": "F163-bwd-while-return-takes-wrong-exit.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["bwd 1.000000\n 1.000000"],
+      "fixed_markers": ["bwd 0.000000\n 2.000000"],
+      "note": "bwd_diff gives the adjoint to the return after the loop, not to the return that ran."
+    },
+    {
+      "id": "F163.exe",
+      "finding": 163,
+      "file": "F163-bwd-while-return-takes-wrong-exit.slang",
+      "kind": "exe",
+      "markers": ["=== run ===\nbwd 1.000000\n 1.000000"],
+      "fixed_markers": ["bwd 0.000000\n 2.000000"],
+      "note": "The same program as a host executable."
+    },
+    {
+      "id": "F164.and-condition-hlsl",
+      "finding": 164,
+      "file": "F164-bwd-while-and-condition-crash.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "absent": ["=== file out.hlsl ==="],
+      "fixed_markers": ["=== file out.hlsl ==="],
+      "note": "bwd_diff stops the compiler (assert on a debug build, crash on a release build); no HLSL is written."
+    },
+    {
+      "id": "F165.continue-hlsl",
+      "finding": 165,
+      "file": "F165-bwd-while-continue-crash.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "absent": ["=== file out.hlsl ==="],
+      "fixed_markers": ["=== file out.hlsl ==="],
+      "note": "bwd_diff stops the compiler (assert on a debug build, crash on a release build); no HLSL is written."
+    },
+    {
+      "id": "F166.switch-fallthrough-hlsl",
+      "finding": 166,
+      "file": "F166-bwd-switch-fallthrough-crash.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "absent": ["=== file out.hlsl ==="],
+      "fixed_markers": ["=== file out.hlsl ==="],
+      "note": "bwd_diff stops the compiler (assert on a debug build, crash on a release build); no HLSL is written."
+    },
+    {
+      "id": "F167.dowhile-and-break",
+      "finding": 167,
+      "file": "F167-spirv-dowhile-and-break-invalid.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["but not via a structured exit", "E99999"],
+      "note": "SPIR-V of a one-iteration do-while with a conditional break fails validation."
+    },
+    {
+      "id": "F167.dowhile-false-and-break",
+      "finding": 167,
+      "file": "F167-dowhile-false-and-break-invalid.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "markers": ["but not via a structured exit", "E99999"],
+      "note": "SPIR-V of a one-iteration do-while with a conditional break fails validation."
+    },
+    {
+      "id": "F167.control-two-iterations",
+      "finding": 167,
+      "file": "F167-control-two-iterations-valid.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "spirv",
+        "-entry",
+        "computeMain",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.spv"
+      ],
+      "env": {
+        "SLANG_RUN_SPIRV_VALIDATION": "1"
+      },
+      "absent": ["error"],
+      "note": "Control: with the bound k < 2 the SPIR-V is valid."
+    },
+    {
+      "id": "F168.cpp-g",
+      "finding": 168,
+      "file": "F168-bwd-forceunroll-nested-debug-info.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-entry",
+        "cs",
+        "-stage",
+        "compute",
+        "-g",
+        "-o",
+        "{out}.cpp"
+      ],
+      "markers": ["E99997", "Unhandled control flow inst"],
+      "note": "With -g, bwd_diff of a ForceUnroll loop with nested loops gives an internal error."
+    },
+    {
+      "id": "F168.cpp-no-g",
+      "finding": 168,
+      "file": "F168-bwd-forceunroll-nested-debug-info.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "cpp",
+        "-entry",
+        "cs",
+        "-stage",
+        "compute",
+        "-o",
+        "{out}.cpp"
+      ],
+      "markers": ["=== file out.cpp ==="],
+      "absent": ["error[E"],
+      "note": "Control: without -g the same file compiles."
+    },
+    {
+      "id": "F169.hlsl",
+      "finding": 169,
+      "file": "F169-discard-in-differentiable-internal-error.slang",
+      "kind": "slangc",
+      "args": [
+        "{file}",
+        "-target",
+        "hlsl",
+        "-entry",
+        "main",
+        "-stage",
+        "fragment",
+        "-o",
+        "{out}.hlsl"
+      ],
+      "markers": ["E99999"],
+      "fixed_markers": ["=== file out.hlsl ==="],
+      "note": "discard in a differentiated function gives an internal error with no explanation."
+    },
+    {
+      "id": "F170.throws-call-slangi",
+      "finding": 170,
+      "file": "F170-differentiable-throws-internal-error.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E38105"],
+      "note": "A Differentiable function that throws gives E38105 about an interface the program does not have, then an assert."
+    },
+    {
+      "id": "F170.throws-declaration-slangi",
+      "finding": 170,
+      "file": "F170-differentiable-throws-declaration-only.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["E38105"],
+      "note": "A Differentiable function that throws gives E38105 about an interface the program does not have, then an assert."
+    },
+    {
+      "id": "F170.throws-call-exe",
+      "finding": 170,
+      "file": "F170-differentiable-throws-internal-error.slang",
+      "kind": "exe",
+      "markers": ["E38105"],
+      "absent": ["=== run ==="],
+      "note": "The same through -target exe."
+    },
+    {
+      "id": "F170.control-no-throws",
+      "finding": 170,
+      "file": "F170-control-no-throws.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "markers": ["4.000000"],
+      "absent": ["error[E"],
+      "note": "Control: without throws the derivative is 4."
+    },
+    {
+      "id": "F171.exe",
+      "finding": 171,
+      "file": "F171-maxiters-negative-not-diagnosed.slang",
+      "kind": "exe",
+      "absent": ["=== run ===", "MaxIters"],
+      "note": "MaxIters(-1) gets no diagnostic; the compiler asserts (debug) or writes C++ that does not compile (release)."
+    },
+    {
+      "id": "F171.slangi",
+      "finding": 171,
+      "file": "F171-maxiters-negative-not-diagnosed.slang",
+      "kind": "slangi",
+      "args": ["{file}"],
+      "absent": ["MaxIters", "8.000000"],
+      "note": "slangi on the same file: an assert (debug) or a VM pointer error (release), never a diagnostic at the attribute."
+    }
+  ]
+}

@@ -9,10 +9,12 @@ on:
     branches: [lean-verify]
   push:
     branches: [lean-verify]
-    paths:
-      - "formal/**"
-      - ".github/workflows/lean-verify.yml"
   workflow_dispatch:
+    inputs:
+      record:
+        description: "Record the results of the reproductions on this runner and upload them, in place of the comparison"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,3 +72,99 @@ jobs:
             echo "A Lean file uses sorry, native_decide, axiom or unsafe." >&2
             exit 1
           fi
+
+  # Each finding has a small saved program under formal/repro. This job builds the
+  # compiler of the change and runs these programs. It fails when the result of a program
+  # is different from the recorded result in formal/ci/baseline: the change corrected a
+  # finding, or it changed the behaviour of the compiler in another way. The file
+  # formal/ci/README.md tells you how to record a new result on purpose.
+  reproductions:
+    name: Saved reproductions with the compiler of this change
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          fetch-depth: 300
+
+      - name: Get the submodules
+        run: git submodule update --init --recursive --depth 1 --jobs 4
+
+      # The build reads its version from the nearest release tag (git describe), and it
+      # uses the version to download the LLVM library of that release. A fork does not
+      # always have the release tags, so this step gets the three newest from upstream.
+      - name: Get the newest release tags
+        run: |
+          upstream=https://github.com/shader-slang/slang.git
+          git ls-remote --tags --refs --sort=-v:refname "$upstream" 'v20[2-9][0-9].*' |
+            head -n 3 | awk '{print $2}' >"$RUNNER_TEMP/release-tags.txt"
+          while read -r tag; do
+            git fetch --no-tags --depth=300 "$upstream" "$tag:$tag" || true
+          done <"$RUNNER_TEMP/release-tags.txt"
+          git describe --tags --match 'v20[2-9][0-9].[0-9]*' || echo "No release tag is an ancestor of this commit."
+
+      - name: Install the build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build ccache
+
+      - name: Restore the compiler cache
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-reproductions-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            ccache-reproductions-${{ runner.os }}-
+
+      # The check needs slangc, slangi and the libraries that they load. The graphics
+      # layer, the language server, the examples and the test tools are not built.
+      - name: Build the compiler
+        run: |
+          ccache --max-size=2G
+          ccache --zero-stats
+          cmake --preset default --fresh \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DSLANG_ENABLE_PCH=OFF \
+            -DSLANG_ENABLE_GFX=OFF \
+            -DSLANG_ENABLE_SLANGD=OFF \
+            -DSLANG_ENABLE_EXAMPLES=OFF \
+            -DSLANG_ENABLE_TESTS=OFF \
+            -DSLANG_ENABLE_REPLAYER=OFF \
+            -DSLANG_ENABLE_SLANG_RHI=OFF
+          cmake --build --preset release >build.log 2>&1 || { tail -n 200 build.log; exit 1; }
+          # Only the test tools depend on the LLVM library that the configure step fetches,
+          # so the default build does not copy it. The interpreter and the LLVM targets load it.
+          cmake --build --preset release --target copy-slang-llvm || echo "This build has no LLVM library."
+          ccache --show-stats
+
+      - name: Compare the reproductions with the recorded results
+        if: ${{ !inputs.record }}
+        run: |
+          python3 formal/tools/repro_check.py check \
+            --build build/Release --repo . --platform linux-release \
+            --jobs 4 --report report.md --json report.json
+
+      - name: Record the results of the reproductions on this runner
+        if: ${{ inputs.record }}
+        run: |
+          python3 formal/tools/repro_check.py record \
+            --build build/Release --repo . --platform linux-release \
+            --jobs 4 --baseline recorded-linux-release.json \
+            --note "Release build, GitHub hosted runner ubuntu-24.04, commit ${GITHUB_SHA}"
+
+      - name: Show the report
+        if: ${{ always() && !inputs.record }}
+        run: |
+          if [ -f report.md ]; then cat report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload the report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: reproduction-check
+          path: |
+            report.md
+            report.json
+            recorded-linux-release.json
+          if-no-files-found: ignore

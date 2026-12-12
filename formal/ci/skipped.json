@@ -1,0 +1,150 @@
+{
+  "description": "Reproduction files of filed findings that have no check, with the reason.",
+  "skipped": [
+    {
+      "finding": 5,
+      "file": "F05-llvm-structured-buffer-float3-row-stride.slang",
+      "reason": "Needs slang-test with the cpu, llvm and vk backends; the file has no main for slangi or -target exe."
+    },
+    {
+      "finding": 6,
+      "file": "F06-empty-struct-field-dxc.hlsl",
+      "reason": "Needs dxc."
+    },
+    {
+      "finding": 8,
+      "file": "F08-countbits-vk.slang",
+      "reason": "Needs slang-test and a Vulkan GPU."
+    },
+    {
+      "finding": 12,
+      "file": "F12-bitfield8-signbit-vk.slang",
+      "reason": "Needs slang-test and a Vulkan GPU."
+    },
+    {
+      "finding": 13,
+      "file": "F13-bitfield-full-width-test.slang",
+      "reason": "Needs slang-test with the Vulkan and CPU backends."
+    },
+    {
+      "finding": 39,
+      "file": "F39-bit-field-narrow-backing.slang",
+      "reason": "Needs slang-test (compute test with cpu, llvm and vk); the -exe twin has a check."
+    },
+    {
+      "finding": 39,
+      "file": "F39-small-int-arithmetic-does-not-wrap.slang",
+      "reason": "Needs slang-test, CUDA and Metal; the 8-bit wrap is checked by F40-signed-overflow-host-exe.slang."
+    },
+    {
+      "finding": 40,
+      "file": "F40-signed-overflow-does-not-wrap.slang",
+      "reason": "Needs slang-test and a GPU (CUDA, Metal, MoltenVK); the host exe file has a check."
+    },
+    {
+      "finding": 48,
+      "file": "F48-half-nan-constant-bits.slang",
+      "reason": "Needs slang-test and a Vulkan GPU; the constant is checked in F48-half-nan-constant-is-signaling.slang."
+    },
+    {
+      "finding": 51,
+      "file": "F51-select-matrix-scalar-runtime.slang",
+      "reason": "Needs slang-test (compute test on cpu); the narrowing is checked in F51-select-matrix-scalar-narrows.slang."
+    },
+    {
+      "finding": 63,
+      "file": "F63-literal-spellings-not-in-spec.txt",
+      "reason": "Notes only: a table of literal spellings. F63-literal-spellings-not-in-spec.slang has the check."
+    },
+    {
+      "finding": 67,
+      "file": "F67-compute-test-expectation-shorter-than-output.txt",
+      "reason": "Notes only, and the finding is about slang-test, which the check does not run."
+    },
+    {
+      "finding": 67,
+      "file": "F67-extra-lines",
+      "reason": "Needs slang-test: the finding is that slang-test ignores output lines past the stored expectation."
+    },
+    {
+      "finding": 71,
+      "file": "F71-duplicate-export",
+      "reason": "Needs several slangc steps (compile each module, then link). The script check of F71-same-name-three-shapes runs the same constant program."
+    },
+    {
+      "finding": 71,
+      "file": "F71-duplicate-export-function",
+      "reason": "Needs several slangc steps (compile each module, then link). The script check of F71-same-name-three-shapes runs the same function program."
+    },
+    {
+      "finding": 71,
+      "file": "F71-two-extern-defaults",
+      "reason": "Needs several slangc steps (compile each module, then link). The script check of F71-same-name-three-shapes runs the same extern default program."
+    },
+    {
+      "finding": 75,
+      "file": "F75-user-guide-chapters-6-and-10.txt",
+      "reason": "Notes only: the guide statements. The F75 .slang files and the link-time folder have checks."
+    },
+    {
+      "finding": 88,
+      "file": "F88-llvm-int-to-bool-vector-low-bit.slang",
+      "reason": "Needs slang-test: the defect shows on the LLVM compute runner of slang-test, and the file has no host entry point for -target exe."
+    },
+    {
+      "finding": 89,
+      "file": "F89-llvm-bool-matrix-element-write.slang",
+      "reason": "Needs slang-test: the defect shows on the LLVM compute runner of slang-test, and the file has no host entry point for -target exe."
+    },
+    {
+      "finding": 89,
+      "file": "F89-llvm-bool-vector-built-in-callee.slang",
+      "reason": "Needs slang-test: the defect shows on the LLVM compute runner of slang-test, and the file has no host entry point for -target exe."
+    },
+    {
+      "finding": 90,
+      "file": "F90-cpu-llvm-honor-column-major.slang",
+      "reason": "Needs slang-test and a GPU for the vk runs; the finding is a disagreement between the user guide and the run-time results of the cpu, llvm and vk runners."
+    },
+    {
+      "finding": 90,
+      "file": "F90-cpu-llvm-option-column-major.slang",
+      "reason": "Needs slang-test: the finding is the run-time result of the cpu and llvm compute runners under two matrix layout options."
+    },
+    {
+      "finding": 106,
+      "file": "F106-loop-switch-continue-inout-struct-cpu-llvm.slang",
+      "reason": "Needs slang-test: slangc -target cpp, shader-sharedlib and llvm-shader-ir of the same file all compile on this build; the C++ and LLVM errors appear only through the slang-test cpu and llvm runners."
+    },
+    {
+      "finding": 108,
+      "file": "F108-spirv-compile-time-30k-blocks.slang",
+      "reason": "Too slow for CI: about 19 seconds on the Mac debug build and 18 seconds on the Linux release build, so a timeout would sit at the edge; the finding is a compile time, which is not a stable marker. F108-noinline-ignored-for-forwarded-inout.slang checks the cause."
+    },
+    {
+      "finding": 108,
+      "file": "F108-spirv-compile-time-p086.slang",
+      "reason": "Too slow for CI: about 16 minutes for -target spirv. F108-noinline-ignored-for-forwarded-inout.slang checks the cause."
+    },
+    {
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults/a-empty-handler.slang",
+      "reason": "The crash is not repeatable on the macOS debug build: the exit is a segmentation fault, a bus error or a normal exit from run to run. defer-catch-unreachable-handler.slang and f-defer-used-after.slang show the same defect with a stable result."
+    },
+    {
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults/b-body-has-stmt.slang",
+      "reason": "The crash is not repeatable on the macOS debug build: the exit is a segmentation fault, a bus error or a normal exit from run to run. defer-catch-unreachable-handler.slang and f-defer-used-after.slang show the same defect with a stable result."
+    },
+    {
+      "finding": 126,
+      "file": "F126-do-catch-in-defer-segfaults/d-catch-all.slang",
+      "reason": "The crash is not repeatable on the macOS debug build: the exit is a segmentation fault, a bus error or a normal exit from run to run. defer-catch-unreachable-handler.slang and f-defer-used-after.slang show the same defect with a stable result."
+    },
+    {
+      "finding": 159,
+      "file": "F159-bwd-vector-branch-slang-test.slang",
+      "reason": "Needs slang-test and a GPU (it compares the cpu, llvm and vk targets). The same defect has a host executable check on F159-bwd-vector-branch-wrong-gradient.slang."
+    }
+  ]
+}

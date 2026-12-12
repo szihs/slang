@@ -1,0 +1,4006 @@
+{
+  "platform": "mac-debug",
+  "note": "Debug build, macOS arm64, upstream master at commit dc29aa6389",
+  "checks": {
+    "F1.small-cpp": {
+      "finding": 1,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 9, \"size\": 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1e35059ce1ca9880fd183c6fb6c6367c65aea74cec3b51f15aaf05bed2e312b9"
+    },
+    "F1.small-spirv": {
+      "finding": 1,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 9, \"size\": 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "5da1de62710789945bf524261ec82d81adc14f9ef3430c2929e2f60dc0a2dbce"
+    },
+    "F1.spec": {
+      "finding": 1,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 9, \"size\": 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "5f526343382ac6f059104ef4ed2e0edf5a114207120b29be52cfa8a89a3355e8"
+    },
+    "F2.cbuffer-hlsl": {
+      "finding": 2,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 28, \"size\": 4": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d3891a82da94d41caa49acb6e10ceccf30269112b78a33dba1beb884ee18ff10"
+    },
+    "F2.small-hlsl": {
+      "finding": 2,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 28, \"size\": 4": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "40881f639a8808d32c080597638b77bf5df92db3cf5b4483e119cb9a542a5887"
+    },
+    "F3.cpp": {
+      "finding": 3,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 1, \"size\": 1": true,
+        "\"offset\": 0, \"size\": 2": true
+      },
+      "absent": {},
+      "fixed": {
+        "\"offset\": 4, \"size\": 1": false
+      },
+      "sha256": "28a9f002e9b52be2c8393c5e095f840a930474f93344636b5e9d70ebcc1c94d9"
+    },
+    "F3.spirv": {
+      "finding": 3,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 1, \"size\": 1": true,
+        "\"offset\": 0, \"size\": 2": true
+      },
+      "absent": {},
+      "fixed": {
+        "\"offset\": 4, \"size\": 1": false
+      },
+      "sha256": "260e1e02a2002f620e14ae4b13321b42fbe6ccbd7a1438a0af480c44d5d23317"
+    },
+    "F4.half3-miss": {
+      "finding": 4,
+      "exit": 0,
+      "markers": {
+        ".b_0))) & 65535U) << 16U": true,
+        "optixSetPayload_1(": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "4fa72beb0431f23930269cfaf39750a709c6f4c1ed9899acf26639cc8ba7e880"
+    },
+    "F4.half4-aligned": {
+      "finding": 4,
+      "exit": 0,
+      "markers": {
+        "struct __align__(16) H_aligned16_0": true,
+        "= 12.0f;": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "27729225fccf9547ff63ec00cfc51814129ee7305578afa9ed3e12a11711691e"
+    },
+    "F5.llvm-pointer": {
+      "finding": 5,
+      "exit": 0,
+      "markers": {
+        "i64 48": true,
+        "\"offset\": 12, \"size\": 4": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "217092387fcd1428efb5fcbf5cc277cab617c79c2612adbc6f4e3801187a48ac"
+    },
+    "F6.empty-field": {
+      "finding": 6,
+      "exit": 0,
+      "markers": {
+        "\"offset\": 4, \"size\": 4": true
+      },
+      "absent": {},
+      "fixed": {
+        "\"offset\": 16, \"size\": 4": false
+      },
+      "sha256": "c7f79ecd212bc8fcdd37bc2847154c7f13ec51b1240c3c4cf41d6f68db0fc96c"
+    },
+    "F7.precise-exe": {
+      "finding": 7,
+      "exit": 0,
+      "markers": {
+        "x + 0.0f    = -0.000000": true,
+        "inf - inf   = 0.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "x + 0.0f    = 0.000000": false,
+        "x - (-0.0f) = 0.000000": false
+      },
+      "sha256": "e0319335bb84f3a8262d5fd4e25f9f47ab9369a01bbc523ad14d3a51ca1162ee"
+    },
+    "F7.precise-hlsl": {
+      "finding": 7,
+      "exit": 0,
+      "markers": {
+        "outF_0[int(0)] = inF_0[int(0)];": true,
+        "outF_0[2L] = 0.0f;": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "3e40ed9c734e31cc44e5e325d24564bc17be580283f0c5bcebf7ff7e6d5fe1ed"
+    },
+    "F8.int16-spirv": {
+      "finding": 8,
+      "exit": 0,
+      "markers": {
+        "= OpSConvert %uint": true,
+        "OpBitCount %uint": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9f526d7b9f6f270242ccaa575e1e036583c8c59dfcc9bbbb52ecb44f7803f7e7"
+    },
+    "F8.int8-exe": {
+      "finding": 8,
+      "exit": 0,
+      "markers": {
+        "x=-1  countbits: int8 32": true,
+        "x=-128  countbits: int8 25": true
+      },
+      "absent": {},
+      "fixed": {
+        "x=-1  countbits: int8 8": false,
+        "x=-128  countbits: int8 1": false
+      },
+      "sha256": "fe3c8754b82461a7c75713d18c02b1dd454c8afe4a24bea7e593991c9f351f32"
+    },
+    "F9.firstbit64-exe": {
+      "finding": 9,
+      "exit": 0,
+      "markers": {
+        "x=0000000000000001  firstbithigh64 32": true
+      },
+      "absent": {},
+      "fixed": {
+        "x=0000000000000001  firstbithigh64 0": false
+      },
+      "sha256": "cc119d964d538f0e2453c3b067804cb655de66680401026536b59243729ead42"
+    },
+    "F10.firstbit8-exe": {
+      "finding": 10,
+      "exit": "compile:2",
+      "markers": {
+        "I8_firstbithigh": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "4ead851184aed49720ba9be2ce5c22eb81f002e374951305dc3ea3a2328b1dae"
+    },
+    "F11.firstbitlow16-spirv": {
+      "finding": 11,
+      "exit": 2,
+      "markers": {
+        "FindILsb: expected all operands to have the same bit width as Result Type": true,
+        "E99999": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "26f6ac6daf597e71bde5c8367e33ea56e3566c461b8e29b57494e3bdbe88b540"
+    },
+    "F12.bitfield16-store": {
+      "finding": 12,
+      "exit": 2,
+      "markers": {
+        "OpStore Pointer": true,
+        "E99999": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "62bf6b6abfd894bb4b35f806a6e0fcaa14c6454bd7b0278506f4a88bfee4d044"
+    },
+    "F12.bitfield8-signbit": {
+      "finding": 12,
+      "exit": 0,
+      "markers": {
+        "OpBitFieldInsert %int": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1621718a6c4af733050a49f46b8ecef911ad846d58989eff8f1215b5290af1f6"
+    },
+    "F13.full-width-cpp": {
+      "finding": 13,
+      "exit": 0,
+      "markers": {
+        "(uint32_t(1)<<32U)-uint32_t(1)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "39d13aa65330720061c03b1b64a4ffe9f8681c45c9f3d7dcc0a12589d3cc77f4"
+    },
+    "F13.full-width-exe": {
+      "finding": 13,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "constant 32: extract deadbeef  insert 12345678": true
+      },
+      "fixed": {
+        "constant 32: extract deadbeef  insert 12345678": false,
+        "run time 32: extract deadbeef  insert 12345678": false
+      },
+      "sha256": "fd94abcc23141da213042c75af16bb1b9a55cf12dc7433f6a6506eb9e4a775a3"
+    },
+    "F13.full-width-hlsl": {
+      "finding": 13,
+      "exit": 0,
+      "markers": {
+        "(uint(1)<<32U)-uint(1)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "cf4577e1fcb5223f4ae5c78b5fd462bba6025f1fb4a6b78d6c166312dce2926a"
+    },
+    "F14.firstbithigh64-glsl": {
+      "finding": 14,
+      "exit": 0,
+      "markers": {
+        "= findMSB(gIn_0._data[uint(0)]);": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "02f4666645ba91ffdc46f49b1cd4abe490df12f6178accbaf723739992ddd364"
+    },
+    "F14.reversebits64-glsl": {
+      "finding": 14,
+      "exit": 0,
+      "markers": {
+        "bitfieldReverse(u64vec2(": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "76216e3b779a0489cd96f447a470e21b15027eccd9b16bbbd8ad4f46f387d25a"
+    },
+    "F15.ser-dxr": {
+      "finding": 15,
+      "exit": 0,
+      "markers": {
+        "these capabilities: 'hlsl_nvapi'": true,
+        "E41012": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "18126fccaeda4de3c134a5428ca82373d654753698f1458636d53a0fee7aade9"
+    },
+    "F15.ser-nvapi": {
+      "finding": 15,
+      "exit": 0,
+      "markers": {
+        "these capabilities: 'ser_hlsl_native'": true,
+        "E41012": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1a1d555a83e34c190d620174b8159f02d92a2d866a4538bbf462e94a62370314"
+    },
+    "F16.nvapi-only": {
+      "finding": 16,
+      "exit": 0,
+      "markers": {
+        "these capabilities: 'ser_hlsl_native'": true,
+        "E41012": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "b1a1d7a576d521a82798969f6774f1a4e05d2e3910757dcd768bf759d9992dec"
+    },
+    "F17.anyhit": {
+      "finding": 17,
+      "exit": 0,
+      "markers": {
+        "spvRayTracingLinearSweptSpheresGeometryNV": true,
+        "E41012": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "36e77377ccbf134238fc26d8c661e5f5b404ed0dc2b94ddc6de272a5b890da45"
+    },
+    "F17.closesthit": {
+      "finding": 17,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "E41012": true
+      },
+      "fixed": {},
+      "sha256": "225ecccb7451c87729ddfad7ea84a7b2aac43a7877f43f15dde016a31e11c1e4"
+    },
+    "F18.sm65": {
+      "finding": 18,
+      "exit": 0,
+      "markers": {
+        "these capabilities: 'sm_6_6'": true,
+        "E41012": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "74276baee52a6142fa3af7757d70d75f07026428b02f8193c4a40865c043fde3"
+    },
+    "F20.fold-exe": {
+      "finding": 20,
+      "exit": 0,
+      "markers": {
+        "folded:   1152921504606846976.000000": true,
+        "run time: 1152921642045800448.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "folded:   1152921642045800448.000000": false
+      },
+      "sha256": "6742e159cbbb3515d14e858f71423f8786028754ab6dcd7930a3a44bca48a196"
+    },
+    "F20.fold-hlsl": {
+      "finding": 20,
+      "exit": 0,
+      "markers": {
+        "outF_0[int(0)] = 1.15292150460684698e+18f;": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "3b001e4c0b611bc3730a5ddeede68787bc021b80c18c910ff3a69ad068ddb5ca"
+    },
+    "F20.fold-spirv": {
+      "finding": 20,
+      "exit": 0,
+      "markers": {
+        "%float_1_1529215e_18 = OpConstant %float 1.1529215e+18": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8fe7d6c039ad0ce32f25c2f476a54411d498c92445a728da3f34cb07dc83bd6f"
+    },
+    "F21.double-half-hlsl": {
+      "finding": 21,
+      "exit": 0,
+      "markers": {
+        "outF_0[int(0)] = 1.0f;": true
+      },
+      "absent": {},
+      "fixed": {
+        "1.00097": false
+      },
+      "sha256": "6a7c3e1662523786ce1304a782e421ead045fde69322768501ad1c35b7590c46"
+    },
+    "F22.bool-conv-exe": {
+      "finding": 22,
+      "exit": 0,
+      "markers": {
+        "bool(2): as int 1, (b == true) 1": true,
+        "big[0] (nonzero): if(bool(w)) taken 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9b0a3c61c69c51e3b17227caf14f13053f3c256fa2ba33b3fd7e6e82eaa2b9ec"
+    },
+    "F22.bool-conv-slangi": {
+      "finding": 22,
+      "exit": 0,
+      "markers": {
+        "bool(2): as int 2, (b == true) 0": true,
+        "big[0] (nonzero): if(bool(w)) taken 0": true
+      },
+      "absent": {},
+      "fixed": {
+        "bool(2): as int 1, (b == true) 1": false
+      },
+      "sha256": "f7f03b572dba9a58082c9bf5e4a0c23d94f0bb4c4776888997afc8f06ba04cb8"
+    },
+    "F22.bool-small-exe": {
+      "finding": 22,
+      "exit": 0,
+      "markers": {
+        "1 1\n2\n1\n11": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e0a7cee39b62fc32218626c327f7a84812ff8fef98c41f6f3678568e63a0551f"
+    },
+    "F22.bool-small-slangi": {
+      "finding": 22,
+      "exit": 0,
+      "markers": {
+        "-6 8\n2\n0\n1": true
+      },
+      "absent": {},
+      "fixed": {
+        "1 1\n2\n1\n11": false
+      },
+      "sha256": "467d3b5de9f0631c9b1d671297a5183d095ff61ef273a130ac6e480e00058791"
+    },
+    "F23.shift-count-exe": {
+      "finding": 23,
+      "exit": 0,
+      "markers": {
+        "uint64_t2(1,1) << uint2(1,2) = (2, 4)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "feb4f95b804c750d507d99d0753b1ddb14b82f4864df5eb1f9739ae8fd903a80"
+    },
+    "F23.shift-count-slangi": {
+      "finding": 23,
+      "exit": 0,
+      "markers": {
+        "uint64_t2(1,1) << uint2(1,2) = (2, 1)": true
+      },
+      "absent": {},
+      "fixed": {
+        "uint64_t2(1,1) << uint2(1,2) = (2, 4)": false
+      },
+      "sha256": "63ddba1a650e9693b3e5becaeacb6a23df0049b8e80cf07d73b378c9cab38d18"
+    },
+    "F23.shift-oob-exe": {
+      "finding": 23,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n8": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ab8a4e9d7b19b8b9a1e9b36213cd7377c8573d27a95a137a67a0471d036995ea"
+    },
+    "F23.shift-oob-slangi": {
+      "finding": 23,
+      "exit": 5,
+      "markers": {
+        "VM operand access out of bounds in constants section": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "09f3912506e7d6392f7f397b08aa27b1eb5c4bd6aeb6975741eb481b733e81ad"
+    },
+    "F24.determinant-slangi": {
+      "finding": 24,
+      "exit": 5,
+      "markers": {
+        "E99997": true,
+        "unimplemented: VM bytecode gen for inst": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c4197703c41b9825072c71ab7bfcd7dc742c50c1912a590a2470f27d1ad26132"
+    },
+    "F24.matrix-scalar-slangi": {
+      "finding": 24,
+      "exit": 0,
+      "markers": {
+        "1\n1\n1\n2\n0\n1\n0": true
+      },
+      "absent": {},
+      "fixed": {
+        "1\n6\n12\n2\n8\n1\n-2": false
+      },
+      "sha256": "d7bae3b80bfac8a1bbb443895532815982af8d70bd225e84742b55c2e13b0327"
+    },
+    "F24.static-assert-slangi": {
+      "finding": 24,
+      "exit": 5,
+      "markers": {
+        "E99997": true,
+        "unimplemented: VM bytecode gen for inst": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c4197703c41b9825072c71ab7bfcd7dc742c50c1912a590a2470f27d1ad26132"
+    },
+    "F24.vector-scalar-exe": {
+      "finding": 24,
+      "exit": 0,
+      "markers": {
+        "const scalar rhs: 4 8 12": true,
+        "add const:        11 12 13": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "adc76e79ef306e4ee4164a1f44388fa4fea75feb0e90cd054f80095e9f01dd68"
+    },
+    "F24.vector-scalar-slangi": {
+      "finding": 24,
+      "exit": 0,
+      "markers": {
+        "var scalar rhs:   4 8 24": true
+      },
+      "absent": {
+        "const scalar rhs: 4 8 12": true
+      },
+      "fixed": {
+        "const scalar rhs: 4 8 12": false,
+        "var scalar rhs:   4 8 12": false
+      },
+      "sha256": "80d539f81fd198881f53b04de899ac61eb063b3518f89e24df3f67674381391b"
+    },
+    "F25.printf-modifiers-exe": {
+      "finding": 25,
+      "exit": 0,
+      "markers": {
+        "ld: -7|": true,
+        "flags: +5 00042": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d46a9d84b2a6c4f9ecfd4c474145a681c255e8095426941712898a62212833f8"
+    },
+    "F25.printf-modifiers-slangi": {
+      "finding": 25,
+      "exit": 0,
+      "markers": {
+        "ld: 4294967289|": true,
+        "flags: d 00005 42": true
+      },
+      "absent": {},
+      "fixed": {
+        "ld: -7|": false
+      },
+      "sha256": "e493497b1e3bbaa7b197d886584330b0eef7bcbef849b728a40906ee55486221"
+    },
+    "F25.printf-trailing-exe": {
+      "finding": 25,
+      "exit": 0,
+      "markers": {
+        "a=42|\nb=1.500000|\n100%|": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "f735202fb97eee592b0baa213199ff073bec9098fe373bc489a219a435030771"
+    },
+    "F25.printf-trailing-slangi": {
+      "finding": 25,
+      "exit": 0,
+      "markers": {
+        "a=|\nb=|\n100|": true
+      },
+      "absent": {},
+      "fixed": {
+        "a=42|\nb=1.500000|\n100%|": false
+      },
+      "sha256": "8da6f78842c7506586c4773f0d066c5f416f426896af91547258188be60c6fc4"
+    },
+    "F27.interpret-options": {
+      "finding": 27,
+      "exit": 0,
+      "markers": {
+        "ran": true
+      },
+      "absent": {
+        "E31200": true
+      },
+      "fixed": {},
+      "sha256": "f4472a14b6160e58b35bfeb710d23d240ab59402cc84bc7b5a579c7373849295"
+    },
+    "F27.slangc-options": {
+      "finding": 27,
+      "exit": 2,
+      "markers": {
+        "E31200": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "2674f2dc538082beca3dfa741e1d4e094b39ca62bc4f0bbc5313d15bcf4506f6"
+    },
+    "F33.control": {
+      "finding": 33,
+      "exit": 0,
+      "markers": {
+        "OpEntryPoint GLCompute %main": true
+      },
+      "absent": {
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "0d9ec380eb4495c45c4b5b3062e9673b610523a3642d131c7ddf05610ad2a4de"
+    },
+    "F33.static-const": {
+      "finding": 33,
+      "exit": 2,
+      "markers": {
+        "E31226": true,
+        "initializer of static const global 's1'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7d73098d5af7578420339582dba453310bbe9483042ab6d2fd2bb994f592b155"
+    },
+    "F33.type-context": {
+      "finding": 33,
+      "exit": 2,
+      "markers": {
+        "static const Z_ s = a && b;\n   |                       ^^ expected an expression of type 'Z_', got 'int'": true,
+        "got 'bool'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "5a25705250e0a4416f9334449b3bb46ac6f5f0ec77fc611dd079ad68b22c6e6d"
+    },
+    "F33.type-context-no-short-circuit": {
+      "finding": 33,
+      "exit": 2,
+      "markers": {
+        "got 'int'": true
+      },
+      "absent": {
+        "got 'bool'": true
+      },
+      "fixed": {},
+      "sha256": "9a89771a517b1343d1c10af33adfd2b38a99fa37ee669607eca7466bbbb9e06f"
+    },
+    "F34.scalar-to-matrix": {
+      "finding": 34,
+      "exit": 2,
+      "markers": {
+        "expected an expression of type 'matrix<float,2,2>', got 'half'": true,
+        "implicit conversion from 'float' to 'vector<half,2>'": true
+      },
+      "absent": {
+        "to 'matrix<half,2,2>'": true
+      },
+      "fixed": {},
+      "sha256": "c995290f61b98e6842240f7945f4a3fbde5d6875a1b4dece4cc426a9e0f0241c"
+    },
+    "F35.float-to-double": {
+      "finding": 35,
+      "exit": 0,
+      "markers": {
+        "double q = f + 1.0lf;\n   |            ^ implicit float-to-double conversion": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d613b364e08dd2b5bd8e2deb18490426131a2c93673a89d8500226a33ac5a984"
+    },
+    "F36.int8-to-uint": {
+      "finding": 36,
+      "exit": 0,
+      "markers": {
+        "4294967295 -1": true
+      },
+      "absent": {
+        "warning[": true
+      },
+      "fixed": {},
+      "sha256": "7805c78979ce5197b549b40795920b29301d0d1b4e830f27b2c6f5b0434f48f1"
+    },
+    "F36.missing-from-spec": {
+      "finding": 36,
+      "exit": 0,
+      "markers": {
+        "OpEntryPoint GLCompute %main": true
+      },
+      "absent": {
+        "warning[": true,
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "f60cac6f7aedcfe37fcb5417a9809e338e58fc1ecb2da83aefa26d02dc289d75"
+    },
+    "F37.matrix-operators": {
+      "finding": 37,
+      "exit": 2,
+      "markers": {
+        "Z_ b = m * m;\n   |          ^ expected an expression of type 'Z_', got 'matrix<float,2,2>'": true,
+        "no overload for '*' applicable to arguments of type (matrix<float,2,2>, vector<float,2>)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "2b4cb06f599d1ff279bb79b4769161279750f40b3532e25ba4743e5168e52081"
+    },
+    "F38.shift-bitwise": {
+      "finding": 38,
+      "exit": 2,
+      "markers": {
+        "bitwise/shift operator '<<' requires integer operands, but the operand type is float": true,
+        "bitwise/shift operator '~' requires integer operands": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "f16cfdcfbd67617f0d05414e2e7a3bcc44c45ecc9efbf65fd4d5acbbe2b41625"
+    },
+    "F39.narrow-backing-exe": {
+      "finding": 39,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n21 2 7 30": true
+      },
+      "absent": {},
+      "fixed": {
+        "-3 -2 7 -2": false
+      },
+      "sha256": "7be9d392ef65e197aa8c908bd3a195cc2f6a9a04b56d28dffc4515eaaec71df8"
+    },
+    "F40.host-exe": {
+      "finding": 40,
+      "exit": 0,
+      "markers": {
+        "1-255==2 in uint8: 0 (want 1)": true,
+        "uint8(255<<1)>>1: 255 (want 127)": true
+      },
+      "absent": {},
+      "fixed": {
+        "1-255==2 in uint8: 1": false,
+        "uint8(255<<1)>>1: 127": false
+      },
+      "sha256": "5fe6957b66697ea5c50db766d89ee252768e813d195fe09a834e4eda2895017d"
+    },
+    "F41.spirv-srem": {
+      "finding": 41,
+      "exit": 0,
+      "markers": {
+        "OpSRem %int": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "4ee5d4812b8309b5f2b6626bd1459c01876d0a05a8c09678ad9712dbaf01cc71"
+    },
+    "F42.metal-int8-literal": {
+      "finding": 42,
+      "exit": 0,
+      "markers": {
+        "reverse_bits(int8_t(1))": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "db2540be8faab09c21a2fcad4cd0a8b598d549e40d2a6d1917c7aa8d1a996570"
+    },
+    "F43.sign-sharedlib": {
+      "finding": 43,
+      "exit": 2,
+      "markers": {
+        "'I32_sign'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d55707c2dae71670c9f3027ef9db155bc31d7ca0146afb9fe584936d8267ea48"
+    },
+    "F43.small-abs-sharedlib": {
+      "finding": 43,
+      "exit": 2,
+      "markers": {
+        "'I8_abs'": true,
+        "'I16_abs'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ae906a23f4a7e0934cede1207ddb5ccc63a92cc3e26063b07b131bfa932faada"
+    },
+    "F44.nan-host-exe": {
+      "finding": 44,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n0\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "2143289344": false
+      },
+      "sha256": "774ab56d2de16d417ac8fbd36b3554483cd7360b464ae27415285167ef412c04"
+    },
+    "F44.nan-is-double-cpp": {
+      "finding": 44,
+      "exit": 0,
+      "markers": {
+        "+ (0.0 / 0.0)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "876bd483f6e04a960d39dd70b999073bc165fc99fb3d49faf95332b1393cbb61"
+    },
+    "F45.infinity": {
+      "finding": 45,
+      "exit": "compile:2",
+      "markers": {
+        "'SLANG_INFINITY'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1e1e725556f988045602f62f3c718c834c3fd821adc3ca47f95f3f7adf6be6aa"
+    },
+    "F45.unroll": {
+      "finding": 45,
+      "exit": "compile:2",
+      "markers": {
+        "'SLANG_UNROLL'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "64749ca02bb2d2670a94234110eb6ea6ceafa05da69287cded64dda9ca18eeb9"
+    },
+    "F46.wgsl-mat-div": {
+      "finding": 46,
+      "exit": 0,
+      "markers": {
+        "* (1.0f / inF_0[i32(0)])": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "448eefd5d541be8c24c0ee2e8129141fd8e2ed1bc15a1d45c4f64ab7e2ee2ef1"
+    },
+    "F47.wgsl-half-nan": {
+      "finding": 47,
+      "exit": 0,
+      "markers": {
+        "outH_0[i32(0)] = nanh;": true,
+        "outH_0[i32(1)] = infh;": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "834177f05e655763429f3b9c0f929da6f2315e900f927a4f6e03d67e21a8175a"
+    },
+    "F48.half-nan-signaling": {
+      "finding": 48,
+      "exit": 0,
+      "markers": {
+        "OpConstant %half 0x1.004p+16": true,
+        "OpFConvert %half": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "5dc14b2734a0ff98087b6d26aad61c69151c51a53cd13de064d08bc89fd48176"
+    },
+    "F51.select-narrows": {
+      "finding": 51,
+      "exit": 2,
+      "markers": {
+        "got 'matrix<int16_t,2,2>'": true,
+        "got 'matrix<half,2,2>'": true,
+        "no overload for '?:' applicable to arguments of type (bool, matrix<float,2,2>, half)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "0c7a92ad2e3622083d8c8d0a261aa8526fb85938d9cfe8f4fa868b1fe6943fbc"
+    },
+    "F52.export-extern-swapped": {
+      "finding": 52,
+      "exit": 2,
+      "markers": {
+        "ambiguous call to 'f' with arguments of type (int)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "105ca8328e4645bd7e7349d42007e99a4c97045c81fe097a0639f8a736ab1cba"
+    },
+    "F52.extern-export": {
+      "finding": 52,
+      "exit": 2,
+      "markers": {
+        "got 'R1_'": true
+      },
+      "absent": {
+        "ambiguous call": true
+      },
+      "fixed": {},
+      "sha256": "d1f54da5001efb0f1af10412acafdee97187c4f06d43f520bc40278c87b15609"
+    },
+    "F52.overloadrank-order": {
+      "finding": 52,
+      "exit": 2,
+      "markers": {
+        "ambiguous call to 'f' with arguments of type (int)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7996c0e601188ad536fc142e49c0550402a99df3edc39c492c22ff4f6b31622e"
+    },
+    "F52.plain-control": {
+      "finding": 52,
+      "exit": 2,
+      "markers": {
+        "ambiguous call to 'f' with arguments of type (int)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "179e01f3cd7c04491946160c6ade52ea8f9f107c3ebdd274c0c99680102698ae"
+    },
+    "F53.after-loop-cpp": {
+      "finding": 53,
+      "exit": 0,
+      "markers": {
+        "printf(\"a1 %d\\n\");": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "4d629ac6eccc3c58a6562094a0cc1dfa7d40998520b301aa3c051ece51e299ec"
+    },
+    "F53.after-loop-exe": {
+      "finding": 53,
+      "exit": 0,
+      "markers": {
+        "=== run ===\na1 ": true
+      },
+      "absent": {
+        "a1 6\n": true
+      },
+      "fixed": {
+        "a1 6\n": false
+      },
+      "sha256": null
+    },
+    "F53.no-loop-control": {
+      "finding": 53,
+      "exit": 0,
+      "markers": {
+        "=== run ===\na1 6": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "85c654688735131deec6dd378b4550b86689a438494600e537636edb1f1026a1"
+    },
+    "F53.shader-glsl": {
+      "finding": 53,
+      "exit": 0,
+      "markers": {
+        "debugPrintfEXT(\"sum %d\\n\", _S1);": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "96fa34079c9a38353b3e4268d1822c005dd9b7abbf6a4144c324db768928d855"
+    },
+    "F53.shader-hlsl": {
+      "finding": 53,
+      "exit": 0,
+      "markers": {
+        "printf(\"sum %d\\n\");": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7c132b2d8804c16458a2e810e7bd4bd92b927c240b14f0043eebacfb04610423"
+    },
+    "F54.comma-2026": {
+      "finding": 54,
+      "exit": 0,
+      "markers": {
+        "stmt 5 6\nreturn 2\nwhile 4 3\nif taken k=3\nfor 3 7": true
+      },
+      "absent": {
+        "warning[": true
+      },
+      "fixed": {},
+      "sha256": "cf4a9ce9680b6fe4a2622ea3683dcc23f4f3abcf1d91e5a11cf170949f770abe"
+    },
+    "F54.comma-operator-2026": {
+      "finding": 54,
+      "exit": 0,
+      "markers": {
+        "stmt 5 6\nreturn 2\nwhile 4 3\nif taken k=3\nfor 3 7": true
+      },
+      "absent": {
+        "warning[": true
+      },
+      "fixed": {},
+      "sha256": "cf4a9ce9680b6fe4a2622ea3683dcc23f4f3abcf1d91e5a11cf170949f770abe"
+    },
+    "F54.tuple-control": {
+      "finding": 54,
+      "exit": 5,
+      "markers": {
+        "got 'Tuple<int, int>'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c99a5c855b608e82281b4f0ba0bc0c50bf8e3a93e3eaf6a63dfffe71ec6344b4"
+    },
+    "F55.int-bitnot": {
+      "finding": 55,
+      "exit": "compile:2",
+      "markers": {
+        "no member named 'rows'": true
+      },
+      "absent": {},
+      "fixed": {
+        "-2 -3 -4 -5": false
+      },
+      "sha256": "1de7f1ea3052bfa736dc106754d4e72af29c10bc3fefbc309c250790f46c8fb4"
+    },
+    "F55.int-neg-control": {
+      "finding": 55,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n-1 -2 -3 -4": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "3186f1c99759a00eaa23474a1b8fdbb59111d3b4c54de4739069ccb31631ca09"
+    },
+    "F55.unary-minus-sharedlib": {
+      "finding": 55,
+      "exit": 2,
+      "markers": {
+        "no member named 'rows'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "3ba7f5df0ca3124919c60887d535005d82b7c4ce1ff40e2397b171619a5f99af"
+    },
+    "F56.c-style-cast": {
+      "finding": 56,
+      "exit": 0,
+      "markers": {
+        "0\n0\n0\n0.000000\n0\n65\n-1": true
+      },
+      "absent": {},
+      "fixed": {
+        "65\n-1\n4294967295\n65.000000\n66": false
+      },
+      "sha256": "b952935e8bc447eec1544030e046e1a85dfb7123b0a47876b8126e15d2bda331"
+    },
+    "F57.double-paste": {
+      "finding": 57,
+      "exit": 3,
+      "markers": {
+        "E99997": true,
+        "token paste op in macro expansion": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c1846c80e8627903902df884470415cebfb8c0894d10e8585786bb636f79aa30"
+    },
+    "F58.macro-name-in-if": {
+      "finding": 58,
+      "exit": 2,
+      "markers": {
+        "E15205": true,
+        "unexpected tokens following 'if' directive": true,
+        "after": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c77425a5610ae0295614116e7f495f546053433d9c20dfa47f04cf5f086288c1"
+    },
+    "F59.xor-precedence": {
+      "finding": 59,
+      "exit": 0,
+      "markers": {
+        "ELSEBRANCH": true
+      },
+      "absent": {},
+      "fixed": {
+        "IFBRANCH": false
+      },
+      "sha256": "24ea1bacc8585f1d88c57cb6e81c54ecba25dc567666875a1351c4279b742035"
+    },
+    "F60.errors-c-accepts": {
+      "finding": 60,
+      "exit": 2,
+      "markers": {
+        "E15201": true,
+        "E15202": true,
+        "A T B F C F": true
+      },
+      "absent": {},
+      "fixed": {
+        "A T B T C F": false
+      },
+      "sha256": "3b6808f6fa70168106bb62d1d76b3260ea2d70a35ada50930d9f1d4bc6bf8f67"
+    },
+    "F60.other-differences": {
+      "finding": 60,
+      "exit": 0,
+      "markers": {
+        "A F B F C T D F E F F F G T H F": true
+      },
+      "absent": {},
+      "fixed": {
+        "A T B T C F D T E T F T G F H T": false
+      },
+      "sha256": "5ccc59f86a8b8fea22fa5cca63bbf8fd40ee3cc1dc4c4972552baea19421c60f"
+    },
+    "F61.unterminated-comment": {
+      "finding": 61,
+      "exit": 0,
+      "markers": {
+        "OpEntryPoint GLCompute %main": true
+      },
+      "absent": {
+        "error": true
+      },
+      "fixed": {},
+      "sha256": "f60cac6f7aedcfe37fcb5417a9809e338e58fc1ecb2da83aefa26d02dc289d75"
+    },
+    "F62.half-literal": {
+      "finding": 62,
+      "exit": 0,
+      "markers": {
+        "15360": true
+      },
+      "absent": {},
+      "fixed": {
+        "15361": false
+      },
+      "sha256": "b0b3972615eb7528417f4f5c1b0b8d4164c7558636f872d17f59c6d14e585366"
+    },
+    "F63.literal-spellings": {
+      "finding": 63,
+      "exit": 0,
+      "markers": {
+        "0 0 0": true,
+        "1.500000 1.000000 0.500000 0.000000": true,
+        "inf": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e681e7bcfbff9c6a15dacaee955f8b2dce79a277d35d606131fec16cf363efe3"
+    },
+    "F64.leading-zero-exponent": {
+      "finding": 64,
+      "exit": 5,
+      "markers": {
+        "invalid suffix on integer literal": true,
+        "warning 10002": true
+      },
+      "absent": {},
+      "fixed": {
+        "12300000.000000": false
+      },
+      "sha256": "b34e933b4abf03d4cf5991b6b26fdfdff6a64e0dfa89edf40892aee5c140cac5"
+    },
+    "F64.leading-zero-float": {
+      "finding": 64,
+      "exit": 5,
+      "markers": {
+        "error 10003": true,
+        "invalid digit for base-8 literal: '9'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "332d670767d2f87555eaa64c5693600359f05d654ed3c25c1153b3eadaa125ca"
+    },
+    "F65.octal-escape": {
+      "finding": 65,
+      "exit": 0,
+      "markers": {
+        "511 256 65": true
+      },
+      "absent": {
+        "error": true
+      },
+      "fixed": {},
+      "sha256": "45d837f2025d687ceaef3e4d9fc55b534e8438da00aaddeb73ce9e14aeae4111"
+    },
+    "F66.integer-literal": {
+      "finding": 66,
+      "exit": 0,
+      "markers": {
+        "8\nint\nint64_t\n1000 1 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "2ab0fa311c90119bc81e349c2972e91b2b09d51449c2ab61d33783ea481b7509"
+    },
+    "F68.control": {
+      "finding": 68,
+      "exit": 0,
+      "markers": {
+        "=== file out.hlsl ===": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "75c09a7a002dec3c43b1022ac35442644649e0aa069fd7b2a397bf87e77b0b7b"
+    },
+    "F68.depth2-local-call": {
+      "finding": 68,
+      "exit": "compile:3",
+      "markers": {},
+      "absent": {
+        "=== run ===\n": true
+      },
+      "fixed": {
+        "=== run ===\n": false
+      },
+      "sha256": "6cb423b7855037565a7b01c2cd448c70734e869b279f801ea283b7d2732dc3ad"
+    },
+    "F68.two-levels-dynamic": {
+      "finding": 68,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {
+        "=== file out.hlsl ===": true
+      },
+      "fixed": {
+        "=== file out.hlsl ===": false
+      },
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F68.two-levels-up": {
+      "finding": 68,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {
+        "=== file out.hlsl ===": true
+      },
+      "fixed": {
+        "=== file out.hlsl ===": false
+      },
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F69.conformance-witness": {
+      "finding": 69,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2\n3\n3\n3": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n2\n2\n2\n2": false
+      },
+      "sha256": "b427e1fa8b78873853e939c6a9f6e7825b1d4dc146f1aff106e6bca8e396f8a1"
+    },
+    "F69.shadows-own-member": {
+      "finding": 69,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2\n3": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n2\n2": false
+      },
+      "sha256": "9d24ee08d0b4a77a57acf81f9729335135600150becf8fe8e1c29e78916320a6"
+    },
+    "F70.direct-call-ambiguous": {
+      "finding": 70,
+      "exit": "compile:2",
+      "markers": {
+        "E39999": true,
+        "ambiguous call to 'm'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "66f9bfd1906d9b1a828bd71e729a16ffa07bc4254a21a45abf9ab72cefe1e0cf"
+    },
+    "F70.duplicate-conformance": {
+      "finding": 70,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n1": true
+      },
+      "absent": {
+        "error[E": true
+      },
+      "fixed": {},
+      "sha256": "fa4d66c0ccd5d5e2e35afee9956541261899174218fc0f782b3cb7887d7437d1"
+    },
+    "F70.duplicate-conformance-swapped": {
+      "finding": 70,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2\n2": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1bea57f8850da158d5df044d3b2c32f4565b0379c5b1c74a310ef5c59fd6a1bd"
+    },
+    "F70.two-generic-ext": {
+      "finding": 70,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1": true
+      },
+      "absent": {
+        "error[E": true
+      },
+      "fixed": {},
+      "sha256": "671522c670110ca369f71ad97d09b743e9848d68b5038ca12cd64ccd8ef394ba"
+    },
+    "F70.two-generic-ext-swapped": {
+      "finding": 70,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9f131d24f884228ff14f5e638839263a9265b20388d1d57dfeea17c4eb9f4038"
+    },
+    "F71.three-shapes": {
+      "finding": 71,
+      "exit": 0,
+      "markers": {
+        "const_b const_a const_main -> slangc exit 0 -> 4": true,
+        "fn_b fn_a fn_main -> slangc exit 0 -> 20": true,
+        "ext_main ext_m1 -> slangc exit 0 -> 2 2": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ea6ae38fbdf180a296f43cd7d818ceea6d0738ce61d64e03a31146ba37f4d933"
+    },
+    "F72.control-shift-requirement": {
+      "finding": 72,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n6 4": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8b4b914dc8611ebbb4bdb381aa61d7300d47270028a0a8b185cdcdbd5cb9105e"
+    },
+    "F72.shift-generic": {
+      "finding": 72,
+      "exit": 2,
+      "markers": {
+        "no overload for '<<' applicable to arguments of type (T, int)": true,
+        "no overload for '>>' applicable to arguments of type (T, int)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "780ba4861e71e2233df9e01edc621413b2af014cc4cf4a57f5d9df87ee28bceb"
+    },
+    "F73.control-member-in-struct": {
+      "finding": 73,
+      "exit": "compile:2",
+      "markers": {
+        "E30853": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7e41ea60cef6b1f9b0bc454135b9782e392a0f816fa6f7311561c145edf7ea52"
+    },
+    "F73.extension-replaces-default": {
+      "finding": 73,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2 2": true
+      },
+      "absent": {
+        "E30853": true
+      },
+      "fixed": {},
+      "sha256": "d213b3e8369b5e2394a2fbd4baa6531ae29526820d86dd1599796d6d3502dfb8"
+    },
+    "F73.generic-extension-replaces-default": {
+      "finding": 73,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n9 9 7 7": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7e96a2bbe2ce2ad9cfe9dee9b4a6bf6562713e5ffd3165fec54625b3d45e2075"
+    },
+    "F74.control-static-const-float": {
+      "finding": 74,
+      "exit": "compile:2",
+      "markers": {
+        "E30306": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "da6843bec35cbb5be1330bd17f63f1eb2f26e0a177ea4bacb2079c216a42c5d8"
+    },
+    "F74.half-highest": {
+      "finding": 74,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n11 4096": true,
+        "E30081": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ad65382734377f50372adade5a77676c3f998a7589ef043d16be7c81596ed771"
+    },
+    "F74.pack-not-last": {
+      "finding": 74,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "error": true
+      },
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F74.pack-not-last-call": {
+      "finding": 74,
+      "exit": "compile:2",
+      "markers": {
+        "E30438": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e721509b4b2454ac9e38e7f67477cff4a71ee0ed084403f5e67c233423fca979"
+    },
+    "F74.static-const-types": {
+      "finding": 74,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n8": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ab8a4e9d7b19b8b9a1e9b36213cd7377c8573d27a95a137a67a0471d036995ea"
+    },
+    "F75.guide-assign-interface": {
+      "finding": 75,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n3\n34": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1e4295babea31af79c1b8c47e8db42cc79db70ddefa23b393f5479630b6cf1e8"
+    },
+    "F75.guide-getcount": {
+      "finding": 75,
+      "exit": 2,
+      "markers": {
+        "E38106": true,
+        "E30019": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "67af681ae4cb568a875f8132ff3d5acdb893b82d0d52c132380dbf42a1f9e3d7"
+    },
+    "F75.guide-iterator-not-equal": {
+      "finding": 75,
+      "exit": 2,
+      "markers": {
+        "no overload for '!=' applicable to arguments of type (T.Iterator, T.Iterator)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "5fcaa7145f3a9a06f866a98f7b02cfff504dca589b99bce0df77e1d9b77423c5"
+    },
+    "F75.guide-link-time-conformance": {
+      "finding": 75,
+      "exit": 0,
+      "markers": {
+        "\n7\n": true
+      },
+      "absent": {
+        "error[E": true
+      },
+      "fixed": {},
+      "sha256": "645016c9c4958c1e6f90ad48835f3c765bddf016c00935369d45d599f0efeb4a"
+    },
+    "F75.guide-value-param-float": {
+      "finding": 75,
+      "exit": 2,
+      "markers": {
+        "E30624": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ea91befc2d8497ee08cce1eb9e21fa3483fdd29e787bc8b6c548ca644f10f985"
+    },
+    "F75.guide-value-param-types": {
+      "finding": 75,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n3 4 1 2": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "45ba7300ef68c4bff4f649d30118cdab7fab52bd0f3ff54e8c11165e65416653"
+    },
+    "F75.guide-variadic-void-sum": {
+      "finding": 75,
+      "exit": 2,
+      "markers": {
+        "E30019": true,
+        "explicit conversion from 'int' to 'void'": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6e345fb051118200ccdae87607919b8b2b4922534ba140f96089694bf0336875"
+    },
+    "F76.control-through-generic": {
+      "finding": 76,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n3\n5": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6cf1d1e398b92e9a6d90700fb7b336336c1ae5f159407acef30faa3fff770d2b"
+    },
+    "F76.through-interface-value": {
+      "finding": 76,
+      "exit": "compile:3",
+      "markers": {},
+      "absent": {
+        "=== run ===\n3\n5": true
+      },
+      "fixed": {
+        "=== run ===\n3\n5": false
+      },
+      "sha256": "a29b2b336107890d3f4a2f564e8a466a41ff87987e2bd7a0767aba5b82a2964d"
+    },
+    "F77.override-rejected": {
+      "finding": 77,
+      "exit": "compile:2",
+      "markers": {
+        "E30312": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "b02877f84dcb0baa21eaab28e70262ca79b49e708cc19390921153f128976889"
+    },
+    "F77.redeclared-default": {
+      "finding": 77,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2\n1\n2\n1": true
+      },
+      "absent": {
+        "warning[": true
+      },
+      "fixed": {
+        "=== run ===\n2\n2\n2\n2": false
+      },
+      "sha256": "7c0cf7b00c75a673361041662dc041b6040367319e7f501d2ed93d7056035a45"
+    },
+    "F78.full-listing": {
+      "finding": 78,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n4321\n15": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "482e084e29bef82ab1919a05cad6d2f936fd9d6db3b95d381f1f36420a86fe38"
+    },
+    "F78.partial-listing": {
+      "finding": 78,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n4321\n5": true
+      },
+      "absent": {
+        "error[E": true
+      },
+      "fixed": {},
+      "sha256": "f424be28daf02956ff174962ad89c65710a0dd98df1fbaa8eb6708234e8bea95"
+    },
+    "F79.control-if-else": {
+      "finding": 79,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n15": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e904be08b857e4a79c94a7e7e142c8b5c61d4f468b512b9e4a5590332e8aeda4"
+    },
+    "F79.generic-pick": {
+      "finding": 79,
+      "exit": "compile:2",
+      "markers": {
+        "E30442": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "035bac29da387bdf1aba0ed7e4e7fecdb42f45161b96249fbd13cdd914c22c35"
+    },
+    "F79.ternary": {
+      "finding": 79,
+      "exit": "compile:2",
+      "markers": {
+        "no overload for '?:'": true,
+        "main....x.This": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6c708a19b4de95c74840d80ceb0ab9ba37b689155d42f22de0849e08e8c45aa2"
+    },
+    "F80.boundary": {
+      "finding": 80,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n42\n22\n7": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n84\n22\n7": false
+      },
+      "sha256": "d8a97f0f4e7083a67bd7b5b5aac87225ec6b3d24f71f028dae287ed4aac9498c"
+    },
+    "F80.ignored": {
+      "finding": 80,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n42\n84": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n84\n84": false
+      },
+      "sha256": "07c59f662f26246e657a9e0bf70a89411c5b58f39be3d7aac038792b1ec0cdc2"
+    },
+    "F81.half-array-uniform": {
+      "finding": 81,
+      "exit": 0,
+      "markers": {
+        "array<vec8<f16>, i32(3)>": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1266f979409744547711a988e5bfd9927638167497758e3ca95b54b9e3eb0dd8"
+    },
+    "F82.bool-in-buffer": {
+      "finding": 82,
+      "exit": 0,
+      "markers": {
+        "@align(4) b_0 : bool": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c83563065493a6839b8d5bbef579f20a1bdc1ae147cfbc756a7a3a8ec7a98037"
+    },
+    "F83.storage-matrix": {
+      "finding": 83,
+      "exit": 0,
+      "markers": {
+        "m_0 : mat2x3<f32>": true,
+        "\"offset\": 24, \"size\": 4": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1237b4b6cb8dbefe13599403a000fcddc6f80c4786ce273ec57aeda6f727c72d"
+    },
+    "F83.uniform": {
+      "finding": 83,
+      "exit": 0,
+      "markers": {
+        "@align(4) b_0 : vec3<f32>": true,
+        "\"offset\": 16, \"size\": 12": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "0cdad4eb9184616fe5662902134b68d106bc9b493c43dab3604e3b2f1f42d933"
+    },
+    "F84.struct-copy": {
+      "finding": 84,
+      "exit": 2,
+      "markers": {
+        "E99999": true,
+        "unexpected IR opcode during code emit": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "99941b77b70f972be35ce04da7c1e1b25638bed0574f59ef9a9c3f446de86c64"
+    },
+    "F85.matrix-naming": {
+      "finding": 85,
+      "exit": 0,
+      "markers": {
+        "mat2x3<f32>(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d8794a4772d432c95a30f1606943280e3a60b9508003341d8accb66f98336209"
+    },
+    "F86.control-glsl": {
+      "finding": 86,
+      "exit": 0,
+      "markers": {
+        "vec2 a_0 = (((vec3(1.0, 0.0, 1.0)) * (m_0)));": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "fe14437c4115e40229ec3b193c5520d9357566d3cec3c080fc4b429991752688"
+    },
+    "F86.control-metal": {
+      "finding": 86,
+      "exit": 0,
+      "markers": {
+        "float2 a_0 = (((float3(1.0f, 0.0f, 1.0f)) * (m_0)));": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d10118774c714c1ac5520e3716295583cd7f04d33ae1c4252ef21a3fd8e7e1b8"
+    },
+    "F86.control-wgsl": {
+      "finding": 86,
+      "exit": 0,
+      "markers": {
+        "var a_0 : vec2<f32> = (((vec3<f32>(1.0f, 0.0f, 1.0f)) * (m_0)));": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "96ab2000f3730dce839e4f3ea7b04a6a41e04d780807d8d76c3574df32cf4ddd"
+    },
+    "F86.int-mul-glsl": {
+      "finding": 86,
+      "exit": 0,
+      "markers": {
+        "ivec2 a_0 = (((ivec3(1, 0, 1)) * (_S2)));": true,
+        "ivec3  _S2[2]": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6870b5507d36d14bb0b15fe2204829671e3b440e33cf05b8ce3a57a85e46c8fd"
+    },
+    "F86.int-mul-metal": {
+      "finding": 86,
+      "exit": 0,
+      "markers": {
+        "int2 a_0 = (((int3(int(1), int(0), int(1))) * (_S3)));": true,
+        "array<int3, int(2)> _S3": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e828548484df0c067041f0684c39fa60458271d07e1ff1cdbde8523055f5b9ca"
+    },
+    "F86.int-mul-wgsl": {
+      "finding": 86,
+      "exit": 0,
+      "markers": {
+        "var a_0 : vec2<i32> = (((vec3<i32>(i32(1), i32(0), i32(1))) * (_S2)));": true,
+        "var _S2 : array<vec3<i32>, i32(2)>": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8b06a1f8e9901f4229276cfe81250b038d191451c9328f83a86dfdcd87fc947f"
+    },
+    "F87.spirv": {
+      "finding": 87,
+      "exit": 2,
+      "markers": {
+        "OpTranspose %_arr_v2bool_int_3": true,
+        "Validation of generated SPIR-V failed": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "876c17aba8852fcbae426ce75ce81eb9d86c5fedcd622c54f9c718d9497e251c"
+    },
+    "F87.spirv-asm": {
+      "finding": 87,
+      "exit": 0,
+      "markers": {
+        "OpTranspose %_arr_v2bool_int_3": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "25a01d25350109d70cd30754525db4ee4a6d05ffc164a996f13b4aaefa202257"
+    },
+    "F91.control-metal": {
+      "finding": 91,
+      "exit": 0,
+      "markers": {
+        "float4((float(_S1) + 1.0f))": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6cbe9cae96fbb66521ff8dbadf094052971385003977e74215457f9c241315c4"
+    },
+    "F91.metal": {
+      "finding": 91,
+      "exit": 0,
+      "markers": {
+        "(((float4(float(_S1)) ) * (m_0)))": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "924c38a7c45a6849ceabfa3977d82ff1e23976be8a6e70b06213fc90650dcf31"
+    },
+    "F92.control-metal": {
+      "finding": 92,
+      "exit": 0,
+      "markers": {
+        "_slang_matrixCompMult(": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "5eba74034aec52c25931aa590f4b4ee3f4b429f4d20863ce404c2cd00db1cc21"
+    },
+    "F92.metal": {
+      "finding": 92,
+      "exit": 2,
+      "markers": {
+        "E56102": true,
+        "division by matrix is not supported for Metal and WGSL": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8f3a2ec541fbe0d8aa72ffa20f987aed57a31fcfaf32ab6e335cbc0d2d25a450"
+    },
+    "F92.wgsl": {
+      "finding": 92,
+      "exit": 2,
+      "markers": {
+        "E56102": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8f3a2ec541fbe0d8aa72ffa20f987aed57a31fcfaf32ab6e335cbc0d2d25a450"
+    },
+    "F93.default-vector": {
+      "finding": 93,
+      "exit": "compile:2",
+      "markers": {
+        "could not specialize generic for arguments of type (int, int, int, int)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e620f545ef54eadff357a84dabc7ebfc7805a6350f8a24ff05786c6592710b78"
+    },
+    "F93.mixed-swizzle": {
+      "finding": 93,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n2\n1\n4\n7\n8": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ac1cbea7a54d6fa3371eaa319ddb35b85a79801010a4c96f57aca13121d38ff7"
+    },
+    "F93.one-row-matrix": {
+      "finding": 93,
+      "exit": "compile:2",
+      "markers": {
+        "matrices with 1 column or row are not supported": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9e59dea960486bf81f8d8be6c4da5b921d4409a1f2ad2bb66161fadb6a5858e3"
+    },
+    "F94.control-call-in-main": {
+      "finding": 94,
+      "exit": 0,
+      "markers": {
+        "50": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7ea9844ae84eccbf55e8330640865e36c43521e45a1baec24233327aab7e6595"
+    },
+    "F94.control-element-zero": {
+      "finding": 94,
+      "exit": 0,
+      "markers": {
+        "50": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7ea9844ae84eccbf55e8330640865e36c43521e45a1baec24233327aab7e6595"
+    },
+    "F94.control-inout-scalar": {
+      "finding": 94,
+      "exit": 0,
+      "markers": {
+        "50": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7ea9844ae84eccbf55e8330640865e36c43521e45a1baec24233327aab7e6595"
+    },
+    "F94.exe-aggregate": {
+      "finding": 94,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n50": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9d1d17bb3a780cb15d09de509d37b8ddf82bf2bcfe00e4fcf5cfd3c77b553be2"
+    },
+    "F94.slangi-aggregate": {
+      "finding": 94,
+      "exit": 5,
+      "markers": {
+        "VM pointer access does not belong to a known section or parameter.": true
+      },
+      "absent": {},
+      "fixed": {
+        "50": false
+      },
+      "sha256": "8a37e41b2a99f9113a4c8efe77608c30fa3a67c0695ba764b262c5bcd0a462eb"
+    },
+    "F94.slangi-struct": {
+      "finding": 94,
+      "exit": 5,
+      "markers": {
+        "VM pointer access does not belong to a known section or parameter.": true
+      },
+      "absent": {},
+      "fixed": {
+        "50": false
+      },
+      "sha256": "8a37e41b2a99f9113a4c8efe77608c30fa3a67c0695ba764b262c5bcd0a462eb"
+    },
+    "F95.exe": {
+      "finding": 95,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n18\n9": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "2bbb1f185f9cd77a1847bc6153ee8526ca169f7b7d396368e3f922c313b731c3"
+    },
+    "F95.hlsl": {
+      "finding": 95,
+      "exit": 0,
+      "markers": {
+        "void f_0(inout uint p_0)": true,
+        "f_0(g_0);": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "263ab05441401699ee8c27f1d428060f0798b71a420f3e071b2912d866f379cc"
+    },
+    "F96.cpp": {
+      "finding": 96,
+      "exit": 3,
+      "markers": {
+        "E99997": true,
+        "circularity during codegen": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "f9495ac05a02cea6ba0181d6192919b51c1d3e7522ed8d0379adeb746ec23a58"
+    },
+    "F96.slangi": {
+      "finding": 96,
+      "exit": "timeout",
+      "markers": {},
+      "absent": {},
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F96.spirv": {
+      "finding": 96,
+      "exit": 2,
+      "markers": {
+        "E55201": true,
+        "recursion not allowed": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7f8afef029ae229b59796c15a80b4bee532dd8ecc482c436934e2204422848f3"
+    },
+    "F97.control-non-const": {
+      "finding": 97,
+      "exit": 0,
+      "markers": {
+        "4\n3\n3\n7\n3\n4\n3": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "3ae580b6da992bea5a30caa32c802bcb685d44ef17249699690e1bb4f77444f4"
+    },
+    "F97.exe": {
+      "finding": 97,
+      "exit": 0,
+      "markers": {
+        "E41020": true,
+        "E41021": true
+      },
+      "absent": {
+        "4\n3\n3\n7\n3\n4\n3": true
+      },
+      "fixed": {
+        "4\n3\n3\n7\n3\n4\n3": false
+      },
+      "sha256": "8b773abe2a228a521f0a238e7a5f87485b79fd1cc024d53d1423ec1fcf514ea1"
+    },
+    "F97.slangi": {
+      "finding": 97,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "4\n3\n3\n7\n3\n4\n3": true
+      },
+      "fixed": {
+        "4\n3\n3\n7\n3\n4\n3": false
+      },
+      "sha256": null
+    },
+    "F98.control-32": {
+      "finding": 98,
+      "exit": 0,
+      "markers": {
+        "switch(uint(outBuf_0._data[uint(0)]))": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "b23eb1ce63eef62329335abbfee92fd1af723e58f69c37b7ca3461d5aff1b108"
+    },
+    "F98.switch-64": {
+      "finding": 98,
+      "exit": 0,
+      "markers": {
+        "switch(uint64_t(": true,
+        "case 0UL:": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "515e5489eab16a39e4b832d245d8441df8ab8ae29dc765c9d362156717592f88"
+    },
+    "F98.switch-narrow-wide": {
+      "finding": 98,
+      "exit": 0,
+      "markers": {
+        "switch(uint8_t(": true,
+        "switch(int16_t(": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "71a0d64e065374c157d1c3e8754fea9dc6b10d878be4f98b11b4fbef05f2ac86"
+    },
+    "F99.slangi": {
+      "finding": 99,
+      "exit": 0,
+      "markers": {
+        "1\n1\n1\n1\n2\n0\n1\n1\n1\n2\n1\n2\n3\n4\n1\n2\n3\n0\n1\n0\n1\n2\n0\n0": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "039cdb1417a52a1b293a752b4c91fa2d309ecdc6fef4c2c705b69422f4cfd2f5"
+    },
+    "F100.slangi": {
+      "finding": 100,
+      "exit": 0,
+      "markers": {
+        "1\n2\n4\n8\n0\n1\n3\n6": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "b8ab158c136a5c8e4dc4c30331874792d9614b08700fcc12ed3b56438ec5d0bd"
+    },
+    "F101.let-assign-later": {
+      "finding": 101,
+      "exit": 5,
+      "markers": {
+        "E30011": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "03b887c3e72afbd9f22038ffb747c7d248d19ae260adc5d060d641614b9b3eb5"
+    },
+    "F101.let-no-init-cpp": {
+      "finding": 101,
+      "exit": 0,
+      "markers": {
+        "E41016": true
+      },
+      "absent": {
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "ac7a1b7484e585c35aff41e2ea32412f3054b37f85cbb91bcd686bf1f5d75531"
+    },
+    "F101.let-no-init-cpp-2026": {
+      "finding": 101,
+      "exit": 0,
+      "markers": {
+        "E41016": true
+      },
+      "absent": {
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "ac7a1b7484e585c35aff41e2ea32412f3054b37f85cbb91bcd686bf1f5d75531"
+    },
+    "F102.control-spirv": {
+      "finding": 102,
+      "exit": 0,
+      "markers": {
+        "=== file out.spv (binary) ===": true
+      },
+      "absent": {
+        "Validation of generated SPIR-V failed": true
+      },
+      "fixed": {},
+      "sha256": "225ecccb7451c87729ddfad7ea84a7b2aac43a7877f43f15dde016a31e11c1e4"
+    },
+    "F102.spirv": {
+      "finding": 102,
+      "exit": 2,
+      "markers": {
+        "has invalid branch to block": true,
+        "Validation of generated SPIR-V failed": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "60c007bc0d7146dff6d67c618a96e1a4ee16d4a93a3373ef93619847f978aa74"
+    },
+    "F103.control-spirv": {
+      "finding": 103,
+      "exit": 0,
+      "markers": {
+        "=== file out.spv (binary) ===": true
+      },
+      "absent": {
+        "Validation of generated SPIR-V failed": true
+      },
+      "fixed": {},
+      "sha256": "225ecccb7451c87729ddfad7ea84a7b2aac43a7877f43f15dde016a31e11c1e4"
+    },
+    "F103.spirv": {
+      "finding": 103,
+      "exit": 2,
+      "markers": {
+        "branches to the selection construct, but not to the selection header": true,
+        "Validation of generated SPIR-V failed": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8afca4331789681ee5cb4154d1b2249389e862db3a38bc8949bac14d32349bcb"
+    },
+    "F104.control-hlsl": {
+      "finding": 104,
+      "exit": 0,
+      "markers": {
+        "v_0 = 3U;": true,
+        "outBuf_0[int(0)] = v_0;": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c8462a4ea5c55ef4ddf0845669fff424a54f626dd932b7f19eecc7c4cfdff21c"
+    },
+    "F104.control-spirv": {
+      "finding": 104,
+      "exit": 0,
+      "markers": {
+        "=== file out.spv (binary) ===": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "225ecccb7451c87729ddfad7ea84a7b2aac43a7877f43f15dde016a31e11c1e4"
+    },
+    "F104.hlsl": {
+      "finding": 104,
+      "exit": 0,
+      "markers": {
+        "outBuf_0[int(0)] = _S1;": true
+      },
+      "absent": {
+        "uint _S1": true
+      },
+      "fixed": {},
+      "sha256": "92c13f422fa791fb113212e79e322a63e9fe5fa658d51a38df68b1dd731aa6e6"
+    },
+    "F104.spirv": {
+      "finding": 104,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {},
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F105.control-hlsl": {
+      "finding": 105,
+      "exit": 0,
+      "markers": {
+        "switch(inBuf_0[2L])": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d7ca192b026637f3e98de4beedac184eb82b7453ef465a2d93a4019c1fe293fb"
+    },
+    "F105.hlsl": {
+      "finding": 105,
+      "exit": 3,
+      "markers": {
+        "E99997": true,
+        "The key already exists in Dictionary": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9725f52fddf2b6759ee9caa694ad4c9f2a48047b9ee82e745051934eb0b2bdf7"
+    },
+    "F107.control-hlsl": {
+      "finding": 107,
+      "exit": 0,
+      "markers": {
+        "((inBuf_0[int(0)] * 3U + 1U) * 3U + 1U) * 3U + 1U": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "62d7394a5a729e0d88bf3acfd434f82136c2d28e3b951fcbebed0b3bea53f087"
+    },
+    "F107.forceunroll": {
+      "finding": 107,
+      "exit": 2,
+      "markers": {
+        "E40020": true,
+        "loop does not terminate within the limited number of iterations": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "a7527453baf7a180a2ca38330906f8b76f3f260d78f809533594fec6b8077519"
+    },
+    "F107.small": {
+      "finding": 107,
+      "exit": 2,
+      "markers": {
+        "E40020": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "18f5a8bde9e67c4a169bebf9795a111a76a778656ea238ce6592a9a30510b710"
+    },
+    "F108.local-copy-workaround": {
+      "finding": 108,
+      "exit": 0,
+      "markers": {
+        "%f0 = OpFunction %uint DontInline": true,
+        "%f2 = OpFunction %uint DontInline": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9189e67dc2b4ec807d8da70a4f6e496c70b23e2384a11dd43fa266dd95d87e46"
+    },
+    "F108.noinline-glsl": {
+      "finding": 108,
+      "exit": 0,
+      "markers": {
+        "uint f_0(uint x_0, uint y_0, inout uint s_0)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "a4accef61cbdfee5094679c77b6762cff85f7f0e3a24df585da68ff1408e8db8"
+    },
+    "F108.noinline-spirv": {
+      "finding": 108,
+      "exit": 0,
+      "markers": {
+        "%run = OpFunction": true
+      },
+      "absent": {
+        "%f = OpFunction": true
+      },
+      "fixed": {
+        "%f = OpFunction": false
+      },
+      "sha256": "1bcc8c03a211f716c7d13b00c8fa6cbe5f20e666dbace5c2b9a1f23ca101efe3"
+    },
+    "F109.slangi": {
+      "finding": 109,
+      "exit": 0,
+      "markers": {
+        "result 42\ncaught": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "43eff665e377f1c95af61b7365940bf2dd75776d1a2a904054cf1829c04b4fca"
+    },
+    "F110.control-captured-local": {
+      "finding": 110,
+      "exit": 5,
+      "markers": {
+        "E30011": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9f912efeb3c60aa16c3f324f3a44f7b4abace8cdd90c3d5671139462a5073a5d"
+    },
+    "F110.control-non-mutating": {
+      "finding": 110,
+      "exit": 5,
+      "markers": {
+        "E30011": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "aa8e3807cde5f585f3e020d506dd79a2547ac4c406b3dc6984c12ea15bdc8c8d"
+    },
+    "F110.exe": {
+      "finding": 110,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n7\n3": true
+      },
+      "absent": {
+        "E30011": true
+      },
+      "fixed": {},
+      "sha256": "f11fb39125f3a80a44b3c42dd58293e0332d8fecf83c50cf7e0c6d1013555648"
+    },
+    "F110.slangi": {
+      "finding": 110,
+      "exit": 0,
+      "markers": {
+        "7\n3": true
+      },
+      "absent": {
+        "E30011": true
+      },
+      "fixed": {},
+      "sha256": "c6aa27d2ba0d2bbc9e43f4f65230b2f184de1ca2bdc2e90a53ca245c56ed524c"
+    },
+    "F111.collision-exe": {
+      "finding": 111,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n1\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n1\n2\n": false
+      },
+      "sha256": "fa4d66c0ccd5d5e2e35afee9956541261899174218fc0f782b3cb7887d7437d1"
+    },
+    "F111.collision-slangi": {
+      "finding": 111,
+      "exit": 0,
+      "markers": {
+        "1\n1\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "1\n2\n": false
+      },
+      "sha256": "ad0fadf63cc7cd779ce475e345bf4063565b63a3c2efef1eebc89790aaa6acba"
+    },
+    "F111.control-other-name": {
+      "finding": 111,
+      "exit": 0,
+      "markers": {
+        "1\n2\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "a6e2b7a040683432de03a18fd8a1939a2fdf82585b364bfc874bdd4095c4cae1"
+    },
+    "F111.two-files-exe": {
+      "finding": 111,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n1\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n1\n2\n": false
+      },
+      "sha256": "fa4d66c0ccd5d5e2e35afee9956541261899174218fc0f782b3cb7887d7437d1"
+    },
+    "F111.two-files-slangi": {
+      "finding": 111,
+      "exit": 0,
+      "markers": {
+        "1\n1\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "1\n2\n": false
+      },
+      "sha256": "ad0fadf63cc7cd779ce475e345bf4063565b63a3c2efef1eebc89790aaa6acba"
+    },
+    "F112.control-one-file": {
+      "finding": 112,
+      "exit": 5,
+      "markers": {
+        "E30201": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "639a439d273f319a025db8002ef4adcd271b6c82ff674136b43599a1438e4202"
+    },
+    "F112.include-exe": {
+      "finding": 112,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n1\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "fa4d66c0ccd5d5e2e35afee9956541261899174218fc0f782b3cb7887d7437d1"
+    },
+    "F112.include-slangi": {
+      "finding": 112,
+      "exit": 0,
+      "markers": {
+        "1\n1\n": true
+      },
+      "absent": {
+        "E30201": true
+      },
+      "fixed": {
+        "E30201": false
+      },
+      "sha256": "ad0fadf63cc7cd779ce475e345bf4063565b63a3c2efef1eebc89790aaa6acba"
+    },
+    "F113.control-member-in-body": {
+      "finding": 113,
+      "exit": 0,
+      "markers": {
+        "107\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "bcea5d7d8b256f1bda5f90a3ede41899e94b89fccb4e4d2786073b5bfaa0002a"
+    },
+    "F113.instance-slangi": {
+      "finding": 113,
+      "exit": 0,
+      "markers": {
+        "106\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "107\n": false
+      },
+      "sha256": "79f0cdc11a64b21e76816c25cc0d066a873134770fba891b54e01445c2620c4c"
+    },
+    "F113.static-exe": {
+      "finding": 113,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n106\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n107\n": false
+      },
+      "sha256": "7ee8ce615339b77819b732d87cb1ff55e79ad9b2a321e44e00ded388473c7721"
+    },
+    "F113.static-slangi": {
+      "finding": 113,
+      "exit": 0,
+      "markers": {
+        "106\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "107\n": false
+      },
+      "sha256": "79f0cdc11a64b21e76816c25cc0d066a873134770fba891b54e01445c2620c4c"
+    },
+    "F114.initializer-exe": {
+      "finding": 114,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n2 1\n2\n5\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n1 1\n3\n5\n": false
+      },
+      "sha256": "2e019e0847828f8fcb2a333141224b7f6b87612569f29f9cc922b410ae0d11ce"
+    },
+    "F114.method-slangi": {
+      "finding": 114,
+      "exit": 0,
+      "markers": {
+        "2 1\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "1 1\n": false
+      },
+      "sha256": "dfac347cb71ae693ba8a54687f7112aff24ec67f88a3c66f69a7bf968fa2ac16"
+    },
+    "F115.control-primary-file": {
+      "finding": 115,
+      "exit": 0,
+      "markers": {
+        "106\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "79f0cdc11a64b21e76816c25cc0d066a873134770fba891b54e01445c2620c4c"
+    },
+    "F115.included-exe": {
+      "finding": 115,
+      "exit": "compile:2",
+      "markers": {
+        "E30015": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n106\n": false
+      },
+      "sha256": "62014743f9681411f93edf71a5ac6a469e0fe5122e6f29554b96f4e0bccab833"
+    },
+    "F115.included-slangi": {
+      "finding": 115,
+      "exit": 5,
+      "markers": {
+        "E30015": true
+      },
+      "absent": {},
+      "fixed": {
+        "106\n": false
+      },
+      "sha256": "a62f216b4b74bdc5886ad8853a9db5f9a07ddddc4cbc48e60b9499d37b1f785c"
+    },
+    "F116.constraint-module": {
+      "finding": 116,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "E30604": true
+      },
+      "fixed": {
+        "E30604": false
+      },
+      "sha256": "92655293688748907bdf311c160e7f2d2ffb21fa95b699c58fdd2142ac706754"
+    },
+    "F116.constraint-use": {
+      "finding": 116,
+      "exit": 0,
+      "markers": {
+        "9\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "2e6d31a5983a91251bfae5aefa1c0a19d8ba3cf601d0e8a706b4cfa9661a6b8a"
+    },
+    "F116.control-parameter-type": {
+      "finding": 116,
+      "exit": 2,
+      "markers": {
+        "E30604": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7b7c794fba84d5317dd974e512fe07509902cc5bced839351511fc0f445aa2e6"
+    },
+    "F117.guide-rule": {
+      "finding": 117,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "92655293688748907bdf311c160e7f2d2ffb21fa95b699c58fdd2142ac706754"
+    },
+    "F117.spec-rule": {
+      "finding": 117,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "92655293688748907bdf311c160e7f2d2ffb21fa95b699c58fdd2142ac706754"
+    },
+    "F118.control-top-level": {
+      "finding": 118,
+      "exit": 2,
+      "markers": {
+        "E30603": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6b4d3ad7549ef501d920e25abf46c9570d08644a7fc1ef7813873c501c2a8f88"
+    },
+    "F118.nested-2026": {
+      "finding": 118,
+      "exit": 5,
+      "markers": {
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {
+        "3\n": false
+      },
+      "sha256": "da4db54d9ba7504b02790be0a16fb3eb3365ce1b8b2e87c0a981ea5971b36c87"
+    },
+    "F118.nested-default-mode": {
+      "finding": 118,
+      "exit": 5,
+      "markers": {
+        "E30601": true,
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {
+        "3\n": false
+      },
+      "sha256": "67c2d9b665cc30367b5cb3d0e33ca0f5129300216d4382f06a44e9b8a0adc34c"
+    },
+    "F118.nested-private": {
+      "finding": 118,
+      "exit": 2,
+      "markers": {
+        "'v' cannot have a higher visibility than 'N'.": true
+      },
+      "absent": {
+        "E30603": true
+      },
+      "fixed": {},
+      "sha256": "47cc69cc3462c4930052784c80e632a88ee56126b0325433e0bf9038db721e48"
+    },
+    "F118.nested-public": {
+      "finding": 118,
+      "exit": 2,
+      "markers": {
+        "'f' cannot have a higher visibility than 'S'.": true
+      },
+      "absent": {
+        "'Inner' cannot": true
+      },
+      "fixed": {
+        "'Inner' cannot": false
+      },
+      "sha256": "f1d5f6ff654506d6208e8a063f7aba0c3b326c7f69cbec6806011e139c5f8608"
+    },
+    "F119.module-wide": {
+      "finding": 119,
+      "exit": 0,
+      "markers": {
+        "4\n": true
+      },
+      "absent": {
+        "E30015": true
+      },
+      "fixed": {
+        "E30015": false
+      },
+      "sha256": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+    },
+    "F119.reverse": {
+      "finding": 119,
+      "exit": 0,
+      "markers": {
+        "4\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+    },
+    "F120.control-legacy": {
+      "finding": 120,
+      "exit": 0,
+      "markers": {
+        "5\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06"
+    },
+    "F120.language-line": {
+      "finding": 120,
+      "exit": 5,
+      "markers": {
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {
+        "7\n": false
+      },
+      "sha256": "e546e540e8f7ec67b4e2b722e3483e3c6504b8300bf36546f0b97df23c977d2b"
+    },
+    "F120.late-module-decl": {
+      "finding": 120,
+      "exit": 5,
+      "markers": {
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {
+        "4\n": false
+      },
+      "sha256": "a8299b10ea221042dcbd2c1dd457ae59cd588094fcb39211df58a0ee3ea4a786"
+    },
+    "F121.function": {
+      "finding": 121,
+      "exit": 5,
+      "markers": {
+        "E30102": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9ad400570c80fcb5bf4865875eb28f301aafd3c6f2f0bd5956d65206413dced1"
+    },
+    "F121.namespace": {
+      "finding": 121,
+      "exit": 0,
+      "markers": {
+        "1\n1\n": true
+      },
+      "absent": {
+        "E30102": true
+      },
+      "fixed": {},
+      "sha256": "ad0fadf63cc7cd779ce475e345bf4063565b63a3c2efef1eebc89790aaa6acba"
+    },
+    "F122.control-mutating": {
+      "finding": 122,
+      "exit": 2,
+      "markers": {
+        "E30600": true
+      },
+      "absent": {
+        "E30011": true
+      },
+      "fixed": {},
+      "sha256": "f76557e4f8ec455b52d5b85bd235c597bf73862e4cd89427c519b439cd4a5df1"
+    },
+    "F122.control-public-extension": {
+      "finding": 122,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "92655293688748907bdf311c160e7f2d2ffb21fa95b699c58fdd2142ac706754"
+    },
+    "F122.extension-default": {
+      "finding": 122,
+      "exit": 2,
+      "markers": {
+        "E30601": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "a420dbea2e3a9260355f7026d326d4badea027d782e034d6172aee97af5deb8a"
+    },
+    "F122.guide-example": {
+      "finding": 122,
+      "exit": 2,
+      "markers": {
+        "E30011": true,
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e6a2026ab8f2c836ea255b1d486ec549a03ab1c2cc65f80982692bee5818b2c5"
+    },
+    "F122.guide-member": {
+      "finding": 122,
+      "exit": 2,
+      "markers": {
+        "E30011": true,
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "15095b463e205fd4056cf64d23582d98b042782676ed106d784e66c9c3f5789d"
+    },
+    "F122.implementing-extension": {
+      "finding": 122,
+      "exit": 0,
+      "markers": {
+        "E30506": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ce16735ee9eb09c92fe975b67e72861c05e6c84913ae833881000cf200a2cecf"
+    },
+    "F123.control-one-unmatched": {
+      "finding": 123,
+      "exit": 0,
+      "markers": {
+        "3\n0\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "0c2b7cd08e232a460db2c76518a940d33812083554b9b7156b7e3adbbccdd013"
+    },
+    "F123.hang-slangi": {
+      "finding": 123,
+      "exit": "timeout",
+      "markers": {},
+      "absent": {},
+      "fixed": {
+        "3\n0\n": false
+      },
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F123.hang-spec-example": {
+      "finding": 123,
+      "exit": "timeout",
+      "markers": {},
+      "absent": {},
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F124.control-nonthrowing": {
+      "finding": 124,
+      "exit": 5,
+      "markers": {
+        "E30115": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "66b66b2461ca4d3b4fd53eea78150b91e1ec9d1a016cec7ebd1ba095246b46a1"
+    },
+    "F124.control-wrong-type": {
+      "finding": 124,
+      "exit": 5,
+      "markers": {
+        "E30116": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "981a5f9e33b400156d228aeac4fdd0a6d2a8c97f285c44544eda54936d18dba2"
+    },
+    "F124.rethrow-nonthrowing": {
+      "finding": 124,
+      "exit": 5,
+      "markers": {},
+      "absent": {
+        "E30115": true
+      },
+      "fixed": {
+        "E30115": false
+      },
+      "sha256": "718ae0b0df305979ce3d97f9720945e87adb1171780a6798ad8516707e08ab12"
+    },
+    "F124.rethrow-struct-as-int": {
+      "finding": 124,
+      "exit": 0,
+      "markers": {
+        "11\n9\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "cfbb0b2ac804980a5859eb68448265e2a705929a3ac2ca27d57b56001b7fbf8b"
+    },
+    "F124.rethrow-wrong-type": {
+      "finding": 124,
+      "exit": 0,
+      "markers": {
+        "5\n9\n": true
+      },
+      "absent": {
+        "E30116": true
+      },
+      "fixed": {
+        "E30116": false
+      },
+      "sha256": "41912244554878bbf7e5d2229e643eae81197531648d2e687302682e5fdf92e7"
+    },
+    "F125.control-try": {
+      "finding": 125,
+      "exit": 0,
+      "markers": {
+        "2\n3\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "fcb9cc30b0f3e4715d032f3a0ce158e4d6bea8c618bda0f5d1f167300a087b8a"
+    },
+    "F125.control-typed-catch": {
+      "finding": 125,
+      "exit": 0,
+      "markers": {
+        "2\n3\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "fcb9cc30b0f3e4715d032f3a0ce158e4d6bea8c618bda0f5d1f167300a087b8a"
+    },
+    "F125.throw-to-catch-all": {
+      "finding": 125,
+      "exit": 5,
+      "markers": {},
+      "absent": {
+        "2\n3\n": true
+      },
+      "fixed": {
+        "2\n3\n": false
+      },
+      "sha256": "5beb682c08410f331e3a166a2fb71fa131c27fca44b1dda268103ac9158ce9e5"
+    },
+    "F126.control-body-has-try": {
+      "finding": 126,
+      "exit": 0,
+      "markers": {
+        "1\n5\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ffdb2b471864a2f3bbb7753ece957f6e8f0915538d88a495ac6f28d2583c44f1"
+    },
+    "F126.control-no-defer": {
+      "finding": 126,
+      "exit": 0,
+      "markers": {
+        "0\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "F126.defer-catch-unreachable-handler-slangi": {
+      "finding": 126,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {},
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F126.defer-catch-unreachable-handler-spirv": {
+      "finding": 126,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {},
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F126.f-defer-used-after-spirv": {
+      "finding": 126,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {},
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F127.catch-all-then-typed": {
+      "finding": 127,
+      "exit": 0,
+      "markers": {
+        "2\n5\n20\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "36990e129ae937d3cebfb6c0697c43e02f91c7d77a0536a21a99f7bcf8805495"
+    },
+    "F127.clause-after-catch-all": {
+      "finding": 127,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "warning[": true,
+        "error[": true
+      },
+      "fixed": {},
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F127.sibling-exe": {
+      "finding": 127,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n1\n2\n20\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n1\n3\n": false
+      },
+      "sha256": "bb5061f7e0a8f165a0052fd2b972d30b06b9fb6b548c5f1470363259d29f46a1"
+    },
+    "F127.sibling-slangi": {
+      "finding": 127,
+      "exit": 0,
+      "markers": {
+        "1\n2\n20\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "1\n3\n": false
+      },
+      "sha256": "bd869af8f192d30ba23ab0e5e57bdfb0bd19d9f91c968cc44438c454baf98aab"
+    },
+    "F128.control-no-earlier-try": {
+      "finding": 128,
+      "exit": 0,
+      "markers": {
+        "0\n300\n100\n400\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "4e222dcd36bd93ddf37026f65702dcb27a4c54def581f43720a609ba248a0f79"
+    },
+    "F128.order-exe": {
+      "finding": 128,
+      "exit": 0,
+      "markers": {
+        "=== run ===\n0\n100\n300\n400\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== run ===\n0\n300\n100\n400\n": false
+      },
+      "sha256": "e2ede7c628287bdc71a8d26c18614d27c1e4d6ebe2bdaf48e614ebe073de14ec"
+    },
+    "F128.order-slangi": {
+      "finding": 128,
+      "exit": 0,
+      "markers": {
+        "0\n100\n300\n400\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "0\n300\n100\n400\n": false
+      },
+      "sha256": "96fa6f85ab97b2b256358c15c1c2becb38c1bccc3ac4c402416b98e9f121d5c4"
+    },
+    "F129.control-get": {
+      "finding": 129,
+      "exit": 0,
+      "markers": {
+        "7\n9\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d0d729a093ba914dd4924b65f6012cbf992aaa930f3fbfc0e5b3b6981836bb8f"
+    },
+    "F129.control-optional": {
+      "finding": 129,
+      "exit": 0,
+      "markers": {
+        "7\n9\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d0d729a093ba914dd4924b65f6012cbf992aaa930f3fbfc0e5b3b6981836bb8f"
+    },
+    "F129.if-let-conditional": {
+      "finding": 129,
+      "exit": 5,
+      "markers": {
+        "E30027": true,
+        "'hasValue' is not a member of 'Conditional<int, 1>'": true
+      },
+      "absent": {},
+      "fixed": {
+        "7\n9\n": false
+      },
+      "sha256": "ea9890ed5080de9d437c9d09f0557cdeed745842710166071461f1f3449d17a2"
+    },
+    "F130.hlsl": {
+      "finding": 130,
+      "exit": 0,
+      "markers": {
+        "StructuredBuffer<_slang_Optional_int_0 >": true
+      },
+      "absent": {
+        "error[": true
+      },
+      "fixed": {
+        "error[": false
+      },
+      "sha256": "5f1c5aca8356bbf06f4c8417f4be16f73477a7f59d37c731a7bfe9262e12e8a2"
+    },
+    "F130.spirv": {
+      "finding": 130,
+      "exit": 0,
+      "markers": {
+        "_slang_Optional_int_std430": true
+      },
+      "absent": {
+        "error[": true
+      },
+      "fixed": {
+        "error[": false
+      },
+      "sha256": "39dd5c2f6841096f5a82f7c94975fc14e0483be008416a9c702d0d551e8e2ad0"
+    },
+    "F131.control": {
+      "finding": 131,
+      "exit": 0,
+      "markers": {
+        "0.0031622": true,
+        "158.1138": true,
+        "-0.036407": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "804222101aa54aeeae70fbb21a5a1637b968acfd1ea08704884ac17f4c19318a"
+    },
+    "F131.pow-small-base": {
+      "finding": 131,
+      "exit": 0,
+      "markers": {
+        "0\n1\n0\n0\n0\n0.000": true,
+        "\n0\n0\n0\n0\n0\n0\n4\n": true
+      },
+      "absent": {},
+      "fixed": {
+        "1\n1\n1\n": false
+      },
+      "sha256": "d7613a7f370bc78a8850c947be5f4d3c1557e79af70eb809c43102af73822c3d"
+    },
+    "F132.sqrt-rcp-clamp": {
+      "finding": 132,
+      "exit": 0,
+      "markers": {
+        "-10000000\n-100000008": true,
+        "1581.13892\n1581.13892": true,
+        "3.16227778e-27": true
+      },
+      "absent": {},
+      "fixed": {
+        "-100000008\n-100000008": false
+      },
+      "sha256": "31a4b38ff4464fa87f7242c5188d5613ff7936ba0d23d43b180d4101ea3fae19"
+    },
+    "F133.control": {
+      "finding": 133,
+      "exit": 0,
+      "markers": {
+        "s.p = 0.25  (x.d 0.75 y.d 0.25 s.d 4)": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ff19626bae95a04e326eccab36d9480e3c96d8c9a3da40dc40ad02d4f87f87f0"
+    },
+    "F133.lerp-bwd": {
+      "finding": 133,
+      "exit": 0,
+      "markers": {
+        "s.p = 5": true
+      },
+      "absent": {},
+      "fixed": {
+        "s.p = 0.25": false
+      },
+      "sha256": "e919ef38ae811e158550b4ccee50d1fb074efe731212dc2c8e9b9fc84950298b"
+    },
+    "F134.fmod-y": {
+      "finding": 134,
+      "exit": 0,
+      "markers": {
+        "2 0 | 1 0 | fd -2": true
+      },
+      "absent": {},
+      "fixed": {
+        "2 -2 | 1 -2": false
+      },
+      "sha256": "d4868bb58c0154b809995cd4ec4e3c1c99931461691bd25af1c9af5671a03143"
+    },
+    "F135.control": {
+      "finding": 135,
+      "exit": 0,
+      "markers": {
+        "1.500000 1.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "1bd01a019074d834bf197ef7ae573caaa5086cd16a5afc4acd9134562c432b3d"
+    },
+    "F135.mod-cs-spirv": {
+      "finding": 135,
+      "exit": 2,
+      "markers": {
+        "E99999": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "27cc945ff9070b7d12ee37419cc63f1e270d36b3e0eeaba41b1ed24eec998187"
+    },
+    "F135.mod-exe": {
+      "finding": 135,
+      "exit": "compile:2",
+      "markers": {
+        "E99999": true
+      },
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {
+        "1.500000 1.000000": false
+      },
+      "sha256": "698f05a8825d379f46c93b64a4b869ccb109cb05fc032617ef3cc810fefd8d0a"
+    },
+    "F136.control": {
+      "finding": 136,
+      "exit": 0,
+      "markers": {
+        "0.28125": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "f864df3b6aba1d961a7c971100c53005d242cecbf7700937bb237f6cb45400cf"
+    },
+    "F136.smoothstep": {
+      "finding": 136,
+      "exit": "compile:2",
+      "markers": {
+        "E41022": true
+      },
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {
+        "0.28125": false
+      },
+      "sha256": "b5c603a9727416238e8700f85518f186e92adc92885d3d34c2abfff9cf6c5242"
+    },
+    "F137.control": {
+      "finding": 137,
+      "exit": 0,
+      "markers": {
+        "p 2  fwd(dlo=1)=0 fwd(dhi=1)=1  bwd: x 0 lo 0 hi 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "709b54e98cbff245530b92f682ab437c6845a98944b9ec6b66042b1e1536faa4"
+    },
+    "F137.inverted": {
+      "finding": 137,
+      "exit": 0,
+      "markers": {
+        "p 1  fwd(dlo=1)=1 fwd(dhi=1)=0  bwd: x 0 lo 1 hi 1": true
+      },
+      "absent": {},
+      "fixed": {
+        "fwd(dlo=1)=0 fwd(dhi=1)=1  bwd: x 0 lo 0 hi 1": false
+      },
+      "sha256": "0b33bedd0449709c805a258162e4689151265083acf44d2752b0f2574ed76434"
+    },
+    "F138.bitcast": {
+      "finding": 138,
+      "exit": 0,
+      "markers": {
+        "2.5 0 0 | 2.5 0 0": true
+      },
+      "absent": {},
+      "fixed": {
+        "2.5 1 1 | 2.5 1 1": false
+      },
+      "sha256": "e636ae6ab8dd47907fb8deb21a324934af5c8ffa12f08591926a2a2a21d78f4c"
+    },
+    "F138.control-floor": {
+      "finding": 138,
+      "exit": "compile:2",
+      "markers": {
+        "E41022": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "298325a1a3fd7b2cb46f11b5c35471026a1c933c449f127785e2c1cca62e2a81"
+    },
+    "F138.control-half-cast": {
+      "finding": 138,
+      "exit": 0,
+      "markers": {
+        "2.5 1 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7e1ae0caf248ad7a6dae3220a0929fac5c3b7c515781b19720fb637d4da81480"
+    },
+    "F139.control": {
+      "finding": 139,
+      "exit": 0,
+      "markers": {
+        "return mad(a_0, b_1, c_0);": true
+      },
+      "absent": {
+        "asinh(": true
+      },
+      "fixed": {},
+      "sha256": "f134148050ad55b0cf39d226795c6695dedd58a222ec7dbf35942c26c1d4a03c"
+    },
+    "F139.matrix-asinh": {
+      "finding": 139,
+      "exit": 0,
+      "markers": {
+        "asinh(m_0)": true,
+        "fma(float3(": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "b3bd27fed9fab220f124def8591121fcf4891677096c2d94e8e7d739d234a07c"
+    },
+    "F140.control": {
+      "finding": 140,
+      "exit": 0,
+      "markers": {
+        "0.881374 1.31696 0.549306": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e2a60824454c9ffd017366e67abdddaab366e008a9c20b347f753f1b5d62b813"
+    },
+    "F140.double-asinh": {
+      "finding": 140,
+      "exit": "compile:2",
+      "markers": {
+        "F64_asinh": true
+      },
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {
+        "0.881374 1.31696 0.549306": false
+      },
+      "sha256": "9737d28d2faa2d5b5d04f8ff05c45082e4cf7f8b0d48f4e932c41351d4a4d7c7"
+    },
+    "F141.dst-host": {
+      "finding": 141,
+      "exit": "compile:2",
+      "markers": {},
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {
+        "1.000000 12.000000 3.000000 7.000000": false
+      },
+      "sha256": "534ed7e82efbe7ffb2a4022e273419ad88ba8f3ad6a6f82bc8cde5c9e1e1d025"
+    },
+    "F141.dst-metal": {
+      "finding": 141,
+      "exit": 0,
+      "markers": {
+        "float4 r_0 = dst(float4(": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7721598d891ca7cf76e3f2f04015a761c59625f85eb1fa76a93f49e11b2a87dd"
+    },
+    "F141.dst-spirv": {
+      "finding": 141,
+      "exit": 2,
+      "markers": {
+        "E29000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "857181dd57b52a14b87fe4fa3fa90bd501713a062ee3430dacb9f16f7f62c4a5"
+    },
+    "F142.double-sin": {
+      "finding": 142,
+      "exit": 2,
+      "markers": {
+        "Sin: expected Result Type to be a 16 or 32-bit": true,
+        "OpExtInst %double": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "6b4e4f5099a8c76793fba5e579a8ef10ca634548c14309be0b0ac14c49d3ddda"
+    },
+    "F143.control": {
+      "finding": 143,
+      "exit": 0,
+      "markers": {
+        "2.000000 4.000000 6.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "8ecfd095aacb42401fba160fb2419edcfbbdd109be180fe444285025b6de0ccc"
+    },
+    "F143.half-vector": {
+      "finding": 143,
+      "exit": "compile:2",
+      "markers": {},
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {
+        "2.000000 4.000000 6.000000": false
+      },
+      "sha256": "a36d613688459909ad60782defc9978e02d4276dc65ff2e3e5679b45e7ffd990"
+    },
+    "F144.bwd-only-exe": {
+      "finding": 144,
+      "exit": 0,
+      "markers": {
+        "1.666667 0.000000": true,
+        "200.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "f079e6748ae2b51e229f6b0f5a1b546311ec289b927d99175ba5b1fc771428f0"
+    },
+    "F144.bwd-only-slangi": {
+      "finding": 144,
+      "exit": 0,
+      "markers": {
+        "1.666667 0.000000": true,
+        "200.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "b41ace312bf6c15a19a1d4c581746c18851dc436522255e79ac8b6ecd7e94eb5"
+    },
+    "F144.fwd-only": {
+      "finding": 144,
+      "exit": 5,
+      "markers": {
+        "E41022": true
+      },
+      "absent": {},
+      "fixed": {
+        "200.000000": false
+      },
+      "sha256": "fdbac499b7c2f74329e63275789a215f075665f63984a082e70c080a1add09c0"
+    },
+    "F145.bwd-of-fwd": {
+      "finding": 145,
+      "exit": "compile:3",
+      "markers": {},
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {
+        "12.000000 12.000000": false
+      },
+      "sha256": "28bc5c55af07f66e2596c1ab132ccd7db12e0f1777cbaa604a822d16bd02d60e"
+    },
+    "F145.control": {
+      "finding": 145,
+      "exit": 0,
+      "markers": {
+        "12.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "2ca2d2f4796f2b47d2b8b579bddb49f90e901c3fb39471b15f6f274655bfb28f"
+    },
+    "F146.control-no-call": {
+      "finding": 146,
+      "exit": 0,
+      "markers": {
+        "9.000000 1": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "478e380703c12efb8be5f4655a0b4cc6a5f4e748d327de924bcda706a022d482"
+    },
+    "F146.out-param": {
+      "finding": 146,
+      "exit": "compile:3",
+      "markers": {},
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {},
+      "sha256": "6dbc3cb624d7d6c3ee11bfe94363e7d2437f133da5b1a8b5d892b06843272429"
+    },
+    "F146.return": {
+      "finding": 146,
+      "exit": 0,
+      "markers": {
+        "10 20": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "bb7971fc62aaf25f09ef1fb9eb78d6a69a0e49edd6baf8573154d1b328335429"
+    },
+    "F147.bwd-capture": {
+      "finding": 147,
+      "exit": 0,
+      "markers": {
+        "0.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "2.000000": false
+      },
+      "sha256": "65e8fe344f770e52ea7f3f8fc8633959361bb78e6ad3a178b7d3b1f16b6e2e9f"
+    },
+    "F147.capture": {
+      "finding": 147,
+      "exit": 0,
+      "markers": {
+        "E31159": true,
+        "6.000000 0.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "6.000000 2.000000": false
+      },
+      "sha256": "0704d3ba1b8d703310b59cc05e49d4552a966856a94bb858d415705289447885"
+    },
+    "F147.control": {
+      "finding": 147,
+      "exit": 5,
+      "markers": {
+        "E41022": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "7a6bcd25f4a31637547ba04b886d1b59e41a38c0ae411729b2ac9b9f2ad89e74"
+    },
+    "F148.control": {
+      "finding": 148,
+      "exit": 0,
+      "markers": {
+        "3.000000 12.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "ffb6effdd0b507bb5d01460224d76e0f03c45f7f176480852c8b12b71ab74aa2"
+    },
+    "F148.nodiff-return": {
+      "finding": 148,
+      "exit": "compile:2",
+      "markers": {
+        "E30019": true
+      },
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {},
+      "sha256": "cfc4af704190984d8758e74402e9e085c129532e916c580153e5f3f96665f740"
+    },
+    "F149.control": {
+      "finding": 149,
+      "exit": 0,
+      "markers": {
+        "12.000000 12.000000\n12.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d521aa22a5504235a9be429687517dc8691e6539c39fcb978054ae7714b6af99"
+    },
+    "F149.extension": {
+      "finding": 149,
+      "exit": 5,
+      "markers": {
+        "E41031": true
+      },
+      "absent": {},
+      "fixed": {
+        "12.000000 12.000000\n12.000000": false
+      },
+      "sha256": "822acb31cdd3c328d039854039cb61e9219f2346fe861d184f8b423f871bc4d3"
+    },
+    "F150.fwd-primal": {
+      "finding": 150,
+      "exit": 0,
+      "markers": {
+        "2000.000000\n18.000000 12.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "2000.000000\n2000.000000 12.000000": false
+      },
+      "sha256": "4b7a528fe564f8f12bbc8c422f02b3dae89e762d4c6c3048fc8cc48a86a0a5cf"
+    },
+    "F151.script": {
+      "finding": 151,
+      "exit": 0,
+      "markers": {
+        "100.000000": true,
+        "E30600": true
+      },
+      "absent": {},
+      "fixed": {
+        "error[E41022]": false
+      },
+      "sha256": "c82cb4ee31fc263fb20f2df73acef9c3da2551327ac5924f0a924fb8c32c92ad"
+    },
+    "F152.control": {
+      "finding": 152,
+      "exit": 0,
+      "markers": {
+        "4.000000 4.000000 4.000000 2.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "efc981084448d9a873c4f6cc82fc90ad33714be596a0b23fb4a2f371180e150c"
+    },
+    "F152.tuple-differential": {
+      "finding": 152,
+      "exit": 5,
+      "markers": {
+        "E30019": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d8840fb3edbe51a6f5a93f0d48178c2258fb305e4c039b000cc8bfd7007be054"
+    },
+    "F152.tuple-fwd-fwd": {
+      "finding": 152,
+      "exit": 5,
+      "markers": {
+        "E30019": true
+      },
+      "absent": {},
+      "fixed": {
+        "4.000000\n4.000000\n4.000000\n4.000000\n4.000000\n2.000000": false
+      },
+      "sha256": "3da03aca228427996bde5b2a2635779fb2a9d911e043c8b63f355899cd7296b1"
+    },
+    "F153.detached-arg": {
+      "finding": 153,
+      "exit": 5,
+      "markers": {
+        "E41022": true
+      },
+      "absent": {},
+      "fixed": {
+        "1.000000 1.000000": false
+      },
+      "sha256": "70badea009252a3a70708d230fa698ced136014f37de650f56e4b9d56a568823"
+    },
+    "F153.nodiff-field": {
+      "finding": 153,
+      "exit": 5,
+      "markers": {
+        "E41031": true
+      },
+      "absent": {},
+      "fixed": {
+        "11.000000 1.000000": false
+      },
+      "sha256": "a87ca8d64ad5ad12a43fb6ee02e8cb5dfc6a01848524cd325d73ad955c2daf08"
+    },
+    "F154.control": {
+      "finding": 154,
+      "exit": 0,
+      "markers": {
+        "5.000000 1.000000 12.000000 12.000000": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "e5f09ee39544c10904d070b299068ccf63f7579f30059b0d1edf5121fa2aff74"
+    },
+    "F154.guide-696": {
+      "finding": 154,
+      "exit": 5,
+      "markers": {
+        "not enough arguments to call": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "0e319058abc47385ba3ca6940c65aabab85d4de26f4f19d0411670a278559253"
+    },
+    "F155.dmul": {
+      "finding": 155,
+      "exit": 5,
+      "markers": {
+        "E30027": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "c382fa46d634f4acce5b4355e15fd1b291eeba56df852b2e85783ae8562210e1"
+    },
+    "F155.guide-603": {
+      "finding": 155,
+      "exit": 5,
+      "markers": {
+        "E30019": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "3512f9d015ff1bc8c1dae88ee3f24e1287aff27608dd8f0fe6bd9d214454f038"
+    },
+    "F155.guide-638": {
+      "finding": 155,
+      "exit": 2,
+      "markers": {
+        "E30019": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "575591cd7e2e4b197e3fd4621c699be3aaf14da748b3f657ea6a4f057f900723"
+    },
+    "F155.optional-conditional": {
+      "finding": 155,
+      "exit": 0,
+      "markers": {
+        "ok": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    "F155.ptr-conformances": {
+      "finding": 155,
+      "exit": 0,
+      "markers": {
+        "ok": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"
+    },
+    "F156.early-return": {
+      "finding": 156,
+      "exit": 0,
+      "markers": {
+        "fwd 1.000000 bwd 0.000000\nfwd 1.000000 bwd 1.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "fwd 0.000000 bwd 0.000000": false
+      },
+      "sha256": "ae6eed962fbd6d54baa3c5dcb1156d5466bbfb323281d0a86a87d28719fa9ba2"
+    },
+    "F156.nodiff-store": {
+      "finding": 156,
+      "exit": 0,
+      "markers": {
+        "fwd 5.000000 1.000000": true,
+        "bwd 1.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "fwd 5.000000 0.000000": false,
+        "bwd 0.000000": false
+      },
+      "sha256": "01f24f02a19077ee1fd10b6d2e635cd6084707e4a6a36d8c1308d58c46b1910a"
+    },
+    "F157.uninit-differential": {
+      "finding": 157,
+      "exit": 0,
+      "markers": {
+        "18.000000\n": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "653c785f03e14af9db0338f27d21175c99d5380d1b5be57f8427db7ff6ad15a3"
+    },
+    "F158.call-slangi": {
+      "finding": 158,
+      "exit": 0,
+      "markers": {
+        "4.000000\n3.000000\n0.000000\n0.000000\n3.000000\n1.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "4.000000\n4.000000\n0.000000\n0.000000": false
+      },
+      "sha256": "38f87360fbb9e3d1e6485d64d8476c7db6084a3c664d33250ea3026238ce3814"
+    },
+    "F158.index-exe": {
+      "finding": 158,
+      "exit": 0,
+      "markers": {
+        "1.000000 0.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "3.000000 0.000000": false
+      },
+      "sha256": "b1f80a2142e82e4945e5223b6e363dbcf169c6b20c2505956d25429ac1abcb99"
+    },
+    "F159.wrong-gradient": {
+      "finding": 159,
+      "exit": 0,
+      "markers": {
+        "1.000000\n1.000000\n0.000000\n2.000000\n0.000000\n0.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "1.000000\n1.000000\n0.000000\n1.000000\n0.000000\n1.000000": false
+      },
+      "sha256": "995ce3c0542438d7def097f02d65f8c245ed52021a47f81f572d3656994b6c7e"
+    },
+    "F160.recursion": {
+      "finding": 160,
+      "exit": 0,
+      "markers": {
+        "8.000000 4.000000 4.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "8.000000 12.000000 12.000000": false
+      },
+      "sha256": "c19a209a65fd75ae939e3258c7d872ee286a728a178ac2af3c1e33f1a1730938"
+    },
+    "F161.hlsl": {
+      "finding": 161,
+      "exit": 2,
+      "markers": {
+        "E99999": true,
+        "unexpected IR opcode during code emit": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "99941b77b70f972be35ce04da7c1e1b25638bed0574f59ef9a9c3f446de86c64"
+    },
+    "F162.exe": {
+      "finding": 162,
+      "exit": 0,
+      "markers": {
+        "=== run ===\nbwd 2.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "bwd 3.000000": false
+      },
+      "sha256": "0193b9558e8599485a4ec2cabe1f37a2bab51a59fc94eacdd60a98a890b25f5c"
+    },
+    "F162.slangi": {
+      "finding": 162,
+      "exit": 0,
+      "markers": {
+        "bwd 2.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "bwd 3.000000": false
+      },
+      "sha256": "def629d37dcb56fe98b7eff07bbcd1291aed649a4ed8af3b669f3eea4b3b2e76"
+    },
+    "F163.exe": {
+      "finding": 163,
+      "exit": 0,
+      "markers": {
+        "=== run ===\nbwd 1.000000\n 1.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "bwd 0.000000\n 2.000000": false
+      },
+      "sha256": "3472b7994a4a655c062abccd8710f87369c449b4500b04d80e55d2a83a406089"
+    },
+    "F163.slangi": {
+      "finding": 163,
+      "exit": 0,
+      "markers": {
+        "bwd 1.000000\n 1.000000": true
+      },
+      "absent": {},
+      "fixed": {
+        "bwd 0.000000\n 2.000000": false
+      },
+      "sha256": "f9b403d076f71ac1eb3c1722f3b99e8d215c860d2fc974825e77dd9124ad8680"
+    },
+    "F164.and-condition-hlsl": {
+      "finding": 164,
+      "exit": 3,
+      "markers": {},
+      "absent": {
+        "=== file out.hlsl ===": true
+      },
+      "fixed": {
+        "=== file out.hlsl ===": false
+      },
+      "sha256": "2832fcbfbcb77812bb53ce900483bda6cb16756cbde72641218d4ba2a7918aa8"
+    },
+    "F165.continue-hlsl": {
+      "finding": 165,
+      "exit": "signal:SIGSEGV",
+      "markers": {},
+      "absent": {
+        "=== file out.hlsl ===": true
+      },
+      "fixed": {
+        "=== file out.hlsl ===": false
+      },
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "F166.switch-fallthrough-hlsl": {
+      "finding": 166,
+      "exit": 3,
+      "markers": {},
+      "absent": {
+        "=== file out.hlsl ===": true
+      },
+      "fixed": {
+        "=== file out.hlsl ===": false
+      },
+      "sha256": "b8ba027269a635b654da1e316b2a9d7f18f2ddce26f69da6710674c977e71c14"
+    },
+    "F167.control-two-iterations": {
+      "finding": 167,
+      "exit": 0,
+      "markers": {},
+      "absent": {
+        "error": true
+      },
+      "fixed": {},
+      "sha256": "225ecccb7451c87729ddfad7ea84a7b2aac43a7877f43f15dde016a31e11c1e4"
+    },
+    "F167.dowhile-and-break": {
+      "finding": 167,
+      "exit": 2,
+      "markers": {
+        "but not via a structured exit": true,
+        "E99999": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "86dcdbe209f3305b52efebab96267c81ffe21ecaaa355bd209378b6a7e7713fa"
+    },
+    "F167.dowhile-false-and-break": {
+      "finding": 167,
+      "exit": 2,
+      "markers": {
+        "but not via a structured exit": true,
+        "E99999": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "86dcdbe209f3305b52efebab96267c81ffe21ecaaa355bd209378b6a7e7713fa"
+    },
+    "F168.cpp-g": {
+      "finding": 168,
+      "exit": 3,
+      "markers": {
+        "E99997": true,
+        "Unhandled control flow inst": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "d3aa641db8f66aa83eac8c993499e04089f71d117483ef0015743f9c9466a96c"
+    },
+    "F168.cpp-no-g": {
+      "finding": 168,
+      "exit": 0,
+      "markers": {
+        "=== file out.cpp ===": true
+      },
+      "absent": {
+        "error[E": true
+      },
+      "fixed": {},
+      "sha256": "003d4d82d313c1a19df1f1f8ba2081ce02983c56ce281dde585c02f210499e40"
+    },
+    "F169.hlsl": {
+      "finding": 169,
+      "exit": 2,
+      "markers": {
+        "E99999": true
+      },
+      "absent": {},
+      "fixed": {
+        "=== file out.hlsl ===": false
+      },
+      "sha256": "d1557f634f6b443957254519aa06875b9fe9c2d01d001c747d49e298688daf68"
+    },
+    "F170.control-no-throws": {
+      "finding": 170,
+      "exit": 0,
+      "markers": {
+        "4.000000": true
+      },
+      "absent": {
+        "error[E": true
+      },
+      "fixed": {},
+      "sha256": "dd4f7c30ef8bc8dba75c19cc3dbb59e7243466d6c152db5aaf3c667f3fbf1ea2"
+    },
+    "F170.throws-call-exe": {
+      "finding": 170,
+      "exit": "compile:3",
+      "markers": {
+        "E38105": true
+      },
+      "absent": {
+        "=== run ===": true
+      },
+      "fixed": {},
+      "sha256": "bf35c5f8e0ca62c3ecf431d89d4f2dbd352b54e1d8daa5f66011f318557b186f"
+    },
+    "F170.throws-call-slangi": {
+      "finding": 170,
+      "exit": 5,
+      "markers": {
+        "E38105": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "00d4c26d3588ee9e95eedff0778dc36eb2c4f63aed0f80b0f068edb3c31687c3"
+    },
+    "F170.throws-declaration-slangi": {
+      "finding": 170,
+      "exit": 5,
+      "markers": {
+        "E38105": true
+      },
+      "absent": {},
+      "fixed": {},
+      "sha256": "48cfb47898f31e492189460ae4ae08733c56ae74a66e234000ea97f6d9bad574"
+    },
+    "F171.exe": {
+      "finding": 171,
+      "exit": "compile:3",
+      "markers": {},
+      "absent": {
+        "=== run ===": true,
+        "MaxIters": true
+      },
+      "fixed": {},
+      "sha256": "0895e87ccf43663876cd5a410cec4bce272cecaf77ace670782756153b1e564b"
+    },
+    "F171.slangi": {
+      "finding": 171,
+      "exit": 5,
+      "markers": {},
+      "absent": {
+        "MaxIters": true,
+        "8.000000": true
+      },
+      "fixed": {},
+      "sha256": "0895e87ccf43663876cd5a410cec4bce272cecaf77ace670782756153b1e564b"
+    }
+  }
+}
