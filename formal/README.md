@@ -40,7 +40,8 @@ The folder is only on the branch `lean-verify` of this fork. It is not part of
 | Automatic differentiation: signatures and type rules             | `Slang/DiffSig/`    | 3          | 33       |
 | Automatic differentiation: derivative rules of the core module   | `Slang/DiffRules/`  | 2          | 63       |
 | Automatic differentiation: forward and backward mode of programs | `Slang/Diff/`       | 3          | 52       |
-| Total                                                            |                     | 102        | 1171     |
+| Automatic differentiation: loops, branches and early exits       | `Slang/DiffFlow/`   | 2          | 27       |
+| Total                                                            |                     | 104        | 1198     |
 
 A theorem here is a statement about a model, checked by the Lean kernel. No
 file uses `sorry`, an added axiom, `native_decide` or `unsafe`. A theorem says

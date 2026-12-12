@@ -66,3 +66,5 @@ import Slang.DiffRules.Theorems
 import Slang.Diff.Core
 import Slang.Diff.Theorems
 import Slang.Diff.Examples
+import Slang.DiffFlow.Core
+import Slang.DiffFlow.Theorems

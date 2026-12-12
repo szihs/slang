@@ -78,6 +78,10 @@ name = "lambda-oracle"
 root = "LambdaOracle"
 
 [[lean_exe]]
+name = "diffflow-oracle"
+root = "DiffFlowOracle"
+
+[[lean_exe]]
 name = "diffrules-oracle"
 root = "DiffRulesOracle"
 
