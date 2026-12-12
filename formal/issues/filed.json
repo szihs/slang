@@ -1,4 +1,20 @@
 {
+  "F1": {
+    "number": 185,
+    "title": "[F1] The spec gives two rules for the natural layout of a struct, and they put a field at offset 9 or at 16"
+  },
+  "F10": {
+    "number": 158,
+    "title": "[F10] 8-bit and 16-bit firstbithigh, firstbitlow and reversebits do not compile for the CPU and CUDA targets"
+  },
+  "F100": {
+    "number": 152,
+    "title": "[F100] The spec rule for `[Flags]` enums gives 0 after a zero value, but the compiler gives 1"
+  },
+  "F101": {
+    "number": 153,
+    "title": "[F101] `let x : int;` without an initial value compiles, but the spec says it is an error"
+  },
   "F102": {
     "number": 111,
     "title": "[F102] A switch case that falls through into a case with only `break` gives invalid SPIR-V"
@@ -30,6 +46,14 @@
   "F109": {
     "number": 118,
     "title": "[F109] The user guide says that Slang does not support `throw`, but the next chapter documents `throw`"
+  },
+  "F11": {
+    "number": 159,
+    "title": "[F11] SPIR-V: firstbitlow on an 8-bit or 16-bit integer gives invalid SPIR-V, FindILsb gets the narrow value"
+  },
+  "F110": {
+    "number": 154,
+    "title": "[F110] A lambda in a `[mutating]` method can assign a member of `this`, and the compiler drops the write"
   },
   "F111": {
     "number": 119,
@@ -66,6 +90,10 @@
   "F119": {
     "number": 127,
     "title": "[F119] The spec says an `import` applies only to its own file, but the compiler applies it to the full module"
+  },
+  "F12": {
+    "number": 160,
+    "title": "[F12] SPIR-V: bitfieldInsert and bitfieldExtract on 8-bit and 16-bit values give invalid code or 128 for -128"
   },
   "F120": {
     "number": 128,
@@ -107,9 +135,17 @@
     "number": 135,
     "title": "[F129] The user guide says if (let x = c) works on Conditional<T, hasValue>, but the compiler rejects it"
   },
+  "F13": {
+    "number": 161,
+    "title": "[F13] bitfieldExtract(x, 0, 32) and bitfieldInsert(b, i, 0, 32) shift by 32 in HLSL, C++, CUDA, Metal, WGSL"
+  },
   "F130": {
     "number": 136,
     "title": "[F130] The specification says StructuredBuffer<Optional<T>> is not supported, but the compiler accepts it"
+  },
+  "F14": {
+    "number": 162,
+    "title": "[F14] GLSL target: firstbithigh(uint64_t) and reversebits on a uint64_t vector give GLSL that glslang rejects"
   },
   "F15": {
     "number": 77,
@@ -126,6 +162,18 @@
   "F18": {
     "number": 80,
     "title": "[F18] The user guide reads | in capabilities as \"or\", but the compiler merges alternatives on one target"
+  },
+  "F2": {
+    "number": 186,
+    "title": "[F2] The spec's D3D constant-buffer rule for arrays puts `b` of `{ float3 a[2]; float b; }` at 24, DXC at 28"
+  },
+  "F20": {
+    "number": 163,
+    "title": "[F20] The constant fold of int64_t to float rounds two times: 2^60 + 2^36 + 1 folds to 2^60, not 2^60 + 2^37"
+  },
+  "F21": {
+    "number": 164,
+    "title": "[F21] The fold of double to half rounds through float: 1 + 2^-11 + 2^-40 folds to 1.0, not 1.0009765625"
   },
   "F22": {
     "number": 81,
@@ -146,6 +194,10 @@
   "F27": {
     "number": 85,
     "title": "[F27] Options on an INTERPRET test line have no effect: slang-test gives them to the program, not to slangi"
+  },
+  "F3": {
+    "number": 187,
+    "title": "[F3] The spec gives `float[0]` the alignment 4, the compiler gives it 1, so the next field is at 1, not 4"
   },
   "F33": {
     "number": 86,
@@ -171,6 +223,54 @@
     "number": 91,
     "title": "[F38] The specification signatures give `bool << 1` the type `bool` and accept float operands of `<<` and `&`"
   },
+  "F39": {
+    "number": 165,
+    "title": "[F39] 8- and 16-bit integer arithmetic does not wrap on the C++, CUDA and Metal targets"
+  },
+  "F4": {
+    "number": 188,
+    "title": "[F4] CUDA: the IR layout gives `half3` size 6, align 2, but the prelude `__half3` has size 8, align 4"
+  },
+  "F40": {
+    "number": 166,
+    "title": "[F40] Signed `int` overflow does not wrap in the generated C++, CUDA and Metal code"
+  },
+  "F41": {
+    "number": 167,
+    "title": "[F41] Signed `%` on Vulkan uses `OpSRem`, that Vulkan leaves undefined for a negative operand"
+  },
+  "F42": {
+    "number": 168,
+    "title": "[F42] On Metal an `int8_t` constant selects the `int` version of a built-in function"
+  },
+  "F43": {
+    "number": 169,
+    "title": "[F43] Integer `sign` and 8- or 16-bit `abs` give code that does not compile on CPU, CUDA or Metal"
+  },
+  "F44": {
+    "number": 170,
+    "title": "[F44] On the C++ and CUDA targets a `float` NaN constant is a `double` expression"
+  },
+  "F45": {
+    "number": 171,
+    "title": "[F45] `-target exe` and `-target sharedlib` fail for an infinity constant or an `[unroll]` loop"
+  },
+  "F46": {
+    "number": 172,
+    "title": "[F46] On WGSL `matrix / scalar` becomes `matrix * (1.0 / scalar)`, that rounds differently"
+  },
+  "F47": {
+    "number": 173,
+    "title": "[F47] On WGSL a `half` NaN or infinity constant is written as the undeclared names `nanh` and `infh`"
+  },
+  "F48": {
+    "number": 174,
+    "title": "[F48] A `half` NaN constant becomes the signaling NaN `0x7C01`"
+  },
+  "F5": {
+    "number": 189,
+    "title": "[F5] LLVM target: code, reflection and `sizeof` give 3 layouts for a pointer to `struct { int3 a; int b; }`"
+  },
   "F51": {
     "number": 92,
     "title": "[F51] `c ? m : i` with an `int16_t` matrix and an `int` cuts the `int` to 16 bits with no warning"
@@ -191,6 +291,54 @@
     "number": 96,
     "title": "[F55] Unary minus on a float matrix does not compile on the CPU target: no member named 'rows' in 'Vector'"
   },
+  "F56": {
+    "number": 137,
+    "title": "[F56] A C-style cast of a character literal or of `~0` to a scalar type gives 0, for example `(int)'A'` is 0"
+  },
+  "F57": {
+    "number": 138,
+    "title": "[F57] Two `##` operators in a row in a macro body stop the compiler with an internal error"
+  },
+  "F58": {
+    "number": 139,
+    "title": "[F58] `#if !F`, with `F` a function-like macro, makes the preprocessor take the next line into the directive"
+  },
+  "F59": {
+    "number": 140,
+    "title": "[F59] In `#if`, the operator `^` binds less tightly than `|`, so `#if 1 | 1 ^ 1` is false"
+  },
+  "F6": {
+    "number": 190,
+    "title": "[F6] After an empty-struct field in a constant buffer, Slang puts the next field at 4, spec, DXC and IR at 16"
+  },
+  "F60": {
+    "number": 141,
+    "title": "[F60] `#if` uses 32-bit signed values, reads `0X10` and `0b11` as 0, and rejects `?:`, `+1` and `0 && (1/0)`"
+  },
+  "F61": {
+    "number": 142,
+    "title": "[F61] A block comment that is not closed before the end of the file gives no diagnostic"
+  },
+  "F62": {
+    "number": 143,
+    "title": "[F62] The compiler rounds a decimal `half` literal two times, to `double` and then to `half`"
+  },
+  "F63": {
+    "number": 144,
+    "title": "[F63] The lexer accepts `0x`, `0b`, hex floats without the exponent `p`, and `0x#INF`, unlike the spec grammar"
+  },
+  "F64": {
+    "number": 145,
+    "title": "[F64] A decimal float literal that starts with `0`, such as `09.5` or `0123e5`, is lexed as octal and rejected"
+  },
+  "F65": {
+    "number": 146,
+    "title": "[F65] An octal escape above 255 in a character literal, such as `'\\777'`, gives no diagnostic"
+  },
+  "F66": {
+    "number": 147,
+    "title": "[F66] Two files of the spec disagree on integer literals: octal `010`, the suffix `l`, and `_` between digits"
+  },
   "F67": {
     "number": 97,
     "title": "[F67] slang-test does not check the output lines of a compute test past the end of its stored expectation"
@@ -202,6 +350,10 @@
   "F69": {
     "number": 99,
     "title": "[F69] A member of a generic extension hides the own member of the type in generic code and in interface calls"
+  },
+  "F7": {
+    "number": 155,
+    "title": "[F7] Under -fp-mode precise, the compiler still changes x + 0.0 and x - (-0.0) to x, and x - x to 0.0"
   },
   "F70": {
     "number": 100,
@@ -243,8 +395,92 @@
     "number": 109,
     "title": "[F79] The operator ?: rejects two values of the same interface type"
   },
+  "F8": {
+    "number": 156,
+    "title": "[F8] countbits on a negative int8_t counts the sign-extension bits: countbits(int8_t(-1)) returns 32, not 8"
+  },
   "F80": {
     "number": 110,
     "title": "[F80] A constructor that an extension adds to an enum is not called when its parameter is a different enum"
+  },
+  "F81": {
+    "number": 191,
+    "title": "[F81] WGSL: an array of `half` in a uniform buffer is emitted as `array<vec8<f16>, 3>`, and WGSL has no `vec8`"
+  },
+  "F82": {
+    "number": 192,
+    "title": "[F82] WGSL: `slangc` emits a `bool` field of a uniform or storage buffer as `bool`, but WGSL forbids it"
+  },
+  "F83": {
+    "number": 193,
+    "title": "[F83] WGSL with `-fvk-use-dx-layout`: reflection, the intended layout and the emitted WGSL give three layouts"
+  },
+  "F84": {
+    "number": 194,
+    "title": "[F84] WGSL: `gSb[0] = gBuf;` (a constant-buffer struct into a structured buffer) gives internal error E99999"
+  },
+  "F85": {
+    "number": 195,
+    "title": "[F85] The WGSL chapter of the user guide says `float2x3` becomes `mat3x2`, the compiler emits `mat2x3<f32>`"
+  },
+  "F86": {
+    "number": 175,
+    "title": "[F86] `mul` on an integer or bool matrix gives GLSL, Metal and WGSL code that multiplies a vector by an array"
+  },
+  "F87": {
+    "number": 176,
+    "title": "[F87] `transpose` of a bool matrix gives `OpTranspose` on an array, and the SPIR-V is not valid"
+  },
+  "F88": {
+    "number": 177,
+    "title": "[F88] On the LLVM target, a conversion of an integer vector or matrix to `bool` keeps only the low bit"
+  },
+  "F89": {
+    "number": 178,
+    "title": "[F89] On LLVM, a `bool` vector in memory loses elements: the vector store packs bits, elements use bytes"
+  },
+  "F9": {
+    "number": 157,
+    "title": "[F9] CPU target with GCC or Clang: 64-bit firstbithigh uses a 32-bit builtin, firstbithigh(1ull) returns 32"
+  },
+  "F90": {
+    "number": 179,
+    "title": "[F90] The user guide says the CPU targets ignore the matrix layout setting, but `cpu` and `llvm` obey it"
+  },
+  "F91": {
+    "number": 180,
+    "title": "[F91] On Metal, `mul(m, float4(float(s)))` gives text that the Metal compiler reads as a function-type cast"
+  },
+  "F92": {
+    "number": 181,
+    "title": "[F92] Metal and WGSL reject `a / b` for two matrices with E56102, but the spec defines it element by element"
+  },
+  "F93": {
+    "number": 182,
+    "title": "[F93] Vectors and matrices: the spec, the user guide and the compiler differ on three rules"
+  },
+  "F94": {
+    "number": 183,
+    "title": "[F94] `slangi` stops when a helper passes an array or struct as `inout` and the callee writes element 2"
+  },
+  "F95": {
+    "number": 184,
+    "title": "[F95] A global passed as `inout` to a function that also uses it gives 18 on CPU and Vulkan, 9 through DXC"
+  },
+  "F96": {
+    "number": 148,
+    "title": "[F96] The user guide example `this = {};` in a default constructor makes the constructor call itself"
+  },
+  "F97": {
+    "number": 149,
+    "title": "[F97] The default value of a `const` member of a struct is not applied, so the member has no value"
+  },
+  "F98": {
+    "number": 150,
+    "title": "[F98] GLSL target: a `switch` on an 8, 16 or 64 bit integer gives GLSL text that glslang rejects"
+  },
+  "F99": {
+    "number": 151,
+    "title": "[F99] The meaning of an initializer list for a struct with a vector member changes with the number of elements"
   }
 }
