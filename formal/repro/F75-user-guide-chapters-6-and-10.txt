@@ -1,0 +1,23 @@
+User guide statements and examples that do not hold at 986e2f3d82. Line numbers are in
+docs/user-guide/06-interfaces-generics.md unless a file is named.
+
+1. Lines 461-480, ArrayFloatContainer: `Iterator getCount() { return 10; }`. The interface
+   declares `uint getCount()`. slangc: E38106 return type mismatch, E30019 type mismatch.
+   With `uint getCount()` the block compiles.
+2. Lines 415-425, generic `sum` over IFloatContainer: `iter != container.end()`.
+   slangc: E39999 no overload for '!=' applicable to arguments of type (T.Iterator, T.Iterator).
+   IIterator as given declares only next().
+3. Lines 1131-1149, variadic `void sum<each T>(...)` ends with `return result;` and is used as
+   `int x = sum(1,2,3);`. slangc: E30019 twice.
+4. Lines 741-753 say that assigning a value of a different type to a mutable interface-typed
+   variable "is not supported by the Slang compiler today". It compiles for exe, hlsl and spirv,
+   and the executable prints the right value (34 for the test in scratch d_mut.slang).
+5. Line 101 says generic value parameters may be "integer, bool, and enum types"; the note at
+   line 605 says "The only types of generic value parameters are int, uint, and bool". The
+   compiler accepts int8_t, uint64_t, bool and an enum, and rejects float with E30624 "only
+   integer and enum types are allowed".
+6. docs/user-guide/10-link-time-specialization.md:167: "both the name and type conformance
+   clauses must match exactly between an export and an extern declaration". An export with an
+   extra conformance (`export struct Ext : I, J = Bar;` against `extern struct Ext : I;`) links
+   and runs. The reverse fails with E45001 unresolved external symbol and a note that points at
+   'Bar'.

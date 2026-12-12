@@ -1,0 +1,23 @@
+slang-test compares a compute test's output with its stored .expected.txt line by line and
+ignores any output lines past the end of the stored file (tools/slang-test/slang-test-main.cpp,
+_compareWithType: "If there are more lines in actual, we just ignore them, to keep same behavior
+as before"). Eleven of the 477 CPU compute tests that pass against a stored file print more lines
+than the file has. Checked at 986e2f3d82 on the cpu target with temporary copies of each test:
+the stored file passes, and the test's full output with the last value changed fails, so the
+runner does produce those lines and does not check them.
+
+  test                                                   stored  output  unchecked values
+  tests/bugs/shadowed-lookup.slang                          0       4    0 40000000 40C00000 41400000  (the file is empty: any output passes)
+  tests/compute/generic-list.slang                          1       4    41200000 41200000 41200000
+  tests/compute/generic-struct-with-constraint.slang        1       4    3F800000 3F800000 3F800000
+  tests/hlsl-intrinsic/scalar-double-asuint.slang           5       9    0 1073741824 0 1074266112
+  tests/hlsl-intrinsic/scalar-double-sincos.slang           5       9    90 -41 14 -98
+  tests/autodiff-dstdlib/dstdlib-copysign.slang            21      23    0 0   (slots the test does not write)
+  tests/ir/loop-unroll-1.slang                              1       4    0 0 0 (same)
+  tests/language-feature/interfaces/is-as-dynamic.slang     1       4    0 0 0 (same)
+  tests/language-feature/interfaces/is-as.slang             1       4    0 0 0 (same)
+  tests/language-feature/struct-in-func.slang               1       4    0 0 0 (same)
+  tests/language-feature/types/optional.slang               2       4    0 0   (same)
+
+The first five leave computed values unchecked. Found because the Lean IR interpreter's output
+for these tests was longer than the expectation it was compared with.

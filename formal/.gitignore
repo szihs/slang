@@ -1,0 +1,5 @@
+.lake/
+out/
+/issues/private_patterns.txt
+/issues/latest/
+/issues/index.json

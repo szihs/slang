@@ -1,0 +1,59 @@
+name: Lean verify
+
+# The Lean models live only on the branch `lean-verify` of this fork. A pull request
+# that has this branch as its base gets these checks without containing the models:
+# GitHub runs the workflow on the merge of the pull request branch with the base.
+
+on:
+  pull_request:
+    branches: [lean-verify]
+  push:
+    branches: [lean-verify]
+    paths:
+      - "formal/**"
+      - ".github/workflows/lean-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proofs:
+    name: Lean models and proofs build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: formal
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore the Lake build
+        uses: actions/cache@v4
+        with:
+          path: formal/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml', 'formal/**/*.lean') }}
+          restore-keys: |
+            lake-${{ runner.os }}-
+
+      - name: Build all models, proofs and executables
+        working-directory: formal
+        run: lake build
+
+      - name: Refuse unproved or unchecked steps
+        working-directory: formal
+        run: |
+          # A use in backticks is a mention in a comment, not a use.
+          if grep -rnE '(^|[^`A-Za-z_])(sorry|native_decide)([^`A-Za-z_]|$)|^[[:space:]]*(axiom|unsafe)[[:space:]]' --include='*.lean' Slang ./*.lean; then
+            echo "A Lean file uses sorry, native_decide, axiom or unsafe." >&2
+            exit 1
+          fi

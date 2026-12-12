@@ -1,0 +1,10 @@
+{
+  "F123": {
+    "number": 75,
+    "title": "[F123] The compiler does not stop when an error goes through two catch clauses that do not match"
+  },
+  "F124": {
+    "number": 76,
+    "title": "[F124] A throw statement in a catch body is not checked against the throws clause of the function"
+  }
+}

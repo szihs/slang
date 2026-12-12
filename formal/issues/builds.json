@@ -1,0 +1,12 @@
+[
+  {
+    "id": "mac-debug",
+    "commit": "dc29aa6389",
+    "label": "Debug build, macOS arm64, upstream master at commit dc29aa6389 (2026-12-12)"
+  },
+  {
+    "id": "linux-release",
+    "commit": "dc29aa6389",
+    "label": "Release build, Linux x86_64, upstream master at commit dc29aa6389 (2026-12-12)"
+  }
+]

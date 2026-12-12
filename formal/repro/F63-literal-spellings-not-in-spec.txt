@@ -1,0 +1,23 @@
+Literal spellings the compiler accepts and the spec's grammar (expressions-literal.md:13-125,
+177-260, spec at 969c10a) does not derive. Each was compiled as
+    struct S {}; void main() { S s = LIT; }
+with  slangc f.slang -target spirv-asm -stage compute -entry main -o /dev/null
+at 986e2f3d82; the only diagnostic is E30019, which names the literal's type.
+
+  0x        int          a radix prefix with no digits, value 0
+  0b        int
+  0xu       uint
+  0xll      int64_t
+  0x1.8     float        a hex float with no exponent (the grammar makes `p` mandatory), value 1.5
+  0x1.      float
+  0x.8      float
+  0x.       float        value 0
+  0x.p1     float        value 0
+  0x#INF    float        infinity
+  0x.#INF   float        infinity
+
+Sources: no digit check after the radix prefix (slang-lexer.cpp:2101-2109 and
+getIntegerLiteralValue); _hexFloatLiteralToDouble (slang-lexer.cpp:1028-1040) counts a lone `.`
+as a significand and does not require `p`.
+Lean: Slang.Lex.Theorems w_0x, w_0xu, w_hex_noexp, w_hex_dot_p, w_hex_inf;
+Slang.Lex.Enum disagreements_len3_exact.

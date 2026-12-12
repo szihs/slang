@@ -1,0 +1,74 @@
+name = "slang-formal"
+version = "0.1.0"
+defaultTargets = ["Slang", "layout-oracle"]
+
+[[lean_lib]]
+name = "Slang"
+
+[[lean_exe]]
+name = "layout-oracle"
+root = "LayoutOracle"
+
+[[lean_exe]]
+name = "fold-oracle"
+root = "FoldOracle"
+
+[[lean_exe]]
+name = "bits-oracle"
+root = "BitsOracle"
+
+[[lean_exe]]
+name = "cap-oracle"
+root = "CapOracle"
+
+[[lean_exe]]
+name = "ir-interp"
+root = "IrInterp"
+
+[[lean_exe]]
+name = "conv-oracle"
+root = "ConvOracle"
+
+[[lean_exe]]
+name = "float-oracle"
+root = "FloatOracle"
+
+[[lean_exe]]
+name = "lex-oracle"
+root = "LexOracle"
+
+[[lean_exe]]
+name = "cap-gen"
+root = "CapGen"
+
+[[lean_exe]]
+name = "generics-oracle"
+root = "GenericsOracle"
+
+[[lean_exe]]
+name = "wgsl-oracle"
+root = "WgslOracle"
+
+[[lean_exe]]
+name = "matrix-oracle"
+root = "MatrixOracle"
+
+[[lean_exe]]
+name = "param-oracle"
+root = "ParamOracle"
+
+[[lean_exe]]
+name = "init-oracle"
+root = "InitOracle"
+
+[[lean_exe]]
+name = "errors-oracle"
+root = "ErrorsOracle"
+
+[[lean_exe]]
+name = "modules-oracle"
+root = "ModulesOracle"
+
+[[lean_exe]]
+name = "lambda-oracle"
+root = "LambdaOracle"
