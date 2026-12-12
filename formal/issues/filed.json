@@ -143,17 +143,101 @@
     "number": 136,
     "title": "[F130] The specification says StructuredBuffer<Optional<T>> is not supported, but the compiler accepts it"
   },
+  "F131": {
+    "number": 196,
+    "title": "[F131] `fwd_diff(pow)` and `bwd_diff(pow)` give the value 0 and the derivative 0 when the base is below 1e-6"
+  },
+  "F132": {
+    "number": 197,
+    "title": "[F132] The derivatives of `sqrt`, `rcp` and `length` are incorrect near zero because of a limit of 1e-7"
+  },
+  "F133": {
+    "number": 198,
+    "title": "[F133] `bwd_diff(lerp)` writes the value of `y` into the value part of `s`"
+  },
+  "F134": {
+    "number": 199,
+    "title": "[F134] The derivative of `fmod(x, y)` in `y` is always 0"
+  },
+  "F135": {
+    "number": 200,
+    "title": "[F135] The `float` operator `%` in a `[Differentiable]` function gives internal error E99999 on each target"
+  },
+  "F136": {
+    "number": 201,
+    "title": "[F136] The user guide lists `smoothstep` as differentiable, but the compiler rejects it with E41022"
+  },
+  "F137": {
+    "number": 202,
+    "title": "[F137] For `clamp` with the lower bound above the upper bound, the forward and backward rules disagree"
+  },
+  "F138": {
+    "number": 203,
+    "title": "[F138] `asfloat(asuint(x))` in a `[Differentiable]` function gives the derivative 0 with no diagnostic"
+  },
+  "F139": {
+    "number": 204,
+    "title": "[F139] HLSL output calls `asinh`, `acosh`, `atanh` of a matrix and `fma` of `float3`, and `dxc` rejects them"
+  },
   "F14": {
     "number": 162,
     "title": "[F14] GLSL target: firstbithigh(uint64_t) and reversebits on a uint64_t vector give GLSL that glslang rejects"
+  },
+  "F140": {
+    "number": 205,
+    "title": "[F140] `asinh`, `acosh` and `atanh` of a `double` do not compile on the host C++ target"
   },
   "F15": {
     "number": 77,
     "title": "[F15] The capability ser on HLSL asks for NVAPI and native DXR together, and native DXR code gets E41012"
   },
+  "F151": {
+    "number": 206,
+    "title": "[F151] An `internal` custom backward derivative of module A is used by a differentiable caller in module B"
+  },
+  "F152": {
+    "number": 207,
+    "title": "[F152] The second-order differential of a `Tuple` has the element type `float.Differential`, not `float`"
+  },
+  "F153": {
+    "number": 208,
+    "title": "[F153] The derivative data-flow check rejects calls and stores that lose no derivative"
+  },
+  "F154": {
+    "number": 209,
+    "title": "[F154] The guide gives the forward derivative of a function with an `out` parameter without that parameter"
+  },
+  "F155": {
+    "number": 210,
+    "title": "[F155] Five statements on automatic differentiation in the guide and a design note are not correct"
+  },
+  "F156": {
+    "number": 211,
+    "title": "[F156] A store of a constant into an `inout` parameter keeps the old derivative in `fwd_diff` and `bwd_diff`"
+  },
+  "F157": {
+    "number": 212,
+    "title": "[F157] A local set to a constant and given as `inout` to a call has an uninitialized derivative in `fwd_diff`"
+  },
+  "F158": {
+    "number": 213,
+    "title": "[F158] `bwd_diff` loses part of a gradient when an array is read at a variable index and at a constant index"
+  },
+  "F159": {
+    "number": 214,
+    "title": "[F159] `bwd_diff` gives an incorrect gradient on C++, LLVM and Metal when a branch changes a vector component"
+  },
   "F16": {
     "number": 78,
     "title": "[F16] Two [require] attributes for the same target act as \"and\", but the user guide says they are alternatives"
+  },
+  "F160": {
+    "number": 215,
+    "title": "[F160] `slangi` gives an incorrect derivative for a recursive differentiable function, with no diagnostic"
+  },
+  "F161": {
+    "number": 216,
+    "title": "[F161] An array with a `no_diff` parameter element and an assignment under a branch stops code generation"
   },
   "F17": {
     "number": 79,
