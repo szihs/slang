@@ -137,6 +137,23 @@ def main():
         label = b["label"] if isinstance(b, dict) else str(b)
         out.append(f"- {label}")
     out.append("")
+    out.append("## The models and the checks")
+    out.append("")
+    out.append(
+        "The Lean models, the comparison tools and the reproductions are on the branch `lean-verify` of this "
+        "repository, in the folder `formal/`. The file `formal/README.md` gives the contents of the folder. "
+        "Two checks run for each pull request that has the branch `lean-verify` as its base:"
+    )
+    out.append("")
+    out.append("1. The Lean models and proofs build.")
+    out.append(
+        "2. The saved reproductions run with the compiler of the change. The check fails when a result is different "
+        "from the recorded result. Then the change corrected a finding, or it changed the behaviour of the compiler "
+        "in a different way. The file `formal/ci/README.md` gives the procedure."
+    )
+    out.append("")
+    out.append("AI assistance: an AI assistant wrote this list from the texts of the issues.")
+    out.append("")
     path = os.path.join(ISSUES, "TRACKING.md")
     open(path, "w", encoding="utf-8").write("\n".join(out))
     print("wrote", path, "findings:", len(rows), "areas:", len(sections))

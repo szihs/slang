@@ -279,6 +279,26 @@
     "number": 216,
     "title": "[F161] An array with a `no_diff` parameter element and an assignment under a branch stops code generation"
   },
+  "F162": {
+    "number": 232,
+    "title": "[F162] `bwd_diff` drops the last iteration of a `while (cond)` loop that ends through a `break` in its body"
+  },
+  "F163": {
+    "number": 233,
+    "title": "[F163] `bwd_diff` uses the `return` after a `while (cond)` loop when a `return` inside the loop ran"
+  },
+  "F164": {
+    "number": 234,
+    "title": "[F164] `bwd_diff` of a `while` loop with `&&` in its condition gives an assert or a segmentation fault"
+  },
+  "F165": {
+    "number": 235,
+    "title": "[F165] `bwd_diff` of a `while` loop with `continue` gives a segmentation fault from unbounded recursion"
+  },
+  "F166": {
+    "number": 236,
+    "title": "[F166] `bwd_diff` of a `switch` with fall-through gives an assert or a segmentation fault"
+  },
   "F167": {
     "number": 227,
     "title": "[F167] A `do` loop that runs one time and has a conditional `break` gives SPIR-V that the validator rejects"
