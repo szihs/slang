@@ -1,4 +1,84 @@
 {
+  "F102": {
+    "number": 111,
+    "title": "[F102] A switch case that falls through into a case with only `break` gives invalid SPIR-V"
+  },
+  "F103": {
+    "number": 112,
+    "title": "[F103] A `continue` in `do { } while (false)` gives invalid SPIR-V"
+  },
+  "F104": {
+    "number": 113,
+    "title": "[F104] A deferred assignment of a `?:` with a constant condition loses its value, and SPIR-V output crashes"
+  },
+  "F105": {
+    "number": 114,
+    "title": "[F105] A labelled `break` out of a `switch` on a constant gives the internal error \"The key already exists\""
+  },
+  "F106": {
+    "number": 115,
+    "title": "[F106] With debug info, C++ and CUDA output read an undeclared `st_1` after a `continue` in a `switch` case"
+  },
+  "F107": {
+    "number": 116,
+    "title": "[F107] `[ForceUnroll]` with the literal bound 3 fails after a `switch` with fall-through and `break L3`"
+  },
+  "F108": {
+    "number": 117,
+    "title": "[F108] SPIR-V inlines each call that passes on an `inout` parameter, and a 25 KB program takes 25+ minutes"
+  },
+  "F109": {
+    "number": 118,
+    "title": "[F109] The user guide says that Slang does not support `throw`, but the next chapter documents `throw`"
+  },
+  "F111": {
+    "number": 119,
+    "title": "[F111] Two modules with the same name share their internal functions, and a call goes to the incorrect one"
+  },
+  "F112": {
+    "number": 120,
+    "title": "[F112] A function defined in the primary file and again in an included file of one module gives no error"
+  },
+  "F113": {
+    "number": 121,
+    "title": "[F113] In a method of a struct, a global function wins over a member that an extension adds to the struct"
+  },
+  "F114": {
+    "number": 122,
+    "title": "[F114] A field initializer calls the global function, not the member function with the same name"
+  },
+  "F115": {
+    "number": 123,
+    "title": "[F115] `__exported import` in a file that the module includes with `__include` exports nothing"
+  },
+  "F116": {
+    "number": 124,
+    "title": "[F116] A public generic function can have a constraint on an internal interface, and other modules call it"
+  },
+  "F117": {
+    "number": 125,
+    "title": "[F117] Guide and spec give opposite visibility rules for a member that satisfies an interface requirement"
+  },
+  "F118": {
+    "number": 126,
+    "title": "[F118] A nested `private` struct gives no error, but then its own outer struct does not see it"
+  },
+  "F119": {
+    "number": 127,
+    "title": "[F119] The spec says an `import` applies only to its own file, but the compiler applies it to the full module"
+  },
+  "F120": {
+    "number": 128,
+    "title": "[F120] The user guide's three conditions for a legacy module are not the conditions that the compiler uses"
+  },
+  "F121": {
+    "number": 129,
+    "title": "[F121] `import` inside a namespace is accepted and makes the module visible outside the namespace too"
+  },
+  "F122": {
+    "number": 130,
+    "title": "[F122] User guide chapter 4: two examples give diagnostics, and the visibility of an extension is not given"
+  },
   "F123": {
     "number": 75,
     "title": "[F123] The compiler does not stop when an error goes through two catch clauses that do not match"
@@ -6,5 +86,165 @@
   "F124": {
     "number": 76,
     "title": "[F124] A throw statement in a catch body is not checked against the throws clause of the function"
+  },
+  "F125": {
+    "number": 131,
+    "title": "[F125] A throw statement straight to a catch-all clause gives an assert or a segmentation fault"
+  },
+  "F126": {
+    "number": 132,
+    "title": "[F126] A do/catch statement in a defer body gives a segmentation fault when its do body can not throw"
+  },
+  "F127": {
+    "number": 133,
+    "title": "[F127] A later catch clause of the same do statement gets an error from the body of an earlier clause"
+  },
+  "F128": {
+    "number": 134,
+    "title": "[F128] A deferred statement runs before the catch body when a try comes before the defer in the do body"
+  },
+  "F129": {
+    "number": 135,
+    "title": "[F129] The user guide says if (let x = c) works on Conditional<T, hasValue>, but the compiler rejects it"
+  },
+  "F130": {
+    "number": 136,
+    "title": "[F130] The specification says StructuredBuffer<Optional<T>> is not supported, but the compiler accepts it"
+  },
+  "F15": {
+    "number": 77,
+    "title": "[F15] The capability ser on HLSL asks for NVAPI and native DXR together, and native DXR code gets E41012"
+  },
+  "F16": {
+    "number": 78,
+    "title": "[F16] Two [require] attributes for the same target act as \"and\", but the user guide says they are alternatives"
+  },
+  "F17": {
+    "number": 79,
+    "title": "[F17] raytracing_lss asks for the LSS capability in an any-hit shader but not in a closest-hit shader"
+  },
+  "F18": {
+    "number": 80,
+    "title": "[F18] The user guide reads | in capabilities as \"or\", but the compiler merges alternatives on one target"
+  },
+  "F22": {
+    "number": 81,
+    "title": "[F22] slangi converts a value to bool with a plain cast, so bool(2u) == true is false and bool(0.5f) is false"
+  },
+  "F23": {
+    "number": 82,
+    "title": "[F23] slangi reads a shift count with the type of the left operand: uint64_t2(1, 1) << uint2(1, 2) is (2, 1)"
+  },
+  "F24": {
+    "number": 83,
+    "title": "[F24] slangi gives incorrect values for arithmetic between a vector or matrix and a scalar: int3(1, 2, 3) * 4"
+  },
+  "F25": {
+    "number": 84,
+    "title": "[F25] slangi printf drops a conversion at the end of the format, reads %ld as 32 bits, does not parse + # h"
+  },
+  "F27": {
+    "number": 85,
+    "title": "[F27] Options on an INTERPRET test line have no effect: slang-test gives them to the program, not to slangi"
+  },
+  "F33": {
+    "number": 86,
+    "title": "[F33] `static const bool s = 2 && 4;` is rejected, and the type of `int && int` depends on where it is written"
+  },
+  "F34": {
+    "number": 87,
+    "title": "[F34] Scalar to matrix conversion rejects `half` to `float2x2` and narrows `float` to `half2x2` silently"
+  },
+  "F35": {
+    "number": 88,
+    "title": "[F35] Warning E30082 occurs on operator operands, but the specification limits it to function-call arguments"
+  },
+  "F36": {
+    "number": 89,
+    "title": "[F36] The specification omits 13 implicit conversions that the compiler accepts, such as `int8_t` to `uint`"
+  },
+  "F37": {
+    "number": 90,
+    "title": "[F37] Two pages of the specification disagree on the `*` operator for a matrix and a vector"
+  },
+  "F38": {
+    "number": 91,
+    "title": "[F38] The specification signatures give `bool << 1` the type `bool` and accept float operands of `<<` and `&`"
+  },
+  "F51": {
+    "number": 92,
+    "title": "[F51] `c ? m : i` with an `int16_t` matrix and an `int` cuts the `int` to 16 bits with no warning"
+  },
+  "F52": {
+    "number": 93,
+    "title": "[F52] With `extern` and `export` overloads, the result of overload resolution depends on the declaration order"
+  },
+  "F53": {
+    "number": 94,
+    "title": "[F53] `printf` after a loop loses its arguments in the C++, CUDA and HLSL output"
+  },
+  "F54": {
+    "number": 95,
+    "title": "[F54] The specification says Slang 2026 has no comma operator, but the compiler keeps it outside parentheses"
+  },
+  "F55": {
+    "number": 96,
+    "title": "[F55] Unary minus on a float matrix does not compile on the CPU target: no member named 'rows' in 'Vector'"
+  },
+  "F67": {
+    "number": 97,
+    "title": "[F67] slang-test does not check the output lines of a compute test past the end of its stored expectation"
+  },
+  "F68": {
+    "number": 98,
+    "title": "[F68] slangc stops with a segmentation fault when an interface value goes to a base interface two levels up"
+  },
+  "F69": {
+    "number": 99,
+    "title": "[F69] A member of a generic extension hides the own member of the type in generic code and in interface calls"
+  },
+  "F70": {
+    "number": 100,
+    "title": "[F70] A type can conform to one interface two times with no diagnostic, and the file order selects the methods"
+  },
+  "F71": {
+    "number": 101,
+    "title": "[F71] Two modules can export the same link-time name, and the order of the modules selects the definition"
+  },
+  "F72": {
+    "number": 102,
+    "title": "[F72] The operators << and >> do not exist for a generic type T : IInteger or T : ILogical"
+  },
+  "F73": {
+    "number": 103,
+    "title": "[F73] An extension member replaces a default method of an interface with no override keyword and no diagnostic"
+  },
+  "F74": {
+    "number": 104,
+    "title": "[F74] Three generics rules differ in specification and compiler: half in inference, static const types, packs"
+  },
+  "F75": {
+    "number": 105,
+    "title": "[F75] Six statements in user guide chapters 6 and 10 do not agree with the compiler"
+  },
+  "F76": {
+    "number": 106,
+    "title": "[F76] A debug build asserts \"Invalid op\" for a static const requirement read through an interface value"
+  },
+  "F77": {
+    "number": 107,
+    "title": "[F77] A derived interface can not override a default method, and a redeclaration makes a second requirement"
+  },
+  "F78": {
+    "number": 108,
+    "title": "[F78] createDynamicObject of a type not in the -conformance list gives an object of a different type"
+  },
+  "F79": {
+    "number": 109,
+    "title": "[F79] The operator ?: rejects two values of the same interface type"
+  },
+  "F80": {
+    "number": 110,
+    "title": "[F80] A constructor that an extension adds to an enum is not called when its parameter is a different enum"
   }
 }
