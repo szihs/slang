@@ -38,6 +38,10 @@ name = "lex-oracle"
 root = "LexOracle"
 
 [[lean_exe]]
+name = "diff-oracle"
+root = "DiffOracle"
+
+[[lean_exe]]
 name = "cap-gen"
 root = "CapGen"
 
@@ -72,3 +76,11 @@ root = "ModulesOracle"
 [[lean_exe]]
 name = "lambda-oracle"
 root = "LambdaOracle"
+
+[[lean_exe]]
+name = "diffrules-oracle"
+root = "DiffRulesOracle"
+
+[[lean_exe]]
+name = "diffsig-oracle"
+root = "DiffSigOracle"

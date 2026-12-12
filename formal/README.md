@@ -20,24 +20,27 @@ The folder is only on the branch `lean-verify` of this fork. It is not part of
 
 ## Areas
 
-| Area                                                          | Folder              | Lean files | Theorems |
-| ------------------------------------------------------------- | ------------------- | ---------- | -------- |
-| Struct layout (C, std140, std430, D3D constant buffers, WGSL) | `Slang/Layout/`     | 13         | 183      |
-| Integer bit operations                                        | `Slang/Bits/`       | 5          | 312      |
-| Constant folding                                              | `Slang/Fold/`       | 8          | 59       |
-| Capabilities                                                  | `Slang/Capability/` | 11         | 95       |
-| IR meaning (interpreter for a part of the IR)                 | `Slang/IR/`         | 10         | 29       |
-| Conversions and overload resolution                           | `Slang/Conv/`       | 5          | 49       |
-| Floating-point constants                                      | `Slang/Float/`      | 4          | 46       |
-| Literals and the preprocessor                                 | `Slang/Lex/`        | 8          | 33       |
-| Interfaces and generics                                       | `Slang/Generics/`   | 6          | 38       |
-| Vectors and matrices                                          | `Slang/Matrix/`     | 3          | 26       |
-| Parameter passing and order of evaluation                     | `Slang/Param/`      | 5          | 26       |
-| Initialization, enums and bit fields                          | `Slang/Init/`       | 4          | 17       |
-| Lambdas                                                       | `Slang/Lambda/`     | 2          | 21       |
-| Modules, visibility and name lookup                           | `Slang/Modules/`    | 5          | 55       |
-| Error handling and `defer`                                    | `Slang/Errors/`     | 5          | 34       |
-| Total                                                         |                     | 94         | 1023     |
+| Area                                                             | Folder              | Lean files | Theorems |
+| ---------------------------------------------------------------- | ------------------- | ---------- | -------- |
+| Struct layout (C, std140, std430, D3D constant buffers, WGSL)    | `Slang/Layout/`     | 13         | 183      |
+| Integer bit operations                                           | `Slang/Bits/`       | 5          | 312      |
+| Constant folding                                                 | `Slang/Fold/`       | 8          | 59       |
+| Capabilities                                                     | `Slang/Capability/` | 11         | 95       |
+| IR meaning (interpreter for a part of the IR)                    | `Slang/IR/`         | 10         | 29       |
+| Conversions and overload resolution                              | `Slang/Conv/`       | 5          | 49       |
+| Floating-point constants                                         | `Slang/Float/`      | 4          | 46       |
+| Literals and the preprocessor                                    | `Slang/Lex/`        | 8          | 33       |
+| Interfaces and generics                                          | `Slang/Generics/`   | 6          | 38       |
+| Vectors and matrices                                             | `Slang/Matrix/`     | 3          | 26       |
+| Parameter passing and order of evaluation                        | `Slang/Param/`      | 5          | 26       |
+| Initialization, enums and bit fields                             | `Slang/Init/`       | 4          | 17       |
+| Lambdas                                                          | `Slang/Lambda/`     | 2          | 21       |
+| Modules, visibility and name lookup                              | `Slang/Modules/`    | 5          | 55       |
+| Error handling and `defer`                                       | `Slang/Errors/`     | 5          | 34       |
+| Automatic differentiation: signatures and type rules             | `Slang/DiffSig/`    | 3          | 33       |
+| Automatic differentiation: derivative rules of the core module   | `Slang/DiffRules/`  | 2          | 63       |
+| Automatic differentiation: forward and backward mode of programs | `Slang/Diff/`       | 3          | 52       |
+| Total                                                            |                     | 102        | 1171     |
 
 A theorem here is a statement about a model, checked by the Lean kernel. No
 file uses `sorry`, an added axiom, `native_decide` or `unsafe`. A theorem says

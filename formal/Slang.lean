@@ -58,3 +58,11 @@ import Slang.Errors.Sim
 import Slang.Errors.Defer
 import Slang.Errors.Open
 import Slang.Errors.Oracle
+import Slang.DiffSig.Core
+import Slang.DiffSig.Theorems
+import Slang.DiffSig.Rules
+import Slang.DiffRules.Model
+import Slang.DiffRules.Theorems
+import Slang.Diff.Core
+import Slang.Diff.Theorems
+import Slang.Diff.Examples
