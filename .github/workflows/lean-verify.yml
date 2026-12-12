@@ -51,11 +51,11 @@ jobs:
           free -g
 
       # Lake builds as many modules at a time as the runner has threads, and it has no limit
-      # for memory. Two proof files need 8 GB to 11 GB each (kernel evaluation of large
-      # `decide` proofs), and four large files together need more than the 16 GB of a hosted
-      # runner: the build then fails with "resource exhausted (error code: 12, not enough
-      # memory)". One thread makes Lake build one module at a time. The cache keeps the
-      # result, so a later run builds only the modules that changed.
+      # for memory. Two proof files that Lake can build at the same time have a peak of 8 GB
+      # and 11 GB (kernel evaluation of large `decide` proofs), and a hosted runner has
+      # 16 GB. With one thread, Lake builds one module at a time, so the peak of the build is
+      # the peak of one module. The cache keeps the result, so a later run builds only the
+      # modules that changed.
       - name: Build all models, proofs and executables
         working-directory: formal
         env:

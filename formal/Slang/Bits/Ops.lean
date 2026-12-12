@@ -21,6 +21,16 @@ namespace Slang.Bits
 set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 4000000
 
+/-
+`bits_solve` starts the SAT solver as a child process. With asynchronous elaboration, Lean
+checks many of the theorem bodies of this file at the same time. On a Linux machine with
+16 GB of memory, the system call that starts a child process then fails for some of them,
+and Lean reports "resource exhausted (error code: 12, not enough memory)". We elaborate
+this file sequentially, so that only one solver process starts at a time. The option changes
+the order of the work. It does not change what is proved.
+-/
+set_option Elab.async false
+
 /-! ## 1. Per-type grid -/
 
 /-! ### countbits -/
