@@ -9,7 +9,8 @@
 // and owned memory locations) are documented at the top of the header.
 //
 // The pass handles one function at a time and never needs information from another function,
-// because the conventions fix what each side of a call does. `processFunction` is the body of
+// because the conventions fix what each side of a call does. The initializer of a global variable
+// is handled like a function that returns the initial value. `processFunction` is the body of
 // the pass; the comment at the start of its body lists the steps and shows them on an example.
 // The sections of this file provide what those steps need:
 //
@@ -25,6 +26,9 @@
 //   object is freed.
 // * "Lifetimes of local variables" decides which of the `keepAliveUntilHere` markers that
 //   lowering emitted for local variables extend the lifetime of a value.
+// * "Lifetimes of temporaries" gives the temp scopes that lowering emitted for full
+//   expressions their storage. It runs as a pass of its own, `materializeTempScopes`, long
+//   before the rest, and leaves variables and markers that the other sections handle.
 //
 // The pass counts the references of a value as a whole. It emits one `retain` or `release` for
 // a value of any reference-holding type, such as a struct with a class-typed field, and
@@ -142,7 +146,7 @@ void removeKeepAliveMarker(IRInst* keepAlive)
 }
 
 /// Return the `keepAliveUntilHere` markers of `func`.
-List<IRInst*> collectKeepAliveMarkers(IRFunc* func)
+List<IRInst*> collectKeepAliveMarkers(IRGlobalValueWithCode* func)
 {
     List<IRInst*> keepAlives;
     for (auto block : func->getBlocks())
@@ -156,19 +160,41 @@ List<IRInst*> collectKeepAliveMarkers(IRFunc* func)
     return keepAlives;
 }
 
-/// Remove the `keepAliveUntilHere` markers among the descendants of `parent`.
-void removeKeepAliveMarkersIn(IRInst* parent)
+/// Remove the `keepAliveUntilHere` markers and the holds and ends of temp scopes among the
+/// descendants of `parent`, and add the `beginTempScope` instructions there to `scopes`.
+void removeLifetimeMarkersIn(IRInst* parent, List<IRInst*>& scopes)
 {
     IRInst* next = nullptr;
     for (auto child = parent->getFirstChild(); child; child = next)
     {
         next = child->getNextInst();
-        if (child->getOp() == kIROp_KeepAliveUntilHere)
+        switch (child->getOp())
+        {
+        case kIROp_KeepAliveUntilHere:
             removeKeepAliveMarker(child);
-        else
-            removeKeepAliveMarkersIn(child);
+            break;
+        case kIROp_HoldLifetimeInTempScope:
+        case kIROp_EndTempScope:
+            child->removeAndDeallocate();
+            break;
+        case kIROp_BeginTempScope:
+            // The holds and the end of the scope use this instruction and come after it.
+            scopes.add(child);
+            break;
+        default:
+            removeLifetimeMarkersIn(child, scopes);
+            break;
+        }
     }
 }
+
+/// The instructions of one temp scope of a function, each list in the order of the function.
+struct TempScopeInsts
+{
+    IRInst* begin = nullptr;
+    List<IRInst*> holds;
+    List<IRInst*> ends;
+};
 
 /// Implements `insertExplicitOwnership`: plans and inserts the `retain` and `release`
 /// instructions of one function at a time. The answers about types live in the shared
@@ -241,7 +267,7 @@ struct ExplicitOwnershipPass
 
     /// Remove the `keepAliveUntilHere` markers of `func` whose effect the program cannot observe:
     /// the ones that delay a release that runs no code of the program.
-    void removeUnobservableKeepAliveMarkers(IRFunc* func)
+    void removeUnobservableKeepAliveMarkers(IRGlobalValueWithCode* func)
     {
         // Lowering marks where each local variable that holds a class reference goes out of
         // scope or is assigned, without knowing what the release of its value does. Consider:
@@ -264,6 +290,190 @@ struct ExplicitOwnershipPass
             if (!canReleaseRunUserCode(m_context, value->getDataType()))
                 removeKeepAliveMarker(keepAlive);
         }
+    }
+
+    // ## Lifetimes of temporaries
+
+    /// Add to `references` the class references and COM references in `value` whose release
+    /// the program can observe, in the order of the elements of `value`. The instructions that
+    /// read them out of `value` are emitted with `builder`.
+    void collectObservableReferences(IRBuilder& builder, IRInst* value, List<IRInst*>& references)
+    {
+        // Consider a temporary of type `struct Entry { Guard guard; Node node; int id; }`,
+        // where the class `Guard` declares `__deinit` and the class `Node` does not. The
+        // program can tell when the guard is destroyed, so the scope has to keep it alive.
+        // Releasing the node only frees memory, so the node is released after its last use,
+        // like a local variable of type `Node` (see `removeUnobservableKeepAliveMarkers`).
+        auto type = as<IRType>(unwrapAttributedType(value->getDataType()));
+        if (!canReleaseRunUserCode(m_context, type))
+            return;
+
+        // `Optional`, tuple and interface values are structs by now, so a value that holds a
+        // reference is a reference, a struct or an array.
+        if (auto structType = as<IRStructType>(type))
+        {
+            for (auto field : structType->getFields())
+            {
+                auto fieldType = field->getFieldType();
+                if (!canReleaseRunUserCode(m_context, fieldType))
+                    continue;
+                collectObservableReferences(
+                    builder,
+                    builder.emitFieldExtract(fieldType, value, field->getKey()),
+                    references);
+            }
+            return;
+        }
+        if (auto arrayType = as<IRArrayType>(type))
+        {
+            auto elementCount = getIntVal(arrayType->getElementCount());
+            for (IRIntegerValue i = 0; i < elementCount; i++)
+            {
+                collectObservableReferences(
+                    builder,
+                    builder.emitElementExtract(value, i),
+                    references);
+            }
+            return;
+        }
+        SLANG_RELEASE_ASSERT(
+            type->getOp() == kIROp_ClassRefType || type->getOp() == kIROp_ComPtrType);
+        references.add(value);
+    }
+
+    /// Replace the instructions of `scope` with variables that hold the references that the
+    /// scope keeps alive.
+    void materializeTempScope(TempScopeInsts const& scope)
+    {
+        // Consider `useId(flag ? makeGuard().id : 0);`, where the class `Guard` declares
+        // `__deinit`. Lowering emits:
+        //
+        //     block %entry:
+        //         %scope = beginTempScope
+        //         ifElse(%flag, %then, %else, %merge)
+        //     block %then:
+        //         %guard = call makeGuard()
+        //         holdLifetimeInTempScope(%scope, %guard)
+        //         %id = load(get_field_addr(%guard, id))
+        //         unconditionalBranch(%merge, %id)
+        //     block %else:
+        //         unconditionalBranch(%merge, 0)
+        //     block %merge(%arg : Int):
+        //         call useId(%arg)
+        //         endTempScope(%scope)
+        //
+        // The guard has to stay alive until `useId` has returned, but `%merge` cannot refer
+        // to `%guard`, which exists on one path only. We give the scope a variable for the
+        // reference, which holds null until the hold stores into it, and read the variable
+        // where the scope ends:
+        //
+        //     block %entry:
+        //         %slot = var : Ptr(ClassRef(Guard))
+        //         store(%slot, nullptr)
+        //         ifElse(%flag, %then, %else, %merge)
+        //     block %then:
+        //         %guard = call makeGuard()
+        //         store(%slot, %guard)
+        //         ...
+        //     block %merge(%arg : Int):
+        //         call useId(%arg)
+        //         keepAliveUntilHere(load(%slot))
+        //
+        // The variable is now a local variable like any other. The marker keeps it in use
+        // until the end of the scope, and `insertExplicitOwnership` releases what it holds
+        // behind the marker, and on a path that leaves the expression before the marker, as a
+        // call that throws does, where that path leaves. A null reference is released
+        // without effect, so the path through `%else` needs no code of its own. SSA
+        // construction usually turns the variable into a value on the way there.
+        //
+        // The language allows no null class reference, but the IR does, and a variable is
+        // null exactly when its hold has not run. Each hold gets variables of its own, so the
+        // copies that specialization makes of a hold in the pattern of an `expand` keep one
+        // object each.
+        IRBuilder builder(m_module);
+        IRBuilder slotBuilder(m_module);
+        slotBuilder.setInsertBefore(scope.begin);
+
+        List<List<IRVar*>> slotsOfHolds;
+        for (auto hold : scope.holds)
+        {
+            builder.setInsertBefore(hold);
+            List<IRInst*> references;
+            collectObservableReferences(builder, hold->getOperand(1), references);
+
+            List<IRVar*> slots;
+            for (auto reference : references)
+            {
+                auto referenceType = reference->getDataType();
+                auto slot = slotBuilder.emitVar(referenceType);
+                slotBuilder.emitStore(slot, slotBuilder.getNullPtrValue(referenceType));
+                builder.emitStore(slot, reference);
+                slots.add(slot);
+            }
+            slotsOfHolds.add(_Move(slots));
+            hold->removeAndDeallocate();
+        }
+
+        // The temporaries are released in the reverse order of their creation, and the
+        // references of one temporary in the order of its elements, as a `release` of the
+        // whole value would release them.
+        for (auto end : scope.ends)
+        {
+            builder.setInsertBefore(end);
+            for (Index i = slotsOfHolds.getCount() - 1; i >= 0; i--)
+            {
+                for (auto slot : slotsOfHolds[i])
+                    builder.emitKeepAliveUntilHere(builder.emitLoad(slot));
+            }
+            end->removeAndDeallocate();
+        }
+        scope.begin->removeAndDeallocate();
+    }
+
+    /// Replace the temp scopes of `func` with variables that hold the references that the
+    /// scopes keep alive.
+    void materializeTempScopes(IRGlobalValueWithCode* func)
+    {
+        // The holds of a scope are collected in the order of the blocks of the function,
+        // which is the order in which lowering, and later specialization and inlining,
+        // emitted them.
+        List<TempScopeInsts> scopes;
+        Dictionary<IRInst*, Index> scopeIndices;
+        auto getScope = [&](IRInst* begin) -> TempScopeInsts&
+        {
+            SLANG_RELEASE_ASSERT(begin->getOp() == kIROp_BeginTempScope);
+            Index index = 0;
+            if (!scopeIndices.tryGetValue(begin, index))
+            {
+                index = scopes.getCount();
+                scopes.add(TempScopeInsts{begin, {}, {}});
+                scopeIndices[begin] = index;
+            }
+            return scopes[index];
+        };
+        for (auto block : func->getBlocks())
+        {
+            for (auto inst : block->getChildren())
+            {
+                switch (inst->getOp())
+                {
+                case kIROp_BeginTempScope:
+                    getScope(inst);
+                    break;
+                case kIROp_HoldLifetimeInTempScope:
+                    getScope(inst->getOperand(0)).holds.add(inst);
+                    break;
+                case kIROp_EndTempScope:
+                    getScope(inst->getOperand(0)).ends.add(inst);
+                    break;
+                default:
+                    break;
+                }
+            }
+        }
+
+        for (auto& scope : scopes)
+            materializeTempScope(scope);
     }
 
     // ## References without a value
@@ -362,6 +572,64 @@ struct ExplicitOwnershipPass
         builder.emitReturn(builder.emitDefaultConstruct(valueType, true, &m_nullReferencePolicy));
     }
 
+    /// Store a value whose references are null into the memory at `address`, at the insertion
+    /// point of `builder`.
+    void emitStoreOfNullReferences(IRBuilder& builder, IRInst* address)
+    {
+        auto valueType = cast<IRPtrTypeBase>(address->getDataType())->getValueType();
+        builder.emitStore(
+            address,
+            builder.emitDefaultConstruct(valueType, true, &m_nullReferencePolicy));
+    }
+
+    /// Return whether `paramType` is the type of an `out` parameter whose value holds counted
+    /// references.
+    bool isOutParamOfCountedReferences(IRType* paramType)
+    {
+        auto outParamType = as<IROutParamType>(paramType);
+        return outParamType && holdsCountedReferences(m_context, outParamType->getValueType());
+    }
+
+    /// Store a value whose references are null into every argument that a call in `func` passes
+    /// to an `out` parameter of a reference-holding type, right before the call.
+    void clearOutArguments(IRGlobalValueWithCode* func)
+    {
+        // Consider `produceNode(node)` for `void produceNode(out Node node)`, where `node`
+        // holds an object before the call. The memory of an `out` parameter has no value as far
+        // as the callee knows, so the callee releases nothing when it stores its result there,
+        // and the caller has to give up the references of the argument first:
+        //
+        //     %old = load(%node)
+        //     store(%node, nullptr)
+        //     release(%old)
+        //     call produceNode(%node)
+        //
+        // We add only the store here. It is a store like any other to the steps of
+        // `processFunction`, which release the value that a store overwrites. Storing the null
+        // reference, rather than only releasing the old value, also keeps the argument defined
+        // when the callee returns without writing it, as a callee that throws does.
+        IRBuilder builder(m_module);
+        for (auto block : func->getBlocks())
+        {
+            for (auto inst : block->getChildren())
+            {
+                auto call = as<IRCall>(inst);
+                if (!call)
+                    continue;
+                auto funcType = as<IRFuncType>(call->getCallee()->getDataType());
+                SLANG_RELEASE_ASSERT(funcType);
+                SLANG_ASSERT(call->getArgCount() == funcType->getParamCount());
+                for (UInt i = 0; i < call->getArgCount(); i++)
+                {
+                    if (!isOutParamOfCountedReferences(funcType->getParamType(i)))
+                        continue;
+                    builder.setInsertBefore(call);
+                    emitStoreOfNullReferences(builder, call->getArg(i));
+                }
+            }
+        }
+    }
+
     // ## Classification
 
     /// Classify an instruction that produces a reference-holding value. Every other producer is
@@ -377,6 +645,8 @@ struct ExplicitOwnershipPass
         case kIROp_MakeArray:
         case kIROp_MakeTuple:
         case kIROp_UpdateElement:
+        case kIROp_MakeExistential:
+        case kIROp_MakeExistentialWithRTTI:
             return ProducerKind::Owned;
 
         case kIROp_Load:
@@ -440,6 +710,12 @@ struct ExplicitOwnershipPass
         case kIROp_UnconditionalBranch:
         case kIROp_Loop:
             // A tracked value is never a block, so a use by a branch is a block argument.
+            return OperandOwnership::Acquire;
+        case kIROp_MakeExistential:
+        case kIROp_MakeExistentialWithRTTI:
+            // The only interface values left when the pass runs are COM references, which
+            // `makeExistential` makes from a class reference. The COM reference holds the
+            // object as the class reference does, so it keeps the reference of its operand.
             return OperandOwnership::Acquire;
         default:
             return OperandOwnership::Borrow;
@@ -566,7 +842,7 @@ struct ExplicitOwnershipPass
 
     /// Record the position of every instruction of `func`, so that `getInstOrder` can tell which
     /// of two instructions of one block comes first.
-    void numberInsts(IRFunc* func)
+    void numberInsts(IRGlobalValueWithCode* func)
     {
         m_instOrder.clear();
         Index order = 0;
@@ -579,19 +855,26 @@ struct ExplicitOwnershipPass
 
     Index getInstOrder(IRInst* inst) { return m_instOrder.getValue(inst); }
 
-    /// Return the store that gives `variable` its first value, if nothing can access the
-    /// variable before that store. `users` are the users of `variable`.
-    IRStore* findInitializingStore(IRVar* variable, List<IRInst*> const& users)
+    /// Return the store that gives the memory of `storage`, a local variable or an `out`
+    /// parameter, its first value, if nothing can access the memory before that store. `users`
+    /// are the users of `storage`.
+    IRStore* findInitializingStore(IRInst* storage, List<IRInst*> const& users)
     {
         // Consider `Node node = makeChain(3);`, which lowers to `%node = var` followed by
         // `store(%node, %chain)`. The store is the first user of `%node` in the block that
         // declares it, so nothing reads the variable before the store runs. Such a variable
         // needs no initial value, and its first store overwrites nothing that would have to be
-        // released.
+        // released. The same holds for an `out` parameter whose first user in the entry block
+        // is a store to it, because its memory has no value when the function starts.
         IRInst* firstUser = nullptr;
         for (auto user : users)
         {
-            if (user->getParent() != variable->getParent())
+            if (user->getParent() != storage->getParent())
+                continue;
+
+            // Computing the address of a part of the variable accesses nothing; the
+            // instructions that use that address are among `users` themselves.
+            if (isAddressProjection(user))
                 continue;
             if (!firstUser || getInstOrder(user) < getInstOrder(firstUser))
                 firstUser = user;
@@ -599,7 +882,7 @@ struct ExplicitOwnershipPass
         if (!firstUser)
             return nullptr;
         auto store = as<IRStore>(firstUser);
-        if (!store || store->getPtr() != variable)
+        if (!store || store->getPtr() != storage)
             return nullptr;
         return store;
     }
@@ -685,8 +968,12 @@ struct ExplicitOwnershipPass
 
     /// Make the counting of the references in `func` explicit, so that on every path each owned
     /// reference is either released or acquired by a use, exactly once.
-    void processFunction(IRFunc* func)
+    void processFunction(IRGlobalValueWithCode* func)
     {
+        // `func` is a function or the initializer of a global variable. An initializer is the
+        // body of a function without parameters whose `return` gives the variable its initial
+        // value, so the variable acquires the reference as the caller of a function does.
+        //
         // Each value and each variable of a reference-holding type either owns the references it
         // holds or borrows them from something that outlives it, following the rules in the
         // header.
@@ -794,11 +1081,16 @@ struct ExplicitOwnershipPass
         // that replace them are classified and counted like any other value.
         replaceUndefinedReferences(func);
 
+        // The caller of a function empties the arguments that it passes to `out` parameters.
+        // The stores that do so are counted in the steps below like the stores of the program.
+        clearOutArguments(func);
+
         // Step 1: collect the variables and values that hold references, and classify the
         // values. Parameters of the entry block are borrowed from the caller, and other block
         // parameters are owned. A borrowed result is retained right after it, which makes it
         // owned, unless it is a projection of an SSA aggregate that every use borrows.
         List<IRVar*> variables;
+        List<IRParam*> outParameters;
         List<IRInst*> borrowedValues;
         List<IRInst*> ownedValues;
         List<IRInst*> stores;
@@ -830,13 +1122,16 @@ struct ExplicitOwnershipPass
                         variables.add(variable);
                     continue;
                 }
-                if (!holdsCountedReferences(m_context, inst->getDataType()))
-                    continue;
-                if (as<IRParam>(inst))
+                if (auto param = as<IRParam>(inst))
                 {
-                    (block == entryBlock ? borrowedValues : ownedValues).add(inst);
+                    if (block == entryBlock && isOutParamOfCountedReferences(param->getDataType()))
+                        outParameters.add(param);
+                    else if (holdsCountedReferences(m_context, param->getDataType()))
+                        (block == entryBlock ? borrowedValues : ownedValues).add(param);
                     continue;
                 }
+                if (!holdsCountedReferences(m_context, inst->getDataType()))
+                    continue;
 
                 if (inst->getOp() == kIROp_UpdateElement)
                     elementUpdates.add(inst);
@@ -887,6 +1182,7 @@ struct ExplicitOwnershipPass
         Dictionary<IRUse*, Index> edgeReleaseIndices;
         HashSet<IRInst*> initializingStores;
         List<IRVar*> variablesWithoutInitializingStore;
+        List<IRParam*> outParametersWithoutInitializingStore;
         auto getEdgeReleases = [&](IRUse* edgeUse) -> EdgeReleases&
         {
             Index index = 0;
@@ -980,6 +1276,19 @@ struct ExplicitOwnershipPass
                 variablesWithoutInitializingStore.add(variable);
         }
 
+        // The memory of an `out` parameter has no value when the function starts, and it
+        // belongs to the caller, so the function gives it a first value like a variable but
+        // never releases what it holds at the end.
+        for (auto param : outParameters)
+        {
+            UserList users;
+            collectUsers(param, users);
+            if (auto store = findInitializingStore(param, users.list))
+                initializingStores.add(store);
+            else
+                outParametersWithoutInitializingStore.add(param);
+        }
+
         // Step 4: apply the plan. Positions are relative to instructions that already exist,
         // so the order of application does not matter.
         for (auto retain : retains)
@@ -1018,9 +1327,20 @@ struct ExplicitOwnershipPass
             builder.emitStore(variable, noReferences);
         }
 
+        // An `out` parameter that the function may access before a first store in the entry
+        // block starts out holding no references as well, so that every store to it can
+        // release the value the function stored before. The caller left nothing to release
+        // there, so this store overwrites the memory without reading it.
+        for (auto param : outParametersWithoutInitializingStore)
+        {
+            builder.setInsertBefore(entryBlock->getFirstOrdinaryInst());
+            emitStoreOfNullReferences(builder, param);
+        }
+
         // A store overwrites the references at its destination, so it releases them once the
         // new value is in place. Releasing after the store keeps `x = x` correct. The store
-        // that gives a variable its first value overwrites nothing; see `findInitializingStore`.
+        // that gives a variable or an `out` parameter its first value overwrites nothing; see
+        // `findInitializingStore`.
         for (auto inst : stores)
         {
             auto store = cast<IRStore>(inst);
@@ -1063,31 +1383,34 @@ struct ExplicitOwnershipPass
         // pass adds functions to the module as it works: `IRBuilder::emitDefaultConstruct`
         // builds a long array in a function of its own. Such a function stores only null
         // references, so it needs no counting and is not processed.
-        bool hasClassType = false;
-        List<IRFunc*> funcs;
-        List<IRGlobalVar*> globalVars;
+        bool hasCountedReferenceType = false;
+        List<IRGlobalValueWithCode*> funcs;
+        List<IRGlobalVar*> globalVarsWithoutInitializer;
         for (auto inst : m_module->getGlobalInsts())
         {
-            if (as<IRClassDataType>(inst))
-                hasClassType = true;
+            // A module can hold COM references without declaring a class, when the objects
+            // behind them come from native code.
+            if (as<IRClassDataType>(inst) || as<IRComPtrType>(inst))
+                hasCountedReferenceType = true;
             else if (auto func = as<IRFunc>(inst))
             {
                 if (func->getFirstBlock())
                     funcs.add(func);
             }
             else if (auto globalVar = as<IRGlobalVar>(inst))
-                globalVars.add(globalVar);
+            {
+                // The initializer of a global variable is processed like a function.
+                if (globalVar->getFirstBlock())
+                    funcs.add(globalVar);
+                else
+                    globalVarsWithoutInitializer.add(globalVar);
+            }
         }
-        if (!hasClassType)
+        if (!hasCountedReferenceType)
             return;
 
-        for (auto globalVar : globalVars)
-        {
-            if (globalVar->getFirstBlock())
-                replaceUndefinedReferences(globalVar);
-            else
-                initializeGlobalVar(globalVar);
-        }
+        for (auto globalVar : globalVarsWithoutInitializer)
+            initializeGlobalVar(globalVar);
 
         for (auto func : funcs)
             processFunction(func);
@@ -1134,7 +1457,10 @@ bool holdsCountedReferences(ExplicitOwnershipContext& context, IRType* type)
         {
             return doesTypeOrAnyNestedComponentSatisfyPredicate(
                 type,
-                [](IRType* candidate) { return candidate->getOp() == kIROp_ClassRefType; });
+                [](IRType* candidate) {
+                    return candidate->getOp() == kIROp_ClassRefType ||
+                           candidate->getOp() == kIROp_ComPtrType;
+                });
         });
 }
 
@@ -1147,19 +1473,6 @@ bool CountedReferenceOpPolicy::doesOpAffectType(IROp op, IRType* type) const
 {
     SLANG_RELEASE_ASSERT(isElementwiseOp(op));
     return holdsCountedReferences(m_context, type);
-}
-
-bool holdsComReferences(ExplicitOwnershipContext& context, IRType* type)
-{
-    return getOrComputeAnswer(
-        context.holdsComReferencesCache,
-        type,
-        [&]()
-        {
-            return doesTypeOrAnyNestedComponentSatisfyPredicate(
-                type,
-                [](IRType* candidate) { return isComInterfaceType(candidate); });
-        });
 }
 
 /// Return whether the class `classType` has a deinitializer, which destroying an object of the
@@ -1184,17 +1497,19 @@ static bool hasDeinitializer(IRClassDataType* classType)
     return false;
 }
 
-/// Return whether releasing a value of `type` may run a deinitializer, or release a COM
-/// reference, given that the classes in `visitedClasses` are already being examined.
-static bool mayRunDeinitializerOnRelease(
-    ExplicitOwnershipContext& context,
-    IRType* type,
-    HashSet<IRClassDataType*>& visitedClasses)
+/// Return whether releasing a value of `type` may run code of the program, given that the
+/// classes in `visitedClasses` are already being examined.
+static bool mayRunUserCodeOnRelease(IRType* type, HashSet<IRClassDataType*>& visitedClasses)
 {
     return doesTypeOrAnyNestedComponentSatisfyPredicate(
         type,
         [&](IRType* candidate)
         {
+            // The object behind a COM interface can come from native code, which can run any
+            // code when the last reference to the object is released.
+            if (candidate->getOp() == kIROp_ComPtrType)
+                return true;
+
             auto classType = getReferencedClassDataType(candidate);
             if (!classType)
                 return false;
@@ -1206,13 +1521,10 @@ static bool mayRunDeinitializerOnRelease(
                 return false;
             if (hasDeinitializer(classType))
                 return true;
+            // Destroying an object releases the references in its fields.
             for (auto field : classType->getFields())
             {
-                // Freeing an object releases the COM references in its fields, and the object
-                // behind a COM interface can run any code when its last reference is released.
-                auto fieldType = field->getFieldType();
-                if (holdsComReferences(context, fieldType) ||
-                    mayRunDeinitializerOnRelease(context, fieldType, visitedClasses))
+                if (mayRunUserCodeOnRelease(field->getFieldType(), visitedClasses))
                     return true;
             }
             return false;
@@ -1227,13 +1539,36 @@ bool canReleaseRunUserCode(ExplicitOwnershipContext& context, IRType* type)
         [&]()
         {
             HashSet<IRClassDataType*> visitedClasses;
-            return mayRunDeinitializerOnRelease(context, type, visitedClasses);
+            return mayRunUserCodeOnRelease(type, visitedClasses);
         });
 }
 
-void removeKeepAliveMarkers(IRModule* module)
+void removeLifetimeMarkers(IRModule* module)
 {
-    removeKeepAliveMarkersIn(module->getModuleInst());
+    List<IRInst*> scopes;
+    removeLifetimeMarkersIn(module->getModuleInst(), scopes);
+
+    // Nothing uses a scope any more once its holds and its end are gone.
+    for (auto scope : scopes)
+    {
+        SLANG_ASSERT(!scope->hasUses());
+        scope->removeAndDeallocate();
+    }
+}
+
+void materializeTempScopes(IRModule* module)
+{
+    // Type legalization changes the types of the module between this pass and
+    // `insertExplicitOwnership`, so the two do not share a context.
+    ExplicitOwnershipContext context;
+    ExplicitOwnershipPass pass(module, context);
+    for (auto inst : module->getGlobalInsts())
+    {
+        // The initial value of a global variable is a full expression, so the initializer of
+        // a global variable has temp scopes like the body of a function.
+        if (as<IRFunc>(inst) || as<IRGlobalVar>(inst))
+            pass.materializeTempScopes(cast<IRGlobalValueWithCode>(inst));
+    }
 }
 
 void removeUnobservableKeepAliveMarkers(IRModule* module)
@@ -1244,8 +1579,10 @@ void removeUnobservableKeepAliveMarkers(IRModule* module)
     ExplicitOwnershipPass pass(module, context);
     for (auto inst : module->getGlobalInsts())
     {
-        if (auto func = as<IRFunc>(inst))
-            pass.removeUnobservableKeepAliveMarkers(func);
+        // The initializer of a global variable is code like the body of a function, so the
+        // markers in it are handled in the same way.
+        if (as<IRFunc>(inst) || as<IRGlobalVar>(inst))
+            pass.removeUnobservableKeepAliveMarkers(cast<IRGlobalValueWithCode>(inst));
     }
 }
 

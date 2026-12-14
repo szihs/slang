@@ -434,7 +434,10 @@ local insts = {
 			},
 			{
 				ComPtr = {
-					-- A ComPtr<T> type is treated as a opaque type that represents a reference-counted handle to a COM object.
+					-- A `ComPtr<I>` is a counted reference to an object through its COM interface
+					-- `I`. `lowerComInterfaces` makes it the type of every value of a COM
+					-- interface type on a target that counts references, and the ownership pass
+					-- inserts the `retain` and `release` of such a value.
 					struct_name = "ComPtrType",
 					operands = { { "valueType", "IRType" } },
 					hoistable = true,
@@ -448,6 +451,14 @@ local insts = {
 					-- class before specialization.
 					struct_name = "ClassRefType",
 					operands = { { "classDataType", "IRType" } },
+					hoistable = true,
+				},
+			},
+			{
+				TempScope = {
+					-- The type of the value of `beginTempScope`, which stands for one temp scope
+					-- in the instructions that hold a value in the scope and that end it.
+					struct_name = "TempScopeType",
 					hoistable = true,
 				},
 			},
@@ -1121,23 +1132,26 @@ local insts = {
 	-- fields: the first store to a field releases the null it overwrites, and the destroy
 	-- function of the class releases a field that was never assigned.
 	{ allocObj = {} },
-	-- Explicit reference counting of class instances. The ownership pass
+	-- Explicit reference counting of class instances and COM objects. The ownership pass
 	-- (slang-ir-explicit-ownership.cpp) inserts these instructions, so every back end executes the
 	-- same reference-count operations instead of deriving its own.
 	--
-	-- The operand of `retain` and `release` is a class reference, or an aggregate (a struct, an
-	-- array or a tuple) that holds class references, in which case the instruction applies to
+	-- The operand of `retain` and `release` is a counted reference, which is a class reference
+	-- (`ClassRef`) or a reference to a COM interface (`ComPtr`), or an aggregate (a struct, an
+	-- array or a tuple) that holds counted references, in which case the instruction applies to
 	-- every reference in the aggregate. `expandAggregateOps` rewrites the aggregate form into
 	-- instructions on single references, so a back end implements only that form. A null
 	-- reference is ignored. Every reference in the operand has a defined value: the ownership
 	-- pass replaces each undefined value (`Poison` or `LoadFromUninitializedMemory`) and each
 	-- `DefaultConstruct` of such a type with a value whose references are null.
 	--
-	-- `retain(value)` adds one reference to each object that `value` refers to.
+	-- `retain(value)` adds one reference to each object that `value` refers to. For a reference
+	-- to a COM interface it calls `addRef` of the interface.
 	{ retain = { operands = { { "value" } } } },
 	-- `release(value)` drops one reference to each object that `value` refers to. When that was
-	-- the last reference to an object, it runs the destroy function that
-	-- `ObjectDestroyFunctionDecoration` names on the object's class.
+	-- the last reference to an instance of a class, it runs the destroy function that
+	-- `ObjectDestroyFunctionDecoration` names on the object's class. For a reference to a COM
+	-- interface it calls `release` of the interface, and the object decides what that does.
 	{ release = { operands = { { "value" } } } },
 	-- `freeObject(value)` returns the storage of an object whose last reference was released to
 	-- the allocator. It appears only in the destroy function that the front end generates for a
@@ -1160,9 +1174,28 @@ local insts = {
 	-- parameter or an interface can hold one after specialization, so `value` need not hold a
 	-- reference. The instruction changes no count and generates no code: the ownership pass
 	-- treats it as a use of `value` and then removes it. A target that cannot represent class
-	-- instances removes the instruction right after linking (`removeKeepAliveMarkers`), so no
+	-- instances removes the instruction right after linking (`removeLifetimeMarkers`), so no
 	-- back end sees it.
 	{ keepAliveUntilHere = { operands = { { "value" } } } },
+	-- A temp scope keeps the temporaries of one full expression alive until the expression has
+	-- been evaluated: in `useHandle(makeFile().handle)` the file is closed after `useHandle` has
+	-- returned. Lowering emits `beginTempScope` where a full expression begins,
+	-- `holdLifetimeInTempScope(scope, value)` right after each `value` that the expression
+	-- creates and that no variable holds, such as the result of a call, and `endTempScope(scope)`
+	-- where the expression has been evaluated. `value` may have any type, and a hold may sit in
+	-- a block that runs only on some paths, or in the pattern of an `expand`, which
+	-- specialization copies once for each element of the pack.
+	--
+	-- A scope keeps the references that each held `value` has at its hold alive until
+	-- `endTempScope`, which releases them, the ones of the last hold first. A path that leaves
+	-- the expression without reaching `endTempScope`, as a call that throws does, releases them
+	-- where it leaves. Once the types are specialized, `materializeTempScopes` gives every such
+	-- reference a variable of its own that starts out null, and removes the three instructions.
+	-- A target that cannot represent class instances removes them right after linking
+	-- (`removeLifetimeMarkers`). No back end sees them either way.
+	{ beginTempScope = {} },
+	{ holdLifetimeInTempScope = { operands = { { "scope" }, { "value" } } } },
+	{ endTempScope = { operands = { { "scope" } } } },
 	{ globalValueRef = { operands = { { "value" } } } },
 	{ makeUInt64 = { operands = { { "low" }, { "high" } } } },
 	{ makeVector = {} },
@@ -1403,14 +1436,6 @@ local insts = {
 	{ getNativeStr = { operands = { { "stringValue" } } } },
 	-- Make String from a NativeString.
 	{ makeString = { operands = { { "nativeStringValue" } } } },
-	-- Get a native ptr from a ComPtr or RefPtr
-	{ getNativePtr = { operands = { { "elementType" } } } },
-	-- Get a write reference to a managed ptr var (operand must be Ptr<ComPtr<T>> or Ptr<RefPtr<T>>).
-	{ getManagedPtrWriteRef = { operands = { { "ptrToManagedPtr" } } } },
-	-- Attach a managedPtr var to a NativePtr without changing its ref count.
-	{ ManagedPtrAttach = { operands = { { "ptrValue" } } } },
-	-- Attach a managedPtr var to a NativePtr without changing its ref count.
-	{ ManagedPtrDetach = { operands = { { "ptrValue" } } } },
 	-- "Subscript" an image at a pixel coordinate to get pointer
 	{ imageSubscript = { operands = { { "image" }, { "coord" }, { "sampleCoord", optional = true } } } },
 	-- Load from an Image.
@@ -2585,22 +2610,24 @@ local insts = {
 			},
 			{
 				HoldsClassReference = {
-					-- Marks a struct field key, or an `out` parameter, whose type holds a class
-					-- reference, optional or required (`getHeldClassReferenceKind`).
-					-- Uninitialized storage is neither `none` nor a reference to an object, so
-					-- `checkClassReferenceInitialization` requires every constructor to
-					-- initialize such a field and every function to assign such a parameter.
+					-- States that a part of a struct field, an `out` parameter or a local
+					-- variable holds a class reference, whether or not the reference is
+					-- wrapped in `Optional<>`. The operands are the keys of the fields that
+					-- lead from the decorated field, parameter or variable to the part, and
+					-- there are none when the part is all of it: a variable
+					-- `Pair<Counter> pair;` has one decoration for `first` and one for
+					-- `second`. `checkClassReferenceInitialization` uses the decorations to
+					-- require that each such part is assigned before it is read.
 					struct_name = "HoldsClassReferenceDecoration",
 				},
 			},
 			{
 				MayHoldClassReference = {
-					-- Marks a struct field key, an `out` parameter, or a local variable without
-					-- an initializer, whose type holds a class reference only for some type
-					-- arguments (`HeldClassReferenceKind::Dependent`), such as `T` or `Box<T>`.
-					-- `checkClassReferenceInitialization` tracks such storage like storage
-					-- marked `HoldsClassReference`, but records a use before assignment as a
-					-- `DeferredClassReferenceCheck` instead of reporting it.
+					-- States the same as `HoldsClassReference` about a part whose type holds a
+					-- class reference only for some type arguments, such as `T` or
+					-- `Optional<T>`. A read of such a part before it is assigned is an error
+					-- only in the specializations in which the part does hold a class
+					-- reference.
 					struct_name = "MayHoldClassReferenceDecoration",
 				},
 			},

@@ -2003,18 +2003,6 @@ struct IRDiffParamRef : IRInst
     FIDDLE(leafInst())
 };
 
-FIDDLE()
-struct IRGetNativePtr : IRInst
-{
-    FIDDLE(leafInst())
-};
-
-FIDDLE()
-struct IRGetManagedPtrWriteRef : IRInst
-{
-    FIDDLE(leafInst())
-};
-
 
 FIDDLE()
 struct IRImageSubscript : IRInst
@@ -4135,14 +4123,6 @@ $(type_info.return_type) $(type_info.method_name)(
         return emitWrapExistential(type, value, slotArgCount, slotArgVals.getBuffer());
     }
 
-    IRInst* emitManagedPtrAttach(IRInst* managedPtrVar, IRInst* value);
-
-    IRInst* emitManagedPtrDetach(IRType* type, IRInst* managedPtrVal);
-
-    IRInst* emitGetNativePtr(IRInst* value);
-
-    IRInst* emitGetManagedPtrWriteRef(IRInst* ptrToManagedPtr);
-
     IRInst* emitGpuForeach(List<IRInst*> args);
 
     IRLoadFromUninitializedMemory* emitLoadFromUninitializedMemory(IRType* type);
@@ -4287,6 +4267,17 @@ $(type_info.return_type) $(type_info.method_name)(
     /// Emit `keepAliveUntilHere(value)`, which keeps the references that `value` holds from
     /// being released before this point.
     IRInst* emitKeepAliveUntilHere(IRInst* value);
+
+    /// Emit `beginTempScope()`, which begins the temp scope of a full expression, and return
+    /// the instruction, which stands for the scope.
+    IRInst* emitBeginTempScope();
+
+    /// Emit `holdLifetimeInTempScope(scope, value)`, which keeps the references that `value`
+    /// holds alive until `scope` ends. `value` may have any type.
+    IRInst* emitHoldLifetimeInTempScope(IRInst* scope, IRInst* value);
+
+    /// Emit `endTempScope(scope)`, which releases what `scope` holds.
+    IRInst* emitEndTempScope(IRInst* scope);
 
     IRVar* emitVar(IRType* type);
     IRVar* emitVar(IRType* type, AddressSpace addressSpace);

@@ -245,10 +245,6 @@ return {
 	["castDynamicResource"] = 247,
 	["getNativeStr"] = 248,
 	["makeString"] = 249,
-	["getNativePtr"] = 250,
-	["getManagedPtrWriteRef"] = 251,
-	["ManagedPtrAttach"] = 252,
-	["ManagedPtrDetach"] = 253,
 	["imageSubscript"] = 254,
 	["imageLoad"] = 255,
 	["imageStore"] = 256,
@@ -914,5 +910,9 @@ return {
 	["generateComposite"] = 938,
 	["mapComposite"] = 939,
 	["Decoration.loopIndependentIterations"] = 940,
-	["Type.ClassRef"] = 941
+	["Type.ClassRef"] = 941,
+	["Type.TempScope"] = 942,
+	["beginTempScope"] = 943,
+	["holdLifetimeInTempScope"] = 944,
+	["endTempScope"] = 945
 }
