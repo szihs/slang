@@ -8136,7 +8136,7 @@ void SemanticsVisitor::addRequiredParamsToSynthesizedDecl(
         }
         else
         {
-            // For ordinary non-pack paramters, we will use synArg directly to
+            // For ordinary non-pack parameters, we will use synArg directly to
             // referencing the parameter for the call in the function body.
             //
             synArgs.add(synArg);
@@ -9229,7 +9229,7 @@ bool SemanticsVisitor::synthesizeAccessorRequirements(
             //
             synAccessorDecl->addMember(synParamDecl);
 
-            // For each paramter, we will create an argument expression
+            // For each parameter, we will create an argument expression
             // to represent it in the body of the accessor.
             //
             auto synArg = m_astBuilder->create<VarExpr>();
@@ -15134,7 +15134,7 @@ Result SemanticsVisitor::checkFuncRedeclaration(FuncDecl* newDecl, FuncDecl* old
     // scope, with the same name and signature, so they appear
     // to be redeclarations.
     //
-    // We will track that redeclaration occured, so that we can
+    // We will track that redeclaration occurred, so that we can
     // take it into account for overload resolution.
     //
     // A huge complication that we'll need to deal with is that
@@ -23508,7 +23508,7 @@ CapabilitySet SemanticsDeclCapabilityVisitor::getDeclaredCapabilitySet(Decl* dec
 {
     // Merge a decls's declared capability set with all parent declarations.
     // For every existing target, we want to join their requirements together.
-    // If the the parent defines additional targets, we want to add them to the disjunction set.
+    // If the parent defines additional targets, we want to add them to the disjunction set.
     // For example:
     //    [require(glsl)]
     //    struct Parent {
