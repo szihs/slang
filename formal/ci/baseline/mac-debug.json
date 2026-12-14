@@ -440,23 +440,24 @@
       "finding": 23,
       "exit": 0,
       "markers": {
-        "uint64_t2(1,1) << uint2(1,2) = (2, 4)": true
+        "uint64_t2(1,1) << uint2(1,2) = (2, 4)": true,
+        "uint2(1,1) << uint64_t2(1,2) = (2, 4)": true
       },
       "absent": {},
       "fixed": {},
-      "sha256": "feb4f95b804c750d507d99d0753b1ddb14b82f4864df5eb1f9739ae8fd903a80"
+      "sha256": "61d572be6cf59ccfebf13047c0e9e2a65133abeacde82feadb553f05cc27e58e"
     },
     "F23.shift-count-slangi": {
       "finding": 23,
       "exit": 0,
       "markers": {
-        "uint64_t2(1,1) << uint2(1,2) = (2, 1)": true
+        "uint2(1,1) << uint64_t2(1,2) = (2, 1)": true
       },
       "absent": {},
       "fixed": {
-        "uint64_t2(1,1) << uint2(1,2) = (2, 4)": false
+        "uint2(1,1) << uint64_t2(1,2) = (2, 4)": false
       },
-      "sha256": "63ddba1a650e9693b3e5becaeacb6a23df0049b8e80cf07d73b378c9cab38d18"
+      "sha256": "2ae6bebd89637020b1af8c1a0dd09f50541c6cb9ea552fbdbc602a116a612f2b"
     },
     "F23.shift-oob-exe": {
       "finding": 23,

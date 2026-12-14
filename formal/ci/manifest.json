@@ -707,7 +707,7 @@
       "finding": 23,
       "file": "F23-slangi-shift-count-type-exe.slang",
       "kind": "exe",
-      "markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 4)"],
+      "markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 4)", "uint2(1,1) << uint64_t2(1,2) = (2, 4)"],
       "note": "The same program built with -target exe shifts correctly.",
       "args": []
     },
@@ -717,9 +717,9 @@
       "file": "F23-slangi-shift-count-type.slang",
       "kind": "slangi",
       "args": ["{file}"],
-      "markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 1)"],
-      "fixed_markers": ["uint64_t2(1,1) << uint2(1,2) = (2, 4)"],
-      "note": "slangi reads a vector shift count with the type of the left operand."
+      "markers": ["uint2(1,1) << uint64_t2(1,2) = (2, 1)"],
+      "fixed_markers": ["uint2(1,1) << uint64_t2(1,2) = (2, 4)"],
+      "note": "slangi reads a vector shift count with the type of the left operand. The marker is the line with a 64-bit count: its wrong read stays in the operand, so the result is the same in each run. The line with a 32-bit count reads memory after the operand, and its result changes between runs on Linux."
     },
     {
       "id": "F23.shift-oob-exe",
