@@ -1,6 +1,31 @@
 name = "slang-formal"
 version = "0.1.0"
-defaultTargets = ["Slang", "layout-oracle"]
+# `lake build` with no target builds the library and each executable, so the check of the
+# proofs also finds an executable that does not build.
+defaultTargets = [
+  "Slang",
+  "layout-oracle",
+  "fold-oracle",
+  "bits-oracle",
+  "cap-oracle",
+  "ir-interp",
+  "conv-oracle",
+  "float-oracle",
+  "lex-oracle",
+  "diff-oracle",
+  "cap-gen",
+  "generics-oracle",
+  "wgsl-oracle",
+  "matrix-oracle",
+  "param-oracle",
+  "init-oracle",
+  "errors-oracle",
+  "modules-oracle",
+  "lambda-oracle",
+  "diffflow-oracle",
+  "diffrules-oracle",
+  "diffsig-oracle",
+]
 
 [[lean_lib]]
 name = "Slang"

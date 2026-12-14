@@ -61,16 +61,13 @@ jobs:
       # and 11 GB (kernel evaluation of large `decide` proofs), and a hosted runner has
       # 16 GB. With one thread, Lake builds one module at a time, so the peak of the build is
       # the peak of one module. The cache keeps the result, so a later run builds only the
-      # modules that changed.
+      # modules that changed. The default targets of formal/lakefile.toml are the library and
+      # each executable, so the cache also holds the oracle programs for the job `generated`.
       - name: Build all models, proofs and executables
         working-directory: formal
         env:
           LEAN_NUM_THREADS: 1
-        run: |
-          lake build
-          # The check of the generated programs uses these programs. This job builds them
-          # too, so that the cache holds them for the next run.
-          lake build conv-oracle fold-oracle bits-oracle
+        run: lake build
 
       - name: Refuse unproved or unchecked steps
         working-directory: formal
