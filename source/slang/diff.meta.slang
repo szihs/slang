@@ -2278,21 +2278,28 @@ void __d_atan2(inout DifferentialPair<T> dpy, inout DifferentialPair<T> dpx, T.D
 VECTOR_MATRIX_BINARY_DIFF_IMPL(atan2)
 
 // fmod
+//
+// `fmod(x, y)` is `x - y * trunc(x / y)`. The quotient `trunc(x / y)` is constant between its
+// jumps, so the derivative there is 1 in `x` and `-trunc(x / y)` in `y`. For example,
+// `fmod(7, 2.5)` is 2, and its derivative in `y` is -2. We mark the quotient `no_diff` in the
+// forward rule because the quotient adds no derivative of its own.
 __generic<T : __BuiltinFloatingPointType>
 [PreferRecompute]
 [Differentiable]
 [ForwardDerivativeOf(fmod)]
 DifferentialPair<T> __d_fmod(DifferentialPair<T> x, DifferentialPair<T> y)
 {
-    return DifferentialPair<T>(fmod(x.p, y.p), x.d);
+    T quotient = no_diff trunc(x.p / y.p);
+    return DifferentialPair<T>(fmod(x.p, y.p), T.dadd(x.d, __mul_p_d(-quotient, y.d)));
 }
 __generic<T : __BuiltinFloatingPointType>
 [PreferRecompute]
 [BackwardDerivativeOf(fmod)]
 void __d_fmod(inout DifferentialPair<T> x, inout DifferentialPair<T> y, T.Differential dOut)
 {
+    T quotient = trunc(x.p / y.p);
     x = diffPair(x.p, dOut);
-    y = diffPair(y.p);
+    y = diffPair(y.p, __mul_p_d(-quotient, dOut));
 }
 VECTOR_MATRIX_BINARY_DIFF_IMPL(fmod)
 
