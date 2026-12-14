@@ -185,6 +185,9 @@ def main():
     ap.add_argument("--batch", type=int, default=400)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--fail-sample", type=int, default=200)
+    ap.add_argument("--summary",
+                    help="write the result of this run as JSON for gen_check.py: the number of comparisons, "
+                         "and each observation that the model does not predict with its category")
     args = ap.parse_args()
 
     os.makedirs(args.work, exist_ok=True)
@@ -268,6 +271,24 @@ def main():
         print(f"  {v:6d}  {' '.join(str(x) for x in k)}")
     for p in problems[:200]:
         print(json.dumps(p))
+    if args.summary:
+        ident = ("k", "op", "t", "ct", "d", "x", "y")
+        items, details = {}, {}
+        for p in problems:
+            c = p.get("case", {})
+            mode = os.path.basename(p["file"]).split("-")[0]
+            kind = "mismatch" if "got" in p else "error"
+            name = " ".join(f"{x}={c[x]}" for x in ident if x in c) if c else os.path.basename(p["file"])
+            key = f"{mode} {kind} {name}"
+            items[key] = " ".join(str(x) for x in (mode, kind, c.get("k"), c.get("op"), c.get("t"), c.get("d")) if x)
+            if "got" in p:
+                details[key] = f"model {p['expected']}, slangi {p['got']}"
+            else:
+                details[key] = (str(p.get("error", "")).splitlines() or [""])[0][:300]
+        total = compared["front"] + compared["sccp"] + compared["run"] + len(fails)
+        with open(args.summary, "w") as f:
+            json.dump({"total": total, "classes": {"agree": total - len(problems), "differs": len(problems)},
+                       "items": items, "details": details}, f, indent=1, sort_keys=True)
     return 1 if problems else 0
 
 

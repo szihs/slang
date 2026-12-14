@@ -7,7 +7,13 @@ each model expects for them, one JSON object per line.
 `tools/layout_diff.py` feeds each struct to `slangc` and compares what the
 compiler reports with these expectations.
 -/
-import Slang
+import Slang.Layout.IR
+import Slang.Layout.FrontEnd
+import Slang.Layout.Spec
+import Slang.Layout.Std430
+import Slang.Layout.Std140
+import Slang.Layout.D3DCB
+import Slang.Layout.CCpu
 
 open Slang.Layout
 

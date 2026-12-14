@@ -186,6 +186,9 @@ def main():
     ap.add_argument("--work", required=True)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--json")
+    ap.add_argument("--summary",
+                    help="write the result of this run as JSON for gen_check.py: the number of comparisons, "
+                         "and each observation that the model does not predict with its category")
     ap.add_argument("--order-fuzz", type=int, default=0,
                     help="instead of the model comparison, fuzz N overload sets over declaration orders")
     ap.add_argument("--seed", type=int, default=1)
@@ -343,6 +346,17 @@ def main():
     if args.json:
         with open(args.json, "w") as f:
             json.dump(results, f, indent=1)
+    if args.summary:
+        ident = ("src", "from", "to", "arg", "isLit", "t1", "t2", "op", "a", "b", "fromShape", "toShape")
+        items, details = {}, {}
+        for k in impl_dis:
+            for q in impl_dis[k]:
+                key = k + " " + " ".join(f"{x}={q[x]}" for x in ident if x in q)
+                items[key] = k
+                details[key] = f"model {json.dumps(q['impl'])}, slangc {q['obs']}"
+        with open(args.summary, "w") as f:
+            json.dump({"total": len(results), "classes": {"agree": len(results) - len(items), "differs": len(items)},
+                       "items": items, "details": details}, f, indent=1, sort_keys=True)
 
 
 # ---------------------------------------------------------------------------------------------

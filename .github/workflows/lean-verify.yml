@@ -12,9 +12,13 @@ on:
   workflow_dispatch:
     inputs:
       record:
-        description: "Record the results of the reproductions on this runner and upload them, in place of the comparison"
+        description: "Record the results of the reproductions and of the generated programs on this runner and upload them, in place of the comparison"
         type: boolean
         default: false
+      seed:
+        description: "Seed for the generated programs, in place of the recorded seeds. Only the categories of the differences are compared."
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -62,7 +66,11 @@ jobs:
         working-directory: formal
         env:
           LEAN_NUM_THREADS: 1
-        run: lake build
+        run: |
+          lake build
+          # The check of the generated programs uses these programs. This job builds them
+          # too, so that the cache holds them for the next run.
+          lake build conv-oracle fold-oracle bits-oracle
 
       - name: Refuse unproved or unchecked steps
         working-directory: formal
@@ -73,15 +81,34 @@ jobs:
             exit 1
           fi
 
-  # Each finding has a small saved program under formal/repro. This job builds the
-  # compiler of the change and runs these programs. It fails when the result of a program
-  # is different from the recorded result in formal/ci/baseline: the change corrected a
-  # finding, or it changed the behaviour of the compiler in another way. The file
-  # formal/ci/README.md tells you how to record a new result on purpose.
-  reproductions:
-    name: Saved reproductions with the compiler of this change
+  # Two jobs build the compiler of the change with the same steps and the same compiler
+  # cache, and then use it in different ways.
+  #
+  # reproductions: each finding has a small saved program under formal/repro. The job runs
+  # these programs. It fails when the result of a program is different from the recorded
+  # result in formal/ci/baseline: the change corrected a finding, or it changed the
+  # behaviour of the compiler in another way.
+  #
+  # generated: the harnesses under formal/tools make many small programs with a fixed seed.
+  # A Lean model gives the expected result of each program, and the compiler gives the real
+  # result. The job fails when the differences are not the ones in formal/ci/generated: the
+  # compiler and a model now disagree in a new place, or a known difference is gone.
+  #
+  # The file formal/ci/README.md tells you how to record a new result on purpose.
+  compiler:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - level: reproductions
+            name: Saved reproductions with the compiler of this change
+            artifact: reproduction-check
+          - level: generated
+            name: Generated programs against the Lean models with the compiler of this change
+            artifact: generated-check
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
@@ -139,18 +166,68 @@ jobs:
           ccache --show-stats
 
       - name: Compare the reproductions with the recorded results
-        if: ${{ !inputs.record }}
+        if: ${{ matrix.level == 'reproductions' && !inputs.record }}
         run: |
           python3 formal/tools/repro_check.py check \
             --build build/Release --repo . --platform linux-release \
             --jobs 4 --report report.md --json report.json
 
       - name: Record the results of the reproductions on this runner
-        if: ${{ inputs.record }}
+        if: ${{ matrix.level == 'reproductions' && inputs.record }}
         run: |
           python3 formal/tools/repro_check.py record \
             --build build/Release --repo . --platform linux-release \
             --jobs 4 --baseline recorded-linux-release.json \
+            --note "Release build, GitHub hosted runner ubuntu-24.04, commit ${GITHUB_SHA}"
+
+      - name: Install elan
+        if: ${{ matrix.level == 'generated' }}
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # This job only reads the Lake cache. The job `proofs` writes it, and a cache that
+      # holds only the four oracle programs must not take its place.
+      - name: Restore the Lake build
+        if: ${{ matrix.level == 'generated' }}
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        with:
+          path: formal/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml', 'formal/**/*.lean') }}
+          restore-keys: |
+            lake-${{ runner.os }}-
+
+      # Each oracle program imports only the model of its area, so this build does not need
+      # the proof files.
+      - name: Build the Lean oracle programs
+        if: ${{ matrix.level == 'generated' }}
+        working-directory: formal
+        env:
+          LEAN_NUM_THREADS: 1
+        run: lake build layout-oracle conv-oracle fold-oracle bits-oracle
+
+      - name: Compare the generated programs with the recorded results
+        if: ${{ matrix.level == 'generated' && !inputs.record }}
+        env:
+          SEED: ${{ inputs.seed }}
+        run: |
+          seed_option=""
+          case "$SEED" in
+            "") ;;
+            *[!0-9]*) echo "The seed must be a number." >&2; exit 2 ;;
+            *) seed_option="--seed $SEED" ;;
+          esac
+          python3 formal/tools/gen_check.py check \
+            --build build/Release --repo . --platform linux-release \
+            --jobs 4 --report report.md --json report.json $seed_option
+
+      - name: Record the results of the generated programs on this runner
+        if: ${{ matrix.level == 'generated' && inputs.record }}
+        run: |
+          python3 formal/tools/gen_check.py record \
+            --build build/Release --repo . --platform linux-release \
+            --jobs 4 --baseline recorded-generated-linux-release.json \
             --note "Release build, GitHub hosted runner ubuntu-24.04, commit ${GITHUB_SHA}"
 
       - name: Show the report
@@ -162,9 +239,10 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: reproduction-check
+          name: ${{ matrix.artifact }}
           path: |
             report.md
             report.json
             recorded-linux-release.json
+            recorded-generated-linux-release.json
           if-no-files-found: ignore

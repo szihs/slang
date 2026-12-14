@@ -1,0 +1,36 @@
+{
+  "runs": [
+    {
+      "id": "layout.row-plain",
+      "tool": "layout_diff.py",
+      "oracle": "layout-oracle",
+      "seed": 1,
+      "args": "--slangc {slangc} --oracle {oracle} --count 40 --seed {seed} --major row --profile plain --configs default,scalar,dx,c --work {work} --jobs {jobs}",
+      "note": "Struct layouts in SPIR-V and in reflection against the IR and front-end layout models."
+    },
+    {
+      "id": "conv.scalars",
+      "tool": "conv_diff.py",
+      "oracle": "conv-oracle",
+      "seed": null,
+      "args": "--slangc {slangc} --oracle {oracle} --work {work} --jobs {jobs}",
+      "note": "Implicit conversions, overload choice and operator result types for each pair of scalar types. The set is complete, so it has no seed."
+    },
+    {
+      "id": "fold.integers",
+      "tool": "fold_diff.py",
+      "oracle": "fold-oracle",
+      "seed": 11,
+      "args": "--slangi {slangi} --oracle {oracle} --random 20 --seed {seed} --work {work} --jobs {jobs}",
+      "note": "Integer expressions folded by the front end, folded by the IR, and computed by the interpreter."
+    },
+    {
+      "id": "bits.cpu",
+      "tool": "bits_diff.py",
+      "oracle": "bits-oracle",
+      "seed": 1,
+      "args": "--slangc {slangc} --slangi {slangi} --oracle {oracle} --count 16 --seed {seed} --work {work} --jobs {jobs} --libdir {lib} --include {include}",
+      "note": "Integer bit operations of the core module as a host executable against the model of the CPU target."
+    }
+  ]
+}

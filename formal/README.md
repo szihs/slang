@@ -9,15 +9,15 @@ The folder is only on the branch `lean-verify` of this fork. It is not part of
 
 ## What is here
 
-| Path                                           | Contents                                                                                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Slang/`                                       | The Lean models and their theorems, one folder for each area                                                                                |
-| `*Oracle.lean`, `IrInterp.lean`, `CapGen.lean` | Lean executables. Each one prints the answer of a model for an input file.                                                                  |
-| `tools/`                                       | Python programs. Each one generates Slang programs for an area, runs the compiler, and compares the output with the Lean executable.        |
-| `repro/`                                       | One small program or folder for each finding, with the command and the result                                                               |
-| `issues/`                                      | The text of the GitHub issues (label `lean-verify`), the guide for that text, and the checker                                               |
-| `ci/`                                          | The list of checks on the saved reproductions (`manifest.json`), the recorded results for each platform (`baseline/`), and the instructions |
-| `lakefile.toml`, `lean-toolchain`              | The Lake project. Lean 4.36.0, no Mathlib.                                                                                                  |
+| Path                                           | Contents                                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Slang/`                                       | The Lean models and their theorems, one folder for each area                                                                         |
+| `*Oracle.lean`, `IrInterp.lean`, `CapGen.lean` | Lean executables. Each one prints the answer of a model for an input file.                                                           |
+| `tools/`                                       | Python programs. Each one generates Slang programs for an area, runs the compiler, and compares the output with the Lean executable. |
+| `repro/`                                       | One small program or folder for each finding, with the command and the result                                                        |
+| `issues/`                                      | The text of the GitHub issues (label `lean-verify`), the guide for that text, and the checker                                        |
+| `ci/`                                          | The checks on the saved reproductions and on generated programs, the recorded results for each platform, and the instructions        |
+| `lakefile.toml`, `lean-toolchain`              | The Lake project. Lean 4.36.0, no Mathlib.                                                                                           |
 
 ## Areas
 
@@ -87,7 +87,8 @@ Some runners are for macOS only (Metal, MoltenVK).
 The workflow `.github/workflows/lean-verify.yml` runs for each push to this
 branch and for each pull request that has this branch as its base. A pull
 request branch does not have to contain this folder: GitHub runs the workflow
-on the merge of the pull request with this branch. The workflow has two jobs.
+on the merge of the pull request with this branch. The workflow has three
+checks.
 
 1. **Lean models and proofs build.** The job builds all models, theorems and
    executables, and it refuses `sorry`, `native_decide`, an added axiom and
@@ -96,5 +97,16 @@ on the merge of the pull request with this branch. The workflow has two jobs.
    `slangc` and `slangi` from the change. Then it runs the saved reproductions
    and compares each result with the recorded result in `ci/baseline/`. The job
    fails when a result is different: the change corrected a finding, or it
-   changed the behaviour of the compiler in another way. `ci/README.md` tells
-   you how to read the report and how to record a new result.
+   changed the behaviour of the compiler in another way.
+3. **Generated programs against the Lean models with the compiler of this
+   change.** The job builds the compiler in the same way, and it builds four
+   Lean oracle programs. Then four tools of `tools/` make programs with a fixed
+   seed for struct layout, conversions, constant folding and bit operations.
+   The job compares each result of the compiler with the result of the Lean
+   model, and it compares the set of differences with the recorded set in
+   `ci/generated/`. The job fails when a difference is new or a known
+   difference is gone.
+
+`ci/README.md` tells you how to read the reports and how to record a new
+result. To run the generated programs with another seed, start the workflow by
+hand and give the input `seed`.

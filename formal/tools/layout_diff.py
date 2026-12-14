@@ -243,6 +243,9 @@ def main():
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--work", default=None)
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--summary",
+                    help="write the result of this run as JSON for gen_check.py: the number of comparisons, "
+                         "and each observation that the model does not predict with its category")
     args = ap.parse_args()
 
     work = args.work or tempfile.mkdtemp(prefix="layout-diff-")
@@ -280,6 +283,17 @@ def main():
         print(f"\n{kind}: {len(items)}")
         for r, detail in items[: args.jobs if kind == "compile" else 12]:
             print(f"  case {r['case']} {r['config']}/{r['kind']}: {detail}")
+    if args.summary:
+        items, details = {}, {}
+        for r in results:
+            for n, (kind, detail) in enumerate(r["problems"]):
+                key = f"case{r['case']} {r['config']}/{r['kind']} {kind} {n}"
+                items[key] = f"{r['config']}/{r['kind']} {kind}"
+                details[key] = detail.splitlines()[0][:300] if detail else ""
+        clean = sum(1 for r in results if not r["problems"])
+        with open(args.summary, "w") as f:
+            json.dump({"total": len(results), "classes": {"agree": clean, "differs": len(results) - clean},
+                       "items": items, "details": details}, f, indent=1, sort_keys=True)
     return 1 if by_kind else 0
 
 

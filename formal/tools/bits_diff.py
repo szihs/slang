@@ -142,6 +142,9 @@ def main():
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--libdir", default="")
     ap.add_argument("--include", default="")
+    ap.add_argument("--summary",
+                    help="write the result of this run as JSON for gen_check.py: the number of comparisons, "
+                         "and each observation that the model does not predict with its category")
     args = ap.parse_args()
     os.makedirs(args.work, exist_ok=True)
 
@@ -224,6 +227,27 @@ def main():
     for key, rc, first in sorted(probes):
         print(f"  {key[0]} {key[1]}: rc={rc} {first[:100]}")
     bad = stats["differs_from_ref_UNEXPLAINED"] + stats["rejected_UNPREDICTED"] + stats["compiled_but_model_rejects"]
+    if args.summary:
+        # A value whose model result is "ub" or "unmodelled" can change between runs, so it is never an item.
+        items, details = {}, {}
+        for kind in ("differs_from_ref_UNEXPLAINED", "agree_ref_but_model_differs"):
+            for (op, ty), mode, c, val in findings[kind]:
+                name = " ".join(f"{x}={c[x]}" for x in ("x", "off", "bits", "ins") if x in c)
+                key = f"cpu {op} {ty} {mode} {name}"
+                items[key] = f"cpu {op} {ty} " + ("not as the model" if kind.endswith("UNEXPLAINED") else "as the reference, not as the model")
+                details[key] = f"reference {c['ref']}, model {c['cpu']}, slangc {val}"
+        for kind, text in (("rejected_UNPREDICTED", "does not compile"), ("compiled_but_model_rejects", "compiles, the model rejects it")):
+            for (op, ty), errors in findings[kind]:
+                items[f"cpu {op} {ty} compile"] = f"cpu {op} {ty} {text}"
+                details[f"cpu {op} {ty} compile"] = str(errors[0])[:300] if errors else ""
+        for (op, ty), rc, first in probes:
+            if rc != 0:
+                items[f"slangi {op} {ty}"] = "slangi does not run the operation"
+                details[f"slangi {op} {ty}"] = first[:300]
+        total = stats["values"] + len(groups) + len(probes)
+        with open(args.summary, "w") as f:
+            json.dump({"total": total, "classes": dict(stats), "items": items, "details": details},
+                      f, indent=1, sort_keys=True)
     return 1 if bad else 0
 
 
