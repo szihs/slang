@@ -68,6 +68,7 @@ def load_manifest(path):
         c.setdefault("markers", [])
         c.setdefault("absent", [])
         c.setdefault("fixed_markers", [])
+        c.setdefault("text", True)
     return checks
 
 
@@ -274,7 +275,8 @@ def observe(check, runner):
         "markers": {m: (m in text) for m in check["markers"]},
         "absent": {m: (m not in text) for m in check["absent"]},
         "fixed": {m: (m in text) for m in check["fixed_markers"]},
-        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        # A check with `"text": false` prints a value that changes between runs, so its text has no hash.
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if check["text"] else None,
         "seconds": round(time.time() - t0, 2),
     }
     return obs, text
@@ -301,7 +303,7 @@ def compare(check, base, obs):
                 diffs.append("`%s` %s" % (short(m), word_true if now else word_false))
     if diffs:
         return "changed", diffs
-    if base.get("sha256") and base["sha256"] != obs["sha256"]:
+    if base.get("sha256") and obs["sha256"] and base["sha256"] != obs["sha256"]:
         return "text-changed", ["output text differs"]
     return "same", []
 

@@ -267,8 +267,10 @@
         "= findMSB(gIn_0._data[uint(0)]);": true
       },
       "absent": {},
-      "fixed": {},
-      "sha256": "02f4666645ba91ffdc46f49b1cd4abe490df12f6178accbaf723739992ddd364"
+      "fixed": {
+        "findMSB(highestBitHalf_0)": false
+      },
+      "sha256": "cae509e2dffc9e8cee6bc9f22f52acd43b46b5a7ba132f52213a16fa0702844c"
     },
     "F14.reversebits64-glsl": {
       "finding": 14,
@@ -457,7 +459,7 @@
       "fixed": {
         "uint2(1,1) << uint64_t2(1,2) = (2, 4)": false
       },
-      "sha256": "2ae6bebd89637020b1af8c1a0dd09f50541c6cb9ea552fbdbc602a116a612f2b"
+      "sha256": null
     },
     "F23.shift-oob-exe": {
       "finding": 23,

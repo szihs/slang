@@ -436,7 +436,8 @@
         "{out}.glsl"
       ],
       "markers": ["= findMSB(gIn_0._data[uint(0)]);"],
-      "note": "firstbithigh(uint64_t) emits findMSB on a 64-bit value assigned to uint, which glslang rejects."
+      "fixed_markers": ["findMSB(highestBitHalf_0)"],
+      "note": "firstbithigh(uint64_t) emits findMSB on a 64-bit value assigned to uint, which glslang rejects. Upstream commit 7109e585fa fixed this: the output now calls findMSB on a 32-bit half. In the Linux baseline the marker is absent, so the check fails if the defect comes back."
     },
     {
       "id": "F14.reversebits64-glsl",
@@ -719,6 +720,7 @@
       "args": ["{file}"],
       "markers": ["uint2(1,1) << uint64_t2(1,2) = (2, 1)"],
       "fixed_markers": ["uint2(1,1) << uint64_t2(1,2) = (2, 4)"],
+      "text": false,
       "note": "slangi reads a vector shift count with the type of the left operand. The marker is the line with a 64-bit count: its wrong read stays in the operand, so the result is the same in each run. The line with a 32-bit count reads memory after the operand, and its result changes between runs on Linux."
     },
     {

@@ -1,6 +1,6 @@
 {
   "platform": "linux-release",
-  "note": "Release build, Linux x86_64, upstream master at commit dc29aa6389",
+  "note": "Release build, Linux x86_64, upstream master at commit 810bb79500",
   "checks": {
     "F1.small-cpp": {
       "finding": 1,
@@ -135,7 +135,7 @@
         "x + 0.0f    = 0.000000": false,
         "x - (-0.0f) = 0.000000": false
       },
-      "sha256": "0617757c55a83a3347e4964a9e97ea425d4597c7f9135f20cb4518c599a92ba6"
+      "sha256": "e06658eb998f5aecd527ff0b3b1dafc860f7a958bde17aab7fd26376e9aa02fa"
     },
     "F7.precise-hlsl": {
       "finding": 7,
@@ -171,7 +171,7 @@
         "x=-1  countbits: int8 8": false,
         "x=-128  countbits: int8 1": false
       },
-      "sha256": "37041ac1c798ec79df01ab7626a095b7f14cc333336760293906334a7bc84f4c"
+      "sha256": "3e632519373712e132f016aee1da0474691dad5a5546e10bc5ad4cc45f02ea97"
     },
     "F9.firstbit64-exe": {
       "finding": 9,
@@ -183,7 +183,7 @@
       "fixed": {
         "x=0000000000000001  firstbithigh64 0": false
       },
-      "sha256": "c21b6c61b04e3e19646ad2fe88d5ca18a7621d62d9079176b4021d6da7bd3593"
+      "sha256": "c5379096b82a64493b91af029d7273882d6e04c84d92773f39b42a95f4c70050"
     },
     "F10.firstbit8-exe": {
       "finding": 10,
@@ -193,7 +193,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "0eda0e4b2e6a122aebf7f9070d8da58a3430005ca4016945a94d63bba92f4efc"
+      "sha256": "db34899ef09cea19b8a4f8ba286814d8e01841e3d9ef02aebb94740646f8add1"
     },
     "F11.firstbitlow16-spirv": {
       "finding": 11,
@@ -248,7 +248,7 @@
         "constant 32: extract deadbeef  insert 12345678": true,
         "run time 32: extract deadbeef  insert 12345678": true
       },
-      "sha256": "a01a8a1ae592f4414defe3e52800c7b7ae19c03bb19c057e6100eac8ad034932"
+      "sha256": "d18f17edd41732c5809c9550d8b0fe7db11690ebdfabd439efaffff54778e23b"
     },
     "F13.full-width-hlsl": {
       "finding": 13,
@@ -264,11 +264,13 @@
       "finding": 14,
       "exit": 0,
       "markers": {
-        "= findMSB(gIn_0._data[uint(0)]);": true
+        "= findMSB(gIn_0._data[uint(0)]);": false
       },
       "absent": {},
-      "fixed": {},
-      "sha256": "02f4666645ba91ffdc46f49b1cd4abe490df12f6178accbaf723739992ddd364"
+      "fixed": {
+        "findMSB(highestBitHalf_0)": true
+      },
+      "sha256": "2951fc78d2f9c57d68c1a2734d6e10c21c752c7a3ea0e02b192ff025b684c28d"
     },
     "F14.reversebits64-glsl": {
       "finding": 14,
@@ -356,7 +358,7 @@
       "fixed": {
         "folded:   1152921642045800448.000000": false
       },
-      "sha256": "cd0f3aecc05c0a9bdd5fd56d4b81611bb43ff3687c79829b2d4b1b7f65570501"
+      "sha256": "2e5ddebc991ac83763c5b24f4b1df630bbf3186927eede3273a699ccb5181abd"
     },
     "F20.fold-hlsl": {
       "finding": 20,
@@ -399,7 +401,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "95e19be9b620e27e762f57a886d05ce76040ec1c3def461cb2a47471ab4000e5"
+      "sha256": "4c3f3ef8dfcef4838f02b3dc01d7f4e2f13f843785f8d5314e8dcafe8c3b2fbd"
     },
     "F22.bool-conv-slangi": {
       "finding": 22,
@@ -422,7 +424,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "ee951d7d9358ef749e258cc2182a370ee49e0ffca056ffdf9c8780a5b203d834"
+      "sha256": "eec14e19f726f870eb049c4920281b77bcf13c2d411fe9495920a316d62de60e"
     },
     "F22.bool-small-slangi": {
       "finding": 22,
@@ -445,7 +447,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "c2b1692e2e28fd59d2744043f6856761a451d655edf95748f72130a313ede278"
+      "sha256": "59a95e9155c95a76a39b7789a516154152a1ea155318054e488d11fda458393e"
     },
     "F23.shift-count-slangi": {
       "finding": 23,
@@ -467,7 +469,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "dabf3f48e5c4cd4b16af8dba12c56c050c6e58fc7b8f7a029fa8484591968511"
+      "sha256": "82e4c2ac4f58519d1370e4ed32052f623df17ac81ece3a4b9cfbfcf05aad2566"
     },
     "F23.shift-oob-slangi": {
       "finding": 23,
@@ -522,7 +524,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "222e15e0a464349ca7de592c5a913772eb6dd5e6c2d1375e7b19fae8db22b3cc"
+      "sha256": "8f7ed123afdc9002cef4b4d3b9b06ca936ab9950b15f5825dd5edcf7dc0b3293"
     },
     "F24.vector-scalar-slangi": {
       "finding": 24,
@@ -548,7 +550,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "78be23bfe1abac3aac4f9a8bbf174c0762616fa284cee48dad5fa16865a8d1b7"
+      "sha256": "2305b7f785d873daf85fe866278de86825035b2f5bc75e5173cab8f58ab2ee89"
     },
     "F25.printf-modifiers-slangi": {
       "finding": 25,
@@ -571,7 +573,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "560b87291bb7dd39546e239dea6f989eda0f42672b2951b11806ec3d8e21fb3a"
+      "sha256": "9f408be68b52cf7ef19bcac2bccdfedf9add0cf6fc4d3369fac4017328fd8a2d"
     },
     "F25.printf-trailing-slangi": {
       "finding": 25,
@@ -710,7 +712,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "2b4cb06f599d1ff279bb79b4769161279750f40b3532e25ba4743e5168e52081"
+      "sha256": "f9fdc02e8c8a1fecec90ef244b8d2c8bb94516c02fe1c721a99a3c9174f1b497"
     },
     "F38.shift-bitwise": {
       "finding": 38,
@@ -733,7 +735,7 @@
       "fixed": {
         "-3 -2 7 -2": false
       },
-      "sha256": "85b69f997f7f2260c9f9f1055ed68609a6675f8ce6ffbfffc15762e8f16a420f"
+      "sha256": "4c45b69b9a6ec61105213f6a10ae981e95ec431de3bd0d1105753f35628418ea"
     },
     "F40.host-exe": {
       "finding": 40,
@@ -747,7 +749,7 @@
         "1-255==2 in uint8: 1": false,
         "uint8(255<<1)>>1: 127": false
       },
-      "sha256": "dfc15b8d18c0748027264f3407980cd0fd90ae3fb2787ebefc42e805a2804ee2"
+      "sha256": "35872ff5003a90da51b0a576e6e64120b6b8887e31a5efd21b84755e93a63d20"
     },
     "F41.spirv-srem": {
       "finding": 41,
@@ -800,7 +802,7 @@
       "fixed": {
         "2143289344": false
       },
-      "sha256": "dc3ea0b396b15cbce08ffdcec823d28f02bd1be767f133af0385204714077572"
+      "sha256": "bafbcbc7e7a337ae79c75faf4a1dd6dcf7b83769c6ca5b90dfbcee9bf580b9af"
     },
     "F44.nan-is-double-cpp": {
       "finding": 44,
@@ -820,7 +822,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "c19a4fcb9d35b9ad9e09e447289cb97136c5be11a30b16d58aad0396076b2f0c"
+      "sha256": "35a23895bfc2e944b2d63d495933dea93be2222d00e17f0376ae1ff14720e69a"
     },
     "F45.unroll": {
       "finding": 45,
@@ -830,7 +832,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "ca1a873590fddf6fad1ca17dececfb6345f4c8c6052955ed178c4b53c266ae4b"
+      "sha256": "4ede61c72e64af1384cf233275ab1c72bd8a0f839418c43208578c9cb0448729"
     },
     "F46.wgsl-mat-div": {
       "finding": 46,
@@ -950,7 +952,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "e9834b4dc85f2f56312f1c2bb9a4cd9e4655384e67e4397b4c010d6d65a3568a"
+      "sha256": "3dbd4e79847e4215779f38c4a683d81e190b02e13350a0db7a0e6a7b7c6c80c3"
     },
     "F53.shader-glsl": {
       "finding": 53,
@@ -1016,7 +1018,7 @@
       "fixed": {
         "-2 -3 -4 -5": false
       },
-      "sha256": "98b4e2bf8db563a1439aa38911aea7e55c4d040e446a7de32bfb084100065175"
+      "sha256": "a8b9054b2fec3d8f5d59ab7d1d4315a8da0eb921296c31e3cee5282122ca67c4"
     },
     "F55.int-neg-control": {
       "finding": 55,
@@ -1026,7 +1028,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "2bbb9383bf83d660174b5b3d0ece6a8c30a57d6fab219737099f9de5d03c257e"
+      "sha256": "8f05ab1abdcf1951cbb38ee0006e7c1f419cba89b1c7ac4a04eb28986d60bbd1"
     },
     "F55.unary-minus-sharedlib": {
       "finding": 55,
@@ -1249,7 +1251,7 @@
       "fixed": {
         "=== run ===\n2\n2\n2\n2": false
       },
-      "sha256": "a5241fd6eada1b08a60b20e6daf2aa7623c14082706f0885031edf10635c22b3"
+      "sha256": "d40e193657334cb927ad7bbf9266a712298b898423ce2208135ccaeef4431dcb"
     },
     "F69.shadows-own-member": {
       "finding": 69,
@@ -1261,7 +1263,7 @@
       "fixed": {
         "=== run ===\n2\n2": false
       },
-      "sha256": "1a9534438c19de6c31673be9f0da2619aa4d38296a7cd19569227f5bdd265b0f"
+      "sha256": "35b144a691e1025abd10816356aea299cbde54a0357a6beecd7da566b32ba300"
     },
     "F70.direct-call-ambiguous": {
       "finding": 70,
@@ -1284,7 +1286,7 @@
         "error[E": true
       },
       "fixed": {},
-      "sha256": "f8b89f1cfdd4de0ac3566fbbb623e7db7be2171a29bb8c9a6409a905420f014f"
+      "sha256": "0ab3decc034d301a75b2a7ff6b985727ff270884b25fd1e2aeba8755aa94b82b"
     },
     "F70.duplicate-conformance-swapped": {
       "finding": 70,
@@ -1294,7 +1296,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "9f0ee1cc039fca7723e8ee924b02c7bad18021485a784e8db22a721f3c80750f"
+      "sha256": "81601d58cf9c8beda75330f9d5078b47f3097e23c76a42f50f32ef31796a5054"
     },
     "F70.two-generic-ext": {
       "finding": 70,
@@ -1306,7 +1308,7 @@
         "error[E": true
       },
       "fixed": {},
-      "sha256": "4912770014e4f13d7df03ad8218832266685481779ce738313828d0827847a61"
+      "sha256": "2dfef38bf0a006674cf4154f9a97989a955a2aca8f0e85700d10f9b644958744"
     },
     "F70.two-generic-ext-swapped": {
       "finding": 70,
@@ -1316,7 +1318,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "7e6b0df09988f3bdb9ae833e38cf6eb08439a9fe9f44d47d772f65b58506edfa"
+      "sha256": "46e9ce1657861f33a4a2ffd2b2c25de8ba2a75c8168d2d5da4688c39a449ce71"
     },
     "F71.three-shapes": {
       "finding": 71,
@@ -1338,7 +1340,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "1315f3700074b6ab9228f77a3282e7c80b5f387ebcaf101daabd2f16510a6279"
+      "sha256": "7f9640fb42d53224a790c9ae4102b72a2cd16f3b9ddb5920096f01953d1fb743"
     },
     "F72.shift-generic": {
       "finding": 72,
@@ -1349,7 +1351,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "780ba4861e71e2233df9e01edc621413b2af014cc4cf4a57f5d9df87ee28bceb"
+      "sha256": "e5023024b9d168afa78f19fbac255aa4ccd21b1a508b4a87e17e5d46e211716e"
     },
     "F73.control-member-in-struct": {
       "finding": 73,
@@ -1371,7 +1373,7 @@
         "E30853": true
       },
       "fixed": {},
-      "sha256": "1cc8f8fad59c388b9247f54eda91dec026ba23d84407fce281856a42717a24a2"
+      "sha256": "b94be46dba8c1b4d99991bae83c0b0a15c0a1387f504305d473a1583b16d9e37"
     },
     "F73.generic-extension-replaces-default": {
       "finding": 73,
@@ -1381,7 +1383,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "41a614fa1742fb730978f28d208ae4664699c1c6bffb431cd17c830d255cef96"
+      "sha256": "e9a93bc6069e5f0366589a84bda26f17fe03afb56499943eb35f7bb5dd5ea57e"
     },
     "F74.control-static-const-float": {
       "finding": 74,
@@ -1402,7 +1404,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "84fd38b5ac6c8c5bbd37a6fef2d4c1e51f0a534e04a97cb047eeb54766ac99db"
+      "sha256": "0e1fbc48ad9d09b713a46a0c921af8a9ac38e42d8280ca893c00ff6801df8861"
     },
     "F74.pack-not-last": {
       "finding": 74,
@@ -1432,7 +1434,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "dabf3f48e5c4cd4b16af8dba12c56c050c6e58fc7b8f7a029fa8484591968511"
+      "sha256": "82e4c2ac4f58519d1370e4ed32052f623df17ac81ece3a4b9cfbfcf05aad2566"
     },
     "F75.guide-assign-interface": {
       "finding": 75,
@@ -1442,7 +1444,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "a16fd6b8c063df4115e25a41e681043bc36fe44dde79724d12458ec0d74f2632"
+      "sha256": "d8c8f70ace56f795f0f9211d174897b53be2e7dd725fcdeaf5a806551c7226c4"
     },
     "F75.guide-getcount": {
       "finding": 75,
@@ -1463,7 +1465,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "5fcaa7145f3a9a06f866a98f7b02cfff504dca589b99bce0df77e1d9b77423c5"
+      "sha256": "0266f1de48b49674afaeeac45b5c725fa632e8851eae2daf0026e8ae7443d264"
     },
     "F75.guide-link-time-conformance": {
       "finding": 75,
@@ -1475,7 +1477,7 @@
         "error[E": true
       },
       "fixed": {},
-      "sha256": "fdf8abf3b67868a07a16962ce0ce34ab1c91f8e82a8e241208bd126b602dd3be"
+      "sha256": "26c8a38f16a8b712334b2b33aeca3f1a72a14f7804e79bf46e3805ef9e9cd03c"
     },
     "F75.guide-value-param-float": {
       "finding": 75,
@@ -1495,7 +1497,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "21604c91dd688c6732470274af568f3d6da4e263c18601da97a3ed16db3a240f"
+      "sha256": "204b05dc1c38d0a1ee58dcd572453eb7c34fd0bc26da8b6a9771354513886208"
     },
     "F75.guide-variadic-void-sum": {
       "finding": 75,
@@ -1516,7 +1518,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "ebc84278a3fe67379450cf46f4f8efa36ba6d109a8a2ed315026c1088fdfb0b8"
+      "sha256": "bf1749d3df660c230096a74df1ca623a1b0978b8b7e834e56285520025e2d4fe"
     },
     "F76.through-interface-value": {
       "finding": 76,
@@ -1528,7 +1530,7 @@
       "fixed": {
         "=== run ===\n3\n5": true
       },
-      "sha256": "ebc84278a3fe67379450cf46f4f8efa36ba6d109a8a2ed315026c1088fdfb0b8"
+      "sha256": "bf1749d3df660c230096a74df1ca623a1b0978b8b7e834e56285520025e2d4fe"
     },
     "F77.override-rejected": {
       "finding": 77,
@@ -1552,7 +1554,7 @@
       "fixed": {
         "=== run ===\n2\n2\n2\n2": false
       },
-      "sha256": "0a4ba3eead76e36c7f8db0958f4330f50e9f4729a33c0fe2101f53bfd615eb1f"
+      "sha256": "3a122442e9b27b63fbc0c2c869489120302f4b0fadc4d8c5a5b75a105611966e"
     },
     "F78.full-listing": {
       "finding": 78,
@@ -1562,7 +1564,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "a0251ea8836a5e657d01c8496fcaa67a47514d2d4df6809ccaada64c7170110c"
+      "sha256": "f01eb7b518a56ded5284eda568a381a8ba5b93e065fd0f3e25f5a70295a3bea0"
     },
     "F78.partial-listing": {
       "finding": 78,
@@ -1574,7 +1576,7 @@
         "error[E": true
       },
       "fixed": {},
-      "sha256": "d685bf7eb9a06b7f9d5efb6bae2fb1f6e2fb3272968f8b7fd030e38c67cfcb73"
+      "sha256": "96f7ec3ebaf73e24417e92adabc29e812e2c27fd970be7830653ac548c563f40"
     },
     "F79.control-if-else": {
       "finding": 79,
@@ -1584,7 +1586,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "012c8c9a1c76f85ad9f537aadee216fc2eea163835950e137472997b5165ee2c"
+      "sha256": "c09f075bd9bb78e712f6b0e42a0941f761c0685b180ea789b66e10abf7c15ffc"
     },
     "F79.generic-pick": {
       "finding": 79,
@@ -1617,7 +1619,7 @@
       "fixed": {
         "=== run ===\n84\n22\n7": false
       },
-      "sha256": "5f4e40197a27b7d1a01455550249dfe31b1f29334a4a025e30bb96e8d600186e"
+      "sha256": "7376d1d40ed12f22a909e0846f9a5595669de448eb79da641c548bb9145c4464"
     },
     "F80.ignored": {
       "finding": 80,
@@ -1629,7 +1631,7 @@
       "fixed": {
         "=== run ===\n84\n84": false
       },
-      "sha256": "2c73b7db23c0a36d508d8cd495872a1ade06deb43c3878ce71110791496531b1"
+      "sha256": "30a05930264160e8de49c47c096914979cc87764ccac50a9f02b3275dde79217"
     },
     "F81.half-array-uniform": {
       "finding": 81,
@@ -1733,7 +1735,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "6870b5507d36d14bb0b15fe2204829671e3b440e33cf05b8ce3a57a85e46c8fd"
+      "sha256": "b6b6b7fc6dcfbb60afaeeca23f402305e7c0f64ef150b68b86e2367df6b5d45d"
     },
     "F86.int-mul-metal": {
       "finding": 86,
@@ -1744,7 +1746,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "e828548484df0c067041f0684c39fa60458271d07e1ff1cdbde8523055f5b9ca"
+      "sha256": "57b94b202b822dbf251b4aa325c963ee8fc90769563cdd867fc8359d3c1ad6b8"
     },
     "F86.int-mul-wgsl": {
       "finding": 86,
@@ -1837,7 +1839,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "e620f545ef54eadff357a84dabc7ebfc7805a6350f8a24ff05786c6592710b78"
+      "sha256": "814dc3e94bae87294d6daeeca406c8a6a29bd312060b534e36b5733f41f00da0"
     },
     "F93.mixed-swizzle": {
       "finding": 93,
@@ -1847,7 +1849,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "4deb696a83b14e14457eb9151ec47ee1cbac47e0f69e1f762ae34fea29ac8fa3"
+      "sha256": "117836898a6f585d4aa88c7027fca5a0cdd7951d47541efe7961ff2b2cc40bb2"
     },
     "F93.one-row-matrix": {
       "finding": 93,
@@ -1897,7 +1899,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "1882c62a85f174ff4a62a018aabb45f2a98fe92de08df7288350ba3cfc885042"
+      "sha256": "ba2bdf7c8e51b255a6c138673af251d24b9c46cc3e17c3df1a2206bd5286a577"
     },
     "F94.slangi-aggregate": {
       "finding": 94,
@@ -1931,7 +1933,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "22719b8980775218e6b118a2afc8be4d471adee18d29c87c56b374f52aec8449"
+      "sha256": "f6d1488df41c5457aa5edac8b67824e9686fa7ffabd689a617fc5822e09ec7ba"
     },
     "F95.hlsl": {
       "finding": 95,
@@ -1997,7 +1999,7 @@
       "fixed": {
         "4\n3\n3\n7\n3\n4\n3": false
       },
-      "sha256": "08cc0e743ffc8ab22b703ddda1fe6059c1d649b92dac573b4ff8ae8dce406ab5"
+      "sha256": "0e239bdcef292c230ad77b9d099dc30a405078781307dbacfb27d955da38c65f"
     },
     "F97.slangi": {
       "finding": 97,
@@ -2311,7 +2313,7 @@
         "E30011": true
       },
       "fixed": {},
-      "sha256": "b58cf00336abfe1bb3b365a01f12e3bef175ad8de9a485d7af0511b0a285944b"
+      "sha256": "a8b231b2e26cdc9fcb3fb4fd59713d1f3ec1b079334694c0aaa2d91b9a8d8123"
     },
     "F110.slangi": {
       "finding": 110,
@@ -2335,7 +2337,7 @@
       "fixed": {
         "=== run ===\n1\n2\n": false
       },
-      "sha256": "f8b89f1cfdd4de0ac3566fbbb623e7db7be2171a29bb8c9a6409a905420f014f"
+      "sha256": "0ab3decc034d301a75b2a7ff6b985727ff270884b25fd1e2aeba8755aa94b82b"
     },
     "F111.collision-slangi": {
       "finding": 111,
@@ -2369,7 +2371,7 @@
       "fixed": {
         "=== run ===\n1\n2\n": false
       },
-      "sha256": "f8b89f1cfdd4de0ac3566fbbb623e7db7be2171a29bb8c9a6409a905420f014f"
+      "sha256": "0ab3decc034d301a75b2a7ff6b985727ff270884b25fd1e2aeba8755aa94b82b"
     },
     "F111.two-files-slangi": {
       "finding": 111,
@@ -2401,7 +2403,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "f8b89f1cfdd4de0ac3566fbbb623e7db7be2171a29bb8c9a6409a905420f014f"
+      "sha256": "0ab3decc034d301a75b2a7ff6b985727ff270884b25fd1e2aeba8755aa94b82b"
     },
     "F112.include-slangi": {
       "finding": 112,
@@ -2449,7 +2451,7 @@
       "fixed": {
         "=== run ===\n107\n": false
       },
-      "sha256": "15942fe7e2c26bd67c28b334d28e3f25a403b361200b4880f80cfbd5d543a020"
+      "sha256": "2d42a5a029f48de481198275013122d95855e6b9b6bb75429d56bded6cda685c"
     },
     "F113.static-slangi": {
       "finding": 113,
@@ -2473,7 +2475,7 @@
       "fixed": {
         "=== run ===\n1 1\n3\n5\n": false
       },
-      "sha256": "23379ebb51796db5690e2b96965e93402ad5377e58b1baacbfd3ce34d77edf02"
+      "sha256": "8854de11110c024f74a975d25e8acce7d191c04d8b943552ec236b6e756f88a6"
     },
     "F114.method-slangi": {
       "finding": 114,
@@ -2969,7 +2971,7 @@
       "fixed": {
         "=== run ===\n1\n3\n": false
       },
-      "sha256": "1957099298a8a6975605f50b33ea793c7ff06cbc3907b4e746a258635b8e8405"
+      "sha256": "803625ad6fbdbfbd8915c489fe6e675b218aaa89cc7dd1517c5c0d8eb1a5ee85"
     },
     "F127.sibling-slangi": {
       "finding": 127,
@@ -3003,7 +3005,7 @@
       "fixed": {
         "=== run ===\n0\n300\n100\n400\n": false
       },
-      "sha256": "76e946af6dbed17b15e028fd0aa0d99f17281dae0b4c7126885916edc7f3b4e2"
+      "sha256": "1ff26a5cff1a2e53c244263c8197cc2d595d0aa5e360df5d5b9852540f6707f7"
     },
     "F128.order-slangi": {
       "finding": 128,
@@ -3088,7 +3090,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "79eae0346b8af8279d257f056c1b7b6a70df36306d7011274a26249de4f0242e"
+      "sha256": "9286e8054147a4f2195d2c4c326a6032aefbdeaa3a536375914c97c1882012c5"
     },
     "F131.pow-small-base": {
       "finding": 131,
@@ -3101,7 +3103,7 @@
       "fixed": {
         "1\n1\n1\n": false
       },
-      "sha256": "067eb2eabf55af1cff3039e77133759dbecfdb91a39c4714c2946ce88cdb766d"
+      "sha256": "50ac5103afb7f81a8c2298e7ea9294945f9d88e02066f8ec53ef69adee4c2d5c"
     },
     "F132.sqrt-rcp-clamp": {
       "finding": 132,
@@ -3115,7 +3117,7 @@
       "fixed": {
         "-100000008\n-100000008": false
       },
-      "sha256": "0ef3bbb130b41e23d9519fb7fd3f3866abea05683903200613a52c1d9f049d36"
+      "sha256": "9b67a36f5e254efdc02377e5b15668204201cfdd970b20bb5de54d80f4576886"
     },
     "F133.control": {
       "finding": 133,
@@ -3125,7 +3127,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "8ee127cadc523b6fd6873a60ec4947ff760b41e689c870e764b92cb859e83569"
+      "sha256": "5d8550ed56512a947a0746461ad8390c97f534cb5150b16123fe403946916cd5"
     },
     "F133.lerp-bwd": {
       "finding": 133,
@@ -3137,7 +3139,7 @@
       "fixed": {
         "s.p = 0.25": false
       },
-      "sha256": "5c2f941035043dc552ff113df761e01ea1d81c19e31d25916f21b20a5cec9f41"
+      "sha256": "f7ad2381ee96e13474b70844c75f9147aa581309e27cca926c03ac3a85434257"
     },
     "F134.fmod-y": {
       "finding": 134,
@@ -3149,7 +3151,7 @@
       "fixed": {
         "2 -2 | 1 -2": false
       },
-      "sha256": "d42a9119f3cec3b0e3f053009cbc4174733598ec602de5ba8c1443204f1a0cb2"
+      "sha256": "7f2b8efb4d202ce545fa4e10ff7c7b9430e8f1cdd548209563813075e59f69de"
     },
     "F135.control": {
       "finding": 135,
@@ -3159,7 +3161,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "212296f8fd43fbdd7c8e72de85a0daf57a9742cf4fdef64388648a6cbc4cc278"
+      "sha256": "6f32461711aa3559c9e8c7c46959b212e5f2411a424d0b7ca2f039aca12a40a0"
     },
     "F135.mod-cs-spirv": {
       "finding": 135,
@@ -3193,7 +3195,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "551ae9eab958bb375e0a361cc3097e15bbd355570aa6ac84be579c20bd54052f"
+      "sha256": "2dde42b81b2a7abff3eb560c801a5913861f2d87ccd8da849dad4a55ede054db"
     },
     "F136.smoothstep": {
       "finding": 136,
@@ -3217,7 +3219,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "37d9608e911fbd01c16c3c3745cb249436453324013cfbd2592d6f7d6442e579"
+      "sha256": "dcff77a96fc6228875eb9a6d39a277c6368ec5a3aa8cfa2a4a94f1df5f273950"
     },
     "F137.inverted": {
       "finding": 137,
@@ -3229,7 +3231,7 @@
       "fixed": {
         "fwd(dlo=1)=0 fwd(dhi=1)=1  bwd: x 0 lo 0 hi 1": false
       },
-      "sha256": "cf3ed00f228b2cac568790d778e85338b020084e170ff6987c169bce1e06e4f6"
+      "sha256": "11d33205fe0fc24de0aa66323e02bcb1e03998ef4901e42016f268d46a90a6a5"
     },
     "F138.bitcast": {
       "finding": 138,
@@ -3241,7 +3243,7 @@
       "fixed": {
         "2.5 1 1 | 2.5 1 1": false
       },
-      "sha256": "2e059c5959744ebd52072d7a77ec4957980104589305638e43bb4a38002db8f3"
+      "sha256": "ef73523741c79f859c31d9c0e1d982b54ddce728bbce7b8e777934fce9718aee"
     },
     "F138.control-floor": {
       "finding": 138,
@@ -3261,7 +3263,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "4277f0c3bb02e07eaf1034657a94046d9ac9b2f066b9d9df198ce0b283c0ddf7"
+      "sha256": "db7f23d74ecdb0708cafea5a68ee5bcec4d6e0cb1c0fbb41f437cc22a0980595"
     },
     "F139.control": {
       "finding": 139,
@@ -3273,7 +3275,7 @@
         "asinh(": true
       },
       "fixed": {},
-      "sha256": "f134148050ad55b0cf39d226795c6695dedd58a222ec7dbf35942c26c1d4a03c"
+      "sha256": "f63252c894e8d365e7b6092a9b2746cee49334dbb8ab0b9f920e017a51ec6fca"
     },
     "F139.matrix-asinh": {
       "finding": 139,
@@ -3294,7 +3296,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "cfa6e24e990f5baf7fa5148882e2692c59123174cb99c33403a503926b9ae076"
+      "sha256": "abec22b9cc170724c614f89efd59a90e3dea54d6675c1ec37df55613d2cf20cb"
     },
     "F140.double-asinh": {
       "finding": 140,
@@ -3308,7 +3310,7 @@
       "fixed": {
         "0.881374 1.31696 0.549306": false
       },
-      "sha256": "a3427ea3b1c62cc4badd6956b719fc4351e03dd5fb6d7ad1ab5012806bd902f4"
+      "sha256": "acfcba79bb9c5747893d6b985a7e23f185a1bc3660fbaf269af052a3a4cfbbf3"
     },
     "F141.dst-host": {
       "finding": 141,
@@ -3320,7 +3322,7 @@
       "fixed": {
         "1.000000 12.000000 3.000000 7.000000": false
       },
-      "sha256": "d7e0ceb82ad2cb38b097f0ba01a6e82e6eb7873e141936c2d584a58019a7010f"
+      "sha256": "98faec6f99395f1501f1a484267972a5d2ec7caec71936ec552739d2eca72d72"
     },
     "F141.dst-metal": {
       "finding": 141,
@@ -3340,7 +3342,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "857181dd57b52a14b87fe4fa3fa90bd501713a062ee3430dacb9f16f7f62c4a5"
+      "sha256": "80caa56e69dbc5f4d8d5a4fded55aa0d8c176a3adb3f84d127fcfbbd83398d31"
     },
     "F142.double-sin": {
       "finding": 142,
@@ -3361,7 +3363,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "46ea4a8ad958fa92d139b019c6af264d072815afb0f6243e9961cd7b81d00695"
+      "sha256": "b9c5f9b8e45f3ed73844531cef80d4397a88b360a4c55f36856f3796720d09cb"
     },
     "F143.half-vector": {
       "finding": 143,
@@ -3373,7 +3375,7 @@
       "fixed": {
         "2.000000 4.000000 6.000000": false
       },
-      "sha256": "9cc93d998669395fabb6ea2f575928473ea9923a97c326d2ff86e06ceda35507"
+      "sha256": "8286b0cb8c6c72ea4f415553993db7f1a0286ac26926f22612e3697cd0f6d8ff"
     },
     "F144.bwd-only-exe": {
       "finding": 144,
@@ -3384,7 +3386,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "9a2c37ded12a01cebdc361964cf5ee723eae16279cd1377f45893b9857efc9c6"
+      "sha256": "ea029aa7abc16e634530ec311f7cfcad7b7ed829cdd2f249d4056d23ce87efeb"
     },
     "F144.bwd-only-slangi": {
       "finding": 144,
@@ -3459,7 +3461,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "d682962f030d498c3caf90659f04c0d6d5c5228c85984d8d40520b801c588ce0"
+      "sha256": "c4f982f6a00eb16f1885a378ba50ff899cc1920b8b8300337bd5049d70987b0d"
     },
     "F147.bwd-capture": {
       "finding": 147,
@@ -3484,7 +3486,7 @@
       "fixed": {
         "6.000000 2.000000": false
       },
-      "sha256": "f3db03e81ed4cc1b3c85a4da4ce6c3eb42c1731a634d05879cad2ab7444e8164"
+      "sha256": "dce6eb6e848baa49ffcee0b16ba8df67bb50e88da24652ce0fd74c14c1be8eb5"
     },
     "F147.control": {
       "finding": 147,
@@ -3749,7 +3751,7 @@
       "fixed": {
         "3.000000 0.000000": false
       },
-      "sha256": "fb72d8812dcc7a5793a3067889ed88954a77feb80a5503bbbb63cdaae5c7ebf0"
+      "sha256": "5dd2daf334525d766b35fa2198b202e8e4b4772cb08d6c61e76ba42c4e123749"
     },
     "F159.wrong-gradient": {
       "finding": 159,
@@ -3761,7 +3763,7 @@
       "fixed": {
         "1.000000\n1.000000\n0.000000\n1.000000\n0.000000\n1.000000": false
       },
-      "sha256": "6b37184c3cbfc6edc91ee278f434ee4768b91e2d70cc0ed0f71d61bdc57602b4"
+      "sha256": "0c50586ae4e7f65a320793cd8589981756bc59c4cb09ce025a9af77cfb1778a7"
     },
     "F160.recursion": {
       "finding": 160,
@@ -3796,7 +3798,7 @@
       "fixed": {
         "bwd 3.000000": false
       },
-      "sha256": "c704ce1486f28f9ff065aba052a4d8e063ff644e12c1921c1bddcac1c8009bfc"
+      "sha256": "843528ffd52889926c09218dcc3ccb17b2a341859e5489444251334fc4a4f082"
     },
     "F162.slangi": {
       "finding": 162,
@@ -3820,7 +3822,7 @@
       "fixed": {
         "bwd 0.000000\n 2.000000": false
       },
-      "sha256": "cc4633d43a0d04d2b82009dcf7ae2ca7033af299fddfc6cfcb8ca1553ec15c46"
+      "sha256": "89e600abd009fbefea2037e9b121a713f4f09b55468140f7175e2f4592882411"
     },
     "F163.slangi": {
       "finding": 163,
@@ -3959,7 +3961,7 @@
         "=== run ===": true
       },
       "fixed": {},
-      "sha256": "b8e87d16c4b27f89b26931bac1833b484377c5740d766c969deb6f795a2f54f9"
+      "sha256": "a2e0aae723058034e64b7e8f59847164b4398da04e684009c929d536407ca879"
     },
     "F170.throws-call-slangi": {
       "finding": 170,
@@ -3969,7 +3971,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "6a8f091f815a2fb33cdc7ea78eea3f428461f0bd893018857fe3ab47bec04fb6"
+      "sha256": "83148155dfe30314086418fb36d8bbc4543dc59e1b4d93f69640ad4a17df9869"
     },
     "F170.throws-declaration-slangi": {
       "finding": 170,
@@ -3979,7 +3981,7 @@
       },
       "absent": {},
       "fixed": {},
-      "sha256": "3946de35f4d3cad10f16a8fba73b1c7fc841d6a9a735b52ece19c4a2f7cb68cb"
+      "sha256": "b15e7eafa4868c20a75582c738e67df3b6cee61ced7f577d072141ff8ad125c9"
     },
     "F171.exe": {
       "finding": 171,
@@ -3990,7 +3992,7 @@
         "MaxIters": false
       },
       "fixed": {},
-      "sha256": "47c6f9860d71bce001659eb24dc857bd71266d0d3d836f505b1f309b94d575af"
+      "sha256": "7b8fd9c37507bff7bcc979e870e69ba289e918c920507e6dfbddff2564ef5c90"
     },
     "F171.slangi": {
       "finding": 171,
