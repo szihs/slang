@@ -17,7 +17,9 @@ being reported.
     python3 slack_status.py --field icon
 """
 import argparse
+import json
 import os
+import re
 import sys
 
 # (icon, status) for each outcome. Kept as constants so the self-checks below
@@ -130,6 +132,52 @@ def classify(trend_outcome, job_status, warnings, trend_exit=None,
     return NOT_RUN
 
 
+# Bench lines: one per confirmed change of the tier the heading reports, worst
+# first (trend.py's order), at most MAX_BENCH_LINES, printed under the status
+# line. The CI-alert reader of the Slack channel accepts exactly BENCH_LINE, so a
+# line that does not match it is dropped here rather than sent.
+MAX_BENCH_LINES = 5
+BENCH_LINE = re.compile(r"[a-z][a-z0-9_]{0,47}/[A-Za-z][A-Za-z0-9]{0,47}: "
+                        r"\+[0-9]{1,5}% \([0-9]{1,7}\.[0-9] (ms|MiB) -> "
+                        r"[0-9]{1,7}\.[0-9] \1\)")
+BENCH_TIER = {REGRESSION[0]: "error", ":large_yellow_circle:": "warning"}
+
+
+def bench_lines(changes, tier):
+    """The bench lines for the `tier` ("error" or "warning") rows of `changes`
+    (trend.py's `changes` output): "<workload>/<counter>: +N% (a ms -> b ms)",
+    memory counters in MiB."""
+    lines = []
+    for c in changes:
+        if len(lines) == MAX_BENCH_LINES:
+            break
+        try:
+            if c["tier"] != tier:
+                continue
+            base, value = float(c["baseline"]), float(c["value"])
+            scale, unit = (1024.0, "MiB") if c["unit"] == "kb" else (1.0, "ms")
+            line = (f"{c['workload']}/{c['counter']}: +{round((value / base - 1) * 100)}% "
+                    f"({base / scale:.1f} {unit} -> {value / scale:.1f} {unit})")
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, OverflowError):
+            continue
+        if BENCH_LINE.fullmatch(line):
+            lines.append(line)
+    return lines
+
+
+def _changes_from_env(raw):
+    """Parse TREND_CHANGES. Report-only: anything unusable is no bench lines."""
+    try:
+        changes = json.loads(raw) if raw else []
+    except ValueError:
+        changes = None
+    if not isinstance(changes, list):
+        print("::warning title=Slack status::could not parse TREND_CHANGES; "
+              "no bench lines", file=sys.stderr)
+        return []
+    return [c for c in changes if isinstance(c, dict)]
+
+
 def _warnings_from_env(raw):
     """Parse TREND_WARNINGS. Anything unparseable counts as "some warnings"
     rather than zero: the count only decides between the yellow and green
@@ -192,6 +240,10 @@ def main():
     else:
         print(icon)
         print(status)
+        tier = BENCH_TIER.get(icon)
+        if tier:
+            for line in bench_lines(_changes_from_env(os.environ.get("TREND_CHANGES")), tier):
+                print(line)
 
 
 # Import-time self-checks (the directory idiom, run by check-python-core.yml).
@@ -311,6 +363,27 @@ assert _bad != 0, "an unparseable warning count must not read as zero warnings"
 assert "could not parse" in _buf.getvalue(), \
     "an unparseable warning count must still be reported, not silently coerced"
 del _buf, _bad
+
+# Bench lines: the exact grammar, the tier filter, the cap, and fail-closed on
+# anything outside the grammar (a drop, a name with a space, a bad number).
+_C = {"workload": "mdl_dxr", "counter": "compileInner", "unit": "ms",
+      "baseline": 1234.5, "value": 1382.6, "tier": "error"}
+_M = {"workload": "minimal", "counter": "peakRssKb", "unit": "kb",
+      "baseline": 204800.0, "value": 225280.0, "tier": "warning"}
+assert bench_lines([_C, _M], "error") == ["mdl_dxr/compileInner: +12% (1234.5 ms -> 1382.6 ms)"]
+assert bench_lines([_C, _M], "warning") == ["minimal/peakRssKb: +10% (200.0 MiB -> 220.0 MiB)"]
+assert len(bench_lines([_C] * 9, "error")) == MAX_BENCH_LINES
+assert bench_lines([dict(_C, workload="mdl dxr")], "error") == []
+assert bench_lines([dict(_C, value=1000.0)], "error") == [], "a drop is never a bench line"
+assert bench_lines([dict(_C, baseline=0)], "error") == []
+assert bench_lines([{"tier": "error"}], "error") == []
+assert BENCH_TIER[REGRESSION[0]] == "error" and BENCH_TIER[warnings_status(1)[0]] == "warning"
+assert CLEAN[0] not in BENCH_TIER and JOB_FAILED[0] not in BENCH_TIER
+assert _changes_from_env("") == []
+_buf3 = __import__("io").StringIO()
+with __import__("contextlib").redirect_stderr(_buf3):
+    assert _changes_from_env("{not json") == []
+del _buf3, _C, _M
 
 
 if __name__ == "__main__":

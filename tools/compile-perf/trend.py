@@ -502,6 +502,14 @@ def report_changes(limits, label, cur_runner, base_labels, window_count,
     if out:
         with open(out, "a", encoding="utf-8") as fh:
             fh.write(f"warnings={len(warnings)}\njudged_count={judged_count}\n")
+            # The confirmed changes, worst first, for the Slack step's bench lines
+            # (slack_status.bench_lines). One JSON line; the first 20 per tier.
+            fh.write("changes=" + json.dumps(
+                [{"workload": c.workload, "counter": c.counter,
+                  "unit": analyze.unit_of(c.counter), "baseline": c.baseline,
+                  "value": c.value, "tier": tier}
+                 for tier, items in (("error", regressions), ("warning", warnings))
+                 for c in items[:20]], separators=(",", ":")) + "\n")
 
     if judged_count == 0:
         message = "Insufficient comparable history — no metrics judged."
@@ -799,6 +807,8 @@ def _warnings_output_selfcheck():
             assert code == want_code, \
                 (f"trend fixture: {metrics} expected exit {want_code}, got {code}"
                  f" — the warning tier must not fail the job, and a regression must")
+            assert "\nchanges=[" in written, \
+                f"trend fixture: {metrics} expected a changes= line, got {written!r}"
             assert want_line in written, \
                 (f"trend fixture: {metrics} expected '{want_line}' in GITHUB_OUTPUT,"
                  f" got {written!r} — the warnings= write must precede every exit "

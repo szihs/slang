@@ -493,6 +493,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read # alert lines: GitHub's timeout / runner-lost annotations
     env:
       # PERF_RESULTS_REPO and PUBLISH are workflow-level and inherited; only
       # the label has to cross the job boundary, because it is computed during
@@ -574,6 +575,18 @@ jobs:
             --jq '[.workflow_runs[] | select(.status != "completed")] | length' 2>/dev/null || echo 1)
           echo "pool_free=$([ "$busy" = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
+      # Fixed lines for the CI-alert reader (Last good, Head, Failed, Kind).
+      # Report-only: on any problem the post goes out without them.
+      - name: Alert lines
+        id: alert
+        if: always() && (github.event_name == 'schedule' || github.event.inputs['notify-slack'] == 'true') && (failure() || needs.nightly.result != 'success')
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-alert-lines
+        with:
+          job-status: ${{ job.status }}
+          kind-override: ${{ steps.trend.outputs.exit_code == '3' && 'perf' || '' }}
+
       - name: Notify Slack
         if: always() && (github.event_name == 'schedule' || github.event.inputs['notify-slack'] == 'true')
         shell: bash
@@ -611,6 +624,10 @@ jobs:
           # and only on a night whose targets will proceed.
           TRIAGE_LINE: ${{ steps.triage.outputs.line }}
           BISECT_URL: ${{ (github.event_name == 'schedule' && steps.triage.outputs.proceed == 'true' && steps.triage.outputs.pool_free == 'true') && format('{0}/{1}/actions/workflows/claude-perf-bisect.yml', github.server_url, github.repository) || '' }}
+          # The confirmed changes (trend.py), for slack_status.py's bench lines.
+          TREND_CHANGES: ${{ steps.trend.outputs.changes || '' }}
+          # Last good / Head / Failed / Kind; posted under a failure heading only.
+          ALERT_LINES: ${{ steps.alert.outputs.lines }}
         run: |
           if [ -z "$SLACK_WEBHOOK" ]; then
             echo "SLACK_WEBHOOK_COMPILE_PERF not set; skipping Slack notification"
@@ -639,11 +656,13 @@ jobs:
           triage = os.environ.get('TRIAGE_LINE', '')
           bisect = os.environ.get('BISECT_URL', '')
           extra = (f'• {triage}\n' if triage else '') + (f'• Bisect: {bisect}\n' if bisect else '')
+          alert = os.environ.get('ALERT_LINES', '').strip()
+          alert = alert + '\n' if alert and os.environ['ICON'] in (':red_circle:', ':x:') else ''
           payload = {
               'text': (
                   f'{os.environ[\"ICON\"]} *Compile-perf nightly — {os.environ[\"DATE\"]}*\n'
                   f'{os.environ[\"STATUS\"]}\n'
-                  + extra +
+                  + alert + extra +
                   f'• Run: {os.environ[\"RUN_URL\"]}\n'
                   f'• Report: https://shader-slang.org/slang-compile-perf/'
               )

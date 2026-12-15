@@ -208,14 +208,22 @@ class ConfirmationArchiveTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("1 not reproduced", output)
         self.assertNotIn("::error", output)
-        self.assertEqual((self.root / "output").read_text().strip(), "warnings=0\njudged_count=1")
+        lines = (self.root / "output").read_text().strip().splitlines()
+        self.assertEqual(lines[:2], ["warnings=0", "judged_count=1"])
+        self.assertEqual(lines[2:], ["changes=[]"])
 
     def test_warning_confirmation_keeps_warning_output_contract(self):
         self.collect([record(107)])
         code, output = self.render()
         self.assertEqual(code, 0)
         self.assertIn("1 confirmed warning(s)", output)
-        self.assertEqual((self.root / "output").read_text().strip(), "warnings=1\njudged_count=1")
+        lines = (self.root / "output").read_text().strip().splitlines()
+        self.assertEqual(lines[:2], ["warnings=1", "judged_count=1"])
+        changes = json.loads(lines[2].split("=", 1)[1])
+        self.assertEqual([(c["workload"], c["counter"], c["unit"], c["tier"]) for c in changes],
+                         [("minimal", "compileInner", "ms", "warning")])
+        self.assertEqual(slack_status.bench_lines(changes, "warning"),
+                         ["minimal/compileInner: +7% (100.0 ms -> 107.0 ms)"])
 
     def test_failed_rerun_is_preserved_and_cannot_report_clean(self):
         failed = dict(record(100), ok=False)

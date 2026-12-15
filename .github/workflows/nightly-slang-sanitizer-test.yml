@@ -22,6 +22,10 @@ jobs:
     needs: [sanitizer-nightly]
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # the alert-lines helper
+      actions: read # Last good + Failed: this workflow's runs and this run's jobs
+      checks: read # Kind: GitHub's timeout / runner-lost annotations
     steps:
       - name: Success notification
         if: needs.sanitizer-nightly.result == 'success'
@@ -34,13 +38,30 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_SANITIZER_NIGHTLY_WEBHOOK_URL }}
 
+      - name: Check out the alert-lines helper
+        if: needs.sanitizer-nightly.result != 'success'
+        continue-on-error: true
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          sparse-checkout: .github/actions/ci-alert-lines
+          persist-credentials: false
+
+      # Fixed lines for the CI-alert reader (Last good, Head, Failed, Kind).
+      # Report-only: on any problem the post goes out without them.
+      - name: Alert lines
+        id: alert
+        if: needs.sanitizer-nightly.result != 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-alert-lines
+
       - name: Failure notification
         if: needs.sanitizer-nightly.result != 'success'
         uses: slackapi/slack-github-action@70cd7be8e40a46e8b0eced40b0de447bdb42f68e # v1.26.0
         with:
           payload: |
             {
-              "Sanitizer-Nightly": ":alert: Sanitizer nightly: ${{ needs.sanitizer-nightly.result }}\n${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              "Sanitizer-Nightly": ":alert: Sanitizer nightly: ${{ needs.sanitizer-nightly.result }}\n${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}${{ steps.alert.outputs.text }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_SANITIZER_NIGHTLY_WEBHOOK_URL }}

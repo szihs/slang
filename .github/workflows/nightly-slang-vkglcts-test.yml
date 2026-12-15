@@ -32,6 +32,8 @@ jobs:
     permissions:
       id-token: write # Required for Workload Identity (GCS auth)
       contents: read
+      actions: read # alert lines: this workflow's runs and this run's jobs
+      checks: read # alert lines: GitHub's timeout / runner-lost annotations
     env:
       IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == true }}
     defaults:
@@ -143,6 +145,17 @@ jobs:
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      # Fixed lines for the CI-alert reader (Last good, Head, Failed, Kind).
+      # Report-only: on any problem the post goes out without them.
+      - name: Alert lines
+        id: alert
+        if: ${{ github.event_name == 'schedule' && !success() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-alert-lines
+        with:
+          job-status: ${{ job.status }}
+
       - name: failure notification
         id: slack-notify-failure
         if: ${{ github.event_name == 'schedule' && !success() }}
@@ -150,7 +163,7 @@ jobs:
         with:
           payload: |
             {
-              "CTS-Nightly": ":alert: :alert: :alert: :alert: :alert: :alert:\nCTS nightly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              "CTS-Nightly": ":alert: :alert: :alert: :alert: :alert: :alert:\nCTS nightly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}${{ steps.alert.outputs.text }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

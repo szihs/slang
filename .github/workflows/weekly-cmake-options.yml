@@ -157,6 +157,10 @@ jobs:
       ]
     runs-on: ubuntu-latest
     if: always()
+    permissions:
+      contents: read # the alert-lines helper
+      actions: read # Last good + Failed: this workflow's runs and this run's jobs
+      checks: read # Kind: GitHub's timeout / runner-lost annotations
     steps:
       - name: Check CI Results
         run: |
@@ -186,6 +190,25 @@ jobs:
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_CMAKE_OPTIONS }}
+      - name: Check out the alert-lines helper
+        if: ${{ github.event_name == 'schedule' && !success() }}
+        continue-on-error: true
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          sparse-checkout: .github/actions/ci-alert-lines
+          persist-credentials: false
+
+      # Fixed lines for the CI-alert reader (Last good, Head, Failed, Kind).
+      # Report-only: on any problem the post goes out without them.
+      - name: Alert lines
+        id: alert
+        if: ${{ github.event_name == 'schedule' && !success() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-alert-lines
+        with:
+          job-status: ${{ job.status }}
+
       - name: failure notification
         id: slack-notify-failure
         if: ${{ github.event_name == 'schedule' && !success() }}
@@ -193,7 +216,7 @@ jobs:
         with:
           payload: |
             {
-              "CMake-Options-Weekly": ":alert: :alert: :alert: :alert: :alert: :alert:\nCMake options weekly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              "CMake-Options-Weekly": ":alert: :alert: :alert: :alert: :alert: :alert:\nCMake options weekly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}${{ steps.alert.outputs.text }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_CMAKE_OPTIONS }}
