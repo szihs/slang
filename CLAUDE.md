@@ -201,33 +201,12 @@ build steps.
 1. **Format your code**: Run `./extras/formatting.sh` before committing
 2. **Label your PR**: Use "pr: non-breaking" (default) or "pr: breaking change" (for ABI/language breaking changes)
 3. **Include tests**: Add regression tests as `.slang` files under `tests/`
-4. **Write the PR description in this required five-part format:**
-
-   1. **Motivation** — the problem, with a concrete example or motivating test case.
-   2. **Proposed solution** — the approach, and why it is the principled one.
-   3. **Change summary** — a table or list of the files or areas touched and what each does.
-   4. **Concepts and vocabulary** — a short glossary between the change summary and the process
-      report. It restates only the codebase-specific or subtle terms that the report uses (for
-      example witness / `getSub`, facet / `getInheritanceInfo`, the fixpoint solver, or a
-      distinction the fix depends on). It does not explain well-known concepts such as interface or
-      associated type.
-   5. **Process report** — a logical reason for _every_ change, and why it is necessary and
-      principled rather than a workaround. For a **cascading** issue, it gives the motivating test
-      case and a **code trace** (the exact functions or instructions involved). For each change
-      that handles, guards or special-cases an input shape, it says whether that shape is correct
-      or whether its producer should have been fixed, so a reviewer can confirm the layer.
-
-   Write for a reviewer who learns the scenario for the first time. Start with "Consider this
-   example:" and the full relevant input, not only a type or function name: the user code, command
-   or other input that triggers a compiler change, or the affected text or command for a
-   documentation or tooling change. For a compiler change, then explain in prose, step by step, what
-   the compiler builds, how it flows through named functions or IR instructions, and why the fix
-   keeps the invariant. Do not use terse labels such as "AST trace". This worked-example style is
-   for PR descriptions only; source comments follow the comment rules above.
-
-   Keep a scratch log while you work: the problem and an example, blockers, how one fix exposes the
-   next, the fix for each issue and why it is principled, and the alternatives you rejected.
-   Distill it into the PR description, and do not commit it.
+4. **Write the PR description** in the four-section format from `AGENTS.md` (Commit & Pull
+   Request Guidelines): Motivation, Approach, Key choices, Evidence; at most three lines each,
+   under 1,500 characters in total; `Fixes #N`; no `<details>` blocks. The process report
+   (per-change reasoning, code traces, the input-shape check) goes in a PR comment, not in the
+   description, because the description becomes the squash commit. `.github/PULL_REQUEST_TEMPLATE.md`
+   carries the headings and the `AI assistance:` line.
 
 ### Testing
 

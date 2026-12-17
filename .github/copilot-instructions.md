@@ -63,7 +63,8 @@ It is rare for a PR to be a breaking change.
 ## Code Craft and PR Descriptions
 
 `CLAUDE.md` is the canonical guide. Read its Code craft section before you change code, and write
-the PR description in the five-part format from its PR Workflow section.
+the PR description in the four-section format from `AGENTS.md` (Commit & Pull Request
+Guidelines).
 
 ## Debugging
 
