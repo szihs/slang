@@ -181,6 +181,9 @@ Comments and text:
   tense, with "we" or a named thing as the subject ("We split X into Y because Z"), not a bare
   "This". It finishes the thought. If one line needs several paragraphs of justification, change
   the code instead: extract a named helper, assert the invariant, or simplify the condition.
+- **The four-question test decides what a comment keeps.** The test in
+  `docs/design/coding-conventions.md` (Comments and Documentation) decides whether a comment
+  stays, moves to the commit message, or gives way to better code.
 - **Every statement is precise and true.** Do not justify a behavior with "as in C++" or "as DXC
   does". Only an actor can act: write "the compiler rejects", not "the language rejects". Do not put
   an untested claim in a reply.
