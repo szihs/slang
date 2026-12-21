@@ -1,0 +1,207 @@
+name: CI post fields
+description: >-
+  Three fixed lines for the end of a Slack failure post of a scheduled run, so
+  that a failure can be triaged from the post alone: Commit, Failed and Last
+  green. The step sends GET requests only (this run, its jobs, and the earlier
+  runs of the workflow). It never fails the job: on any problem it prints a
+  warning and sets empty outputs, and the post goes out in its old form. The
+  job needs the permission `actions: read`.
+
+inputs:
+  job-status:
+    description: >-
+      `job.status`, when this step is in a job that can itself be the failure
+      (that job is still running, so the jobs API has no result for it yet).
+      Leave empty in a separate notify job.
+    required: false
+    default: ""
+  token:
+    description: Token for the GET requests.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  text:
+    description: >-
+      The three lines, each led by a literal backslash-n, for the end of a
+      JSON string. Empty when skipped.
+    value: ${{ steps.fields.outputs.text }}
+  lines:
+    description: The three lines, with real newlines. Empty when skipped.
+    value: ${{ steps.fields.outputs.lines }}
+  failed-count:
+    description: The number of failed jobs found. Empty when skipped.
+    value: ${{ steps.fields.outputs.failed-count }}
+
+# The lines:
+#   Commit: <github.sha>
+#   Failed: <job name> [<runner labels>]; ...   (sorted, at most 8, then
+#           "; +N more"), or "none"
+#   Last green: <run URL> (<sha>), or "none"
+#
+# The jobs that a post covers: a job name of a called workflow is
+# "<caller job> / <job>". When this job's own name has that form, the post
+# covers only the jobs that start with the same "<caller job> / ", which are
+# the jobs of one suite in a chain such as nightly.yml. Otherwise the post
+# covers every job of the run.
+#
+# Failed: the covered jobs that completed with a conclusion other than
+# success or skipped, and this job itself when job-status is set and is not
+# success. Names and labels keep only the characters A-Z a-z 0-9 space
+# . _ / ( ) , - so that the lines are safe in a JSON string.
+#
+# Last green: among the newest 50 runs of the top-level workflow file (in a
+# called workflow, GITHUB_WORKFLOW_REF names the caller), the scheduled runs on
+# the same branch that finished and were created before this run. When the
+# post covers the whole run: the newest successful one. For a suite in a
+# chain: the newest of the first 10 in which every covered job succeeded or
+# was skipped, and at least one succeeded.
+
+runs:
+  using: composite
+  steps:
+    - id: fields
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        JOB_STATUS: ${{ inputs.job-status }}
+      run: |
+        set -uo pipefail
+        export LC_ALL=C
+        skip() { echo "::warning title=CI post fields skipped::$1"; exit 0; }
+        command -v gh >/dev/null 2>&1 || skip "gh not found"
+        repo=$GITHUB_REPOSITORY
+        sha=$GITHUB_SHA
+        [[ $sha =~ ^[0-9a-f]{40}$ ]] || skip "no commit sha"
+        wf=${GITHUB_WORKFLOW_REF%@*}
+        wf=${wf##*/}
+        [[ $wf =~ ^[A-Za-z0-9._-]+$ ]] || skip "no workflow file"
+
+        # One row for each job of a run (latest attempt): id, status,
+        # conclusion, runner, name, and the safe "name [labels]" entry.
+        rows_jq='
+          def trim: sub("^[ -]+"; "") | sub("[ -]+$"; "");
+          def safe(re; n): gsub(re; "-") | gsub(" +"; " ") | trim
+            | if length > n then .[0:n - 3] + "..." else . end;
+          .jobs[]
+          | [(.id | tostring), .status, (.conclusion // "-"), (.runner_name // "-"),
+             (.name | gsub("[\t\r\n]"; " ") | if . == "" then "-" else . end),
+             ((.name | safe("[^A-Za-z0-9 ._/(),-]+"; 160) | if . == "" then "job" else . end)
+              + " [" + ([.labels[]? | safe("[^A-Za-z0-9._-]+"; 40) | select(. != "")]
+                        | join(", ")) + "]")]
+          | @tsv'
+        jobs_of() {
+          gh api -X GET "repos/$repo/actions/runs/$1/jobs" -f filter=latest \
+            -f per_page=100 --paginate --jq "$rows_jq"
+        }
+
+        # This job: the one unfinished job on this runner. Then the covered
+        # jobs that failed, and the covered jobs that have not finished.
+        scan() {
+          local id st co rn nm en n=0
+          while IFS=$'\t' read -r id st co rn nm en; do
+            if [[ -n $id && $st != completed && $rn == "${RUNNER_NAME:-}" ]]; then
+              n=$((n + 1)); self_id=$id; self_name=$nm; self_entry=$en
+            fi
+          done <<< "$rows"
+          (( n == 1 )) || return 1
+          prefix=""
+          [[ $self_name == *" / "* ]] && prefix="${self_name%% / *} / "
+          failed=(); waiting=0
+          while IFS=$'\t' read -r id st co rn nm en; do
+            [[ -n $id && $id != "$self_id" && $nm == "$prefix"* ]] || continue
+            if [[ $st != completed ]]; then
+              waiting=$((waiting + 1))
+            elif [[ $co != success && $co != skipped ]]; then
+              failed+=("$en")
+            fi
+          done <<< "$rows"
+        }
+        # A separate notify job waits for the jobs it covers: the API can
+        # report a job that just ended as unfinished for a short time.
+        why=""
+        for try in 1 2 3 4 5 6; do
+          (( try == 1 )) || sleep 15
+          rows=$(jobs_of "$GITHUB_RUN_ID") || skip "jobs API failed"
+          if ! scan; then why="this job is not in the jobs list"; continue; fi
+          if [[ -n ${JOB_STATUS:-} ]] || (( waiting == 0 )); then why=""; break; fi
+          why="$waiting covered job(s) not finished"
+        done
+        [[ -z $why ]] || skip "$why"
+        if [[ -n ${JOB_STATUS:-} && $JOB_STATUS != success ]]; then
+          failed+=("$self_entry")
+        fi
+
+        # Failed: sorted, unique, at most 8, then "+N more".
+        sorted=()
+        for e in "${failed[@]}"; do
+          dup=0
+          for s in "${sorted[@]}"; do [[ $s == "$e" ]] && dup=1; done
+          (( dup )) && continue
+          i=${#sorted[@]}
+          while (( i > 0 )) && [[ ${sorted[i-1]} > $e ]]; do
+            sorted[i]=${sorted[i-1]}; i=$((i - 1))
+          done
+          sorted[i]=$e
+        done
+        failed_text=none
+        if (( ${#sorted[@]} > 0 )); then
+          failed_text=${sorted[0]}
+          for ((i = 1; i < ${#sorted[@]} && i < 8; i++)); do failed_text+="; ${sorted[i]}"; done
+          (( ${#sorted[@]} > 8 )) && failed_text+="; +$(( ${#sorted[@]} - 8 )) more"
+        fi
+
+        # Last green. The runs list has no filter parameters: those make the
+        # API search an index, which has returned stale pages. The newest 50
+        # runs are filtered here instead.
+        created=$(gh api -X GET "repos/$repo/actions/runs/$GITHUB_RUN_ID" --jq .created_at) \
+          || skip "run API failed"
+        [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+          || skip "no run time"
+        export CI_POST_CREATED=$created
+        earlier=$(gh api -X GET "repos/$repo/actions/workflows/$wf/runs" \
+          -f exclude_pull_requests=true -f per_page=50 --jq '.workflow_runs[]
+            | select(.event == "schedule" and .head_branch == env.GITHUB_REF_NAME
+                     and .status == "completed" and .created_at < env.CI_POST_CREATED)
+            | "\(.id) \(.head_sha) \(.conclusion)"') || skip "runs API failed"
+        green=none; n=0
+        while read -r id head conclusion; do
+          [[ -n ${id:-} ]] || continue
+          if [[ -z $prefix ]]; then
+            [[ $conclusion == success ]] || continue
+          else
+            # A suite in a chain: at most 10 runs, each one jobs request.
+            (( ++n <= 10 )) || break
+            rows=$(jobs_of "$id") || skip "jobs API failed"
+            ok=0; bad=0
+            while IFS=$'\t' read -r _ _ co _ nm _; do
+              [[ $nm == "$prefix"* ]] || continue
+              case $co in success) ok=1 ;; skipped) ;; *) bad=1 ;; esac
+            done <<< "$rows"
+            (( ok && !bad )) || continue
+          fi
+          green="$GITHUB_SERVER_URL/$repo/actions/runs/$id ($head)"
+          break
+        done <<< "$earlier"
+
+        l1="Commit: $sha"
+        l2="Failed: $failed_text"
+        l3="Last green: $green"
+        # Check each line against its fixed grammar; a line that does not match
+        # is never sent.
+        name='[A-Za-z0-9._/(),-]([A-Za-z0-9 ._/(),-]*[A-Za-z0-9._/(),-])?'
+        labels='([A-Za-z0-9._-]+(, [A-Za-z0-9._-]+)*)?'
+        entry="$name \\[$labels\\]"
+        failed_re="^Failed: (none|$entry(; $entry){0,7}(; \\+[1-9][0-9]* more)?)$"
+        green_re='^Last green: (none|https://[A-Za-z0-9.-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/actions/runs/[0-9]+ \([0-9a-f]{40}\))$'
+        [[ $l1 =~ ^Commit:\ [0-9a-f]{40}$ ]] || skip "Commit line"
+        [[ $l2 =~ $failed_re ]] || skip "Failed line"
+        [[ $l3 =~ $green_re ]] || skip "Last green line"
+        {
+          echo "failed-count=${#sorted[@]}"
+          printf 'text=\\n%s\\n%s\\n%s\n' "$l1" "$l2" "$l3"
+          echo "lines<<CI_POST_FIELDS_EOF"
+          printf '%s\n' "$l1" "$l2" "$l3"
+          echo "CI_POST_FIELDS_EOF"
+        } >> "$GITHUB_OUTPUT"
+        printf '%s\n' "$l1" "$l2" "$l3"

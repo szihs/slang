@@ -238,6 +238,17 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_SWILLEMS_VK }}
 
+      # Commit, Failed and Last green, so that a failure can be triaged from
+      # the post alone. On any problem the post goes out without them.
+      - name: Post fields
+        id: fields
+        if: ${{ github.event_name == 'schedule' && !success() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-post-fields
+        with:
+          job-status: ${{ job.status }}
+
       - name: Failure notification
         id: slack-notify-failure
         if: ${{ github.event_name == 'schedule' && !success() }}
@@ -245,7 +256,7 @@ jobs:
         with:
           payload: |
             {
-              "Sascha-Willems-Nightly": ":alert: :alert: :alert: :alert: :alert: :alert:\nSascha Willems shader nightly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              "Sascha-Willems-Nightly": ":alert: :alert: :alert: :alert: :alert: :alert:\nSascha Willems shader nightly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}${{ steps.fields.outputs.text }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_SWILLEMS_VK }}

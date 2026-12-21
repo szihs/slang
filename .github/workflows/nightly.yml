@@ -67,6 +67,7 @@ jobs:
       id-token: write
       contents: read
       packages: read
+      actions: read # the post fields of its failure post
     uses: ./.github/workflows/nightly-slang-sanitizer-test.yml
     secrets: inherit
 
@@ -98,6 +99,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      actions: read # the post fields of its failure post
     uses: ./.github/workflows/nightly-remix-test.yml
     secrets: inherit
 
@@ -119,6 +121,7 @@ jobs:
       id-token: write
       contents: read
       packages: read
+      actions: read # the post fields of its failure post
     uses: ./.github/workflows/nightly-slang-test.yml
     secrets: inherit
 
@@ -161,6 +164,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      actions: read # the post fields of its failure post
     uses: ./.github/workflows/nightly-slang-vkglcts-test.yml
     secrets: inherit
 
@@ -192,6 +196,8 @@ jobs:
   # runs after all the jobs above, whatever their result. Scheduled runs only,
   # so manual workflow_dispatch runs stay quiet. The job does nothing when the
   # secret is not set. A failure of this job does not turn the run red.
+  # When a job failed, the post ends with the three lines of
+  # .github/actions/ci-post-fields.
   notify:
     name: Slack summary
     # pr-sweep is the last job of the chain, so this job starts after all the others.
@@ -201,6 +207,7 @@ jobs:
     continue-on-error: true
     permissions:
       actions: read # list the jobs of this run
+      contents: read # check out the post-fields action
     env:
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_NIGHTLY }}
     steps:
@@ -210,6 +217,23 @@ jobs:
         if: ${{ env.SLACK_WEBHOOK_URL != '' }}
         run: sleep 300
 
+      - name: Check out the post-fields action
+        if: ${{ env.SLACK_WEBHOOK_URL != '' }}
+        continue-on-error: true
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          sparse-checkout: .github/actions/ci-post-fields
+          persist-credentials: false
+
+      # Commit, Failed and Last green, so that a failure can be triaged from
+      # the summary alone. On any problem the summary goes out without them.
+      - name: Post fields
+        id: fields
+        if: ${{ env.SLACK_WEBHOOK_URL != '' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-post-fields
+
       - name: Write the summary
         if: ${{ env.SLACK_WEBHOOK_URL != '' }}
         env:
@@ -217,6 +241,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED_COUNT: ${{ steps.fields.outputs.failed-count }}
+          POST_FIELDS: ${{ steps.fields.outputs.lines }}
         run: |
           # A job name is "<job of this file> / <sub-job>". Group by the first
           # part, in the order in which the groups started, and sort the
@@ -239,6 +265,8 @@ jobs:
             echo "github/$GH_REPO nightly workflow report: $(date -u +%F)"
             echo "Link: $RUN_URL"
             echo "$lines"
+            # The post fields go only on a summary with a failed job.
+            if [ "${FAILED_COUNT:-0}" != 0 ]; then echo "$POST_FIELDS"; fi
           } > "$RUNNER_TEMP/slack-text.txt"
           jq -n --rawfile text "$RUNNER_TEMP/slack-text.txt" '{"GithubSlangNightly": $text}' > "$RUNNER_TEMP/slack-payload.json"
           cat "$RUNNER_TEMP/slack-text.txt"

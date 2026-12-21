@@ -46,6 +46,7 @@ jobs:
     permissions:
       contents: read
       packages: read
+      actions: read # the post fields of its failure post
     uses: ./.github/workflows/weekly-cmake-options.yml
     secrets: inherit
 

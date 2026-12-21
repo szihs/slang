@@ -34,6 +34,7 @@ jobs:
     permissions:
       id-token: write # Required for Workload Identity (GCS auth)
       contents: read
+      actions: read # the post fields: this run's jobs and earlier runs
     env:
       IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == true }}
     defaults:
@@ -145,6 +146,16 @@ jobs:
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      # Commit, Failed and Last green, so that a failure can be triaged from
+      # the post alone. On any problem the post goes out without them.
+      - name: Post fields
+        id: fields
+        if: ${{ github.event_name == 'schedule' && !success() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/ci-post-fields
+        with:
+          job-status: ${{ job.status }}
       - name: failure notification
         id: slack-notify-failure
         if: ${{ github.event_name == 'schedule' && !success() }}
@@ -152,7 +163,7 @@ jobs:
         with:
           payload: |
             {
-              "CTS-Nightly": ":alert: :alert: :alert: :alert: :alert: :alert:\nCTS nightly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              "CTS-Nightly": ":alert: :alert: :alert: :alert: :alert: :alert:\nCTS nightly status: ${{ job.status }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}${{ steps.fields.outputs.text }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
